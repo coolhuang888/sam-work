@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>復仇者聯盟 5｜末日崛起・觀影指南與 34 位角色圖鑑</title>
+<style>
+:root{color-scheme:dark;--base:#0c1016;--ink:#faf9f6;--muted:#a9b6bf;--key:#facd6d;--line:#2c3640;--mint:#88dfbd}
+*{box-sizing:border-box}
+html{scroll-padding-top:84px}
+body{margin:0;color:var(--ink);background:var(--base);font:16px/1.55 "PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif}
+main,header,.tools,footer{width:min(1152px,92%);margin:auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.29;text-wrap:balance}
+h1{font-weight:850;font-size:clamp(29px,4.4vw,52px);letter-spacing:-.025em}
+h1 span{font-weight:500;color:#c4cfd4;font-size:.75em;letter-spacing:.04em;white-space:nowrap}
+header{padding:30px 0 19px}
+.kicker,.role{color:var(--mint);font-size:14px;letter-spacing:.14em;font-weight:750;margin-bottom:6px}
+header p{color:#c4cfd4;margin-top:10px}
+nav{position:sticky;top:0;z-index:3;background:#0c1016f8;border-block:1px solid var(--line)}
+.tools{display:flex;gap:12px;align-items:center;padding:10px 0}
+button,input,select{font:inherit;color:inherit;background:transparent;border:1px solid #40505b;border-radius:7px;padding:8px 14px;max-width:100%;line-height:1.45;min-height:43px}
+button,select{cursor:pointer}select,option{background:#131a22}
+button[aria-pressed=true]{background:var(--mint);color:#102921;border-color:var(--mint);font-weight:750}
+input{margin-left:auto;width:220px}
+input::placeholder{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+#count{font-size:14px;color:var(--muted);min-width:46px;text-align:right}
+header p,article p,.note,dialog p{line-break:strict;text-wrap:pretty}
+section{margin-top:36px;break-before:auto}
+h2{font-size:26px;letter-spacing:.01em}
+section h2{padding-left:12px;border-left:4px solid var(--mint)}
+.note{margin:9px 0 17px;color:#bdc9d2}
+.grid{display:grid;gap:26px 18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+article{min-width:0;break-inside:avoid}
+.photo{display:block;position:relative;aspect-ratio:16/9;isolation:isolate;background:#18232c;overflow:hidden;border-radius:8px;cursor:zoom-in}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.photo:hover img{filter:brightness(1.08)}
+.missing{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#f1dfbf;text-decoration:underline;font-size:14px;white-space:nowrap}
+.body{padding:13px 1px 0}
+h3{font-size:21px}
+.sub{font-size:.79em;color:#d3dfe5;font-weight:500;white-space:nowrap}
+.star{color:var(--key);font-size:15px;vertical-align:.12em;margin-left:7px}
+.en{font:600 14px/1.4 Arial,sans-serif;color:var(--mint);margin:4px 0 7px;letter-spacing:.025em}
+article p{color:#e5ebed}
+a{color:inherit}
+.source{font-size:12px;color:var(--muted);display:inline-block;margin-top:8px;text-decoration:none}
+.source:hover,footer a:hover{text-decoration:underline;color:#fff}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(16px,3vw,44px);align-items:center;margin:24px 0 0;border-bottom:1px solid var(--line);padding-bottom:24px;background:linear-gradient(90deg,#0c1016,#13261f70 60%,#0c1016)}
+.hero h2{font-size:clamp(26px,3.1vw,38px)}
+.hero .body{padding:0 16px 0 0}
+.hero .en{font-size:17px}
+.hero p{font-size:clamp(16px,1.65vw,20px);margin:13px 0}
+.hero .photo{width:100%}
+#empty{padding:36px 0;text-align:center}
+footer{margin:38px auto 0;border-top:1px solid var(--line);font-size:13px;line-height:1.8;color:var(--muted);padding:18px 0 36px}
+footer a{color:#d6e5ed}
+dialog{padding:0;width:min(780px,96vw);background:#121b23;border:1px solid #36434b;border-radius:12px;color:inherit;max-height:94dvh}
+dialog::backdrop{background:#030507ed}
+dialog img{display:block;width:100%;height:auto;max-height:52dvh;object-fit:contain;background:#050607}
+.info{padding:18px 20px}
+.info .en{margin-bottom:10px}
+.controls{display:flex;align-items:center;gap:10px;margin-top:18px}
+.controls button{flex:1}
+#close{background:#dae6ea;color:#0e151a}
+[hidden]{display:none!important}
+@media(min-width:1050px){.grid:has(article:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{gap:8px}.tools button,.tools select{padding:7px 10px}.hero p{margin:5px 0}input{width:174px}}
+@media(max-width:720px){html{scroll-padding-top:127px}.tools{flex-wrap:wrap;padding:8px 0;gap:7px}
+.tools button,.tools select{font-size:14px;padding:7px 8px;min-height:39px}
+.tools select{flex:1;min-width:0;width:95px;max-width:none}
+input{flex:1 1 78%;min-height:39px;padding:6px 10px}
+#count{font-size:13px}
+header{padding:19px 0 14px}header p{font-size:14px}
+.hero{margin:16px 0 0;display:block;background:transparent;padding-bottom:16px}
+.hero .body{padding:12px 0 0}.hero h2{font-size:24px}
+.hero .role{font-size:13px;margin-bottom:3px}.hero .en{font-size:15px}
+section{margin-top:27px}section h2{font-size:22px}.note{font-size:14px;margin:9px 0 14px}
+.grid{gap:20px 13px}h3{font-size:19px}.body{padding-top:10px}.info{padding:14px}
+}
+@media(max-width:560px){
+.grid{grid-template-columns:1fr;gap:18px}
+.grid article{display:grid;grid-template-columns:39% 1fr;gap:13px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:16px}
+.grid .body{padding:0}.grid .photo{aspect-ratio:1.08}.grid .photo img{object-position:50% 32%}
+.grid p{font-size:15px;line-height:1.52}.grid h3{font-size:18px;line-height:1.4}
+.en{font-size:13px;margin:3px 0 6px}.source{font-size:12px;margin-top:5px}
+}
+@media(max-width:355px){.tools button{font-size:13px;padding:6px}.tools select{font-size:13px}.grid article{gap:9px;grid-template-columns:36% 1fr}}
+@media print{body{background:white;color:#222}nav,dialog,.star{display:none}main,header,footer{width:100%}h1{font-size:26px}.grid{grid-template-columns:repeat(3,1fr)!important;gap:14px}section h2{break-after:avoid}article{display:block!important}.hero{background:white}.hero .photo{width:47%;float:left;margin-right:20px}.hero{display:flow-root!important}.en,.source,.sub,.note,article p,h1 span,header p,.role,.kicker,footer,footer a{color:#222}article p,.note{font-size:12px}.photo{aspect-ratio:16/9}h3{font-size:16px}}
+:root{--copy:#d6e0e6;--soft:#b8c6cf}
+html{scroll-padding-top:0}
+header{padding:0}
+.cover{position:relative;isolation:isolate;background:#0e1e1d;overflow:hidden;margin-top:18px;border-radius:12px 12px 0 0}
+.cover:before,.cover:after{content:"";position:absolute;inset:0;z-index:-1}
+.cover:before{left:32%;background:radial-gradient(ellipse at 70% 40%,#356558,#10221e 80%);background-image:var(--still),radial-gradient(ellipse at 70% 40%,#356558,#10221e 80%);background-size:cover;background-position:center 40%}
+.cover:after{background:linear-gradient(90deg,#0e1e1d 28%,rgba(14,30,29,.91) 39%,rgba(14,30,29,.08) 74%),linear-gradient(0deg,rgba(8,15,16,.5),transparent 62%)}
+.copy{padding:clamp(30px,5vw,64px) 4.3%;text-shadow:0 2px 14px #080f12}
+.copy .kicker{font-size:clamp(18px,2vw,24px);letter-spacing:.12em;margin-bottom:4px}
+.copy h1{font-size:clamp(40px,6vw,68px);letter-spacing:.01em}
+.copy h1 span{font-weight:650;font-size:.43em;margin-left:.6em;color:#f1f6f6}
+.dek{color:#f0f4f5;font-size:clamp(16px,1.7vw,19px);margin-top:21px;line-height:1.65}
+.copy .spoilers{color:#bfd0cd;font-size:14px;margin-top:14px}
+.contents{display:flex;align-items:center;justify-content:center;gap:clamp(8px,5.7vw,70px);background:#162329;border-radius:0 0 10px 10px;border-bottom:1px solid #2f4146}
+.contents a{display:block;padding:14px 0;text-decoration:none;font-weight:630}
+.contents a:last-child,.contents a:hover{color:var(--mint)}
+.reader{width:min(1152px,92%);margin:auto}
+.reader section{margin:0;padding:40px 0;border-bottom:1px solid var(--line);scroll-margin-top:0}
+.reader h2,.casthead h2{font-size:clamp(24px,2.6vw,31px);padding-left:0;border:0;font-weight:800}
+.reader h3{font-size:20px;line-height:1.45}
+.reader p{line-height:1.8;color:var(--copy);line-break:strict;text-wrap:pretty}
+.reader strong{color:#faf5df;font-weight:700}
+.reader a,.contents a:focus-visible,#back{color:var(--mint);text-decoration:underline;text-decoration-color:#427360;text-underline-offset:.23em}
+.reader a:hover,#back:hover{color:#e2fcf1;text-decoration-color:currentColor}
+.quickgrid,.worldgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;margin-top:24px}
+.quickgrid h3{color:var(--key);font-size:clamp(17px,1.8vw,21px)}
+.quickgrid p,.worldgrid p,.pairs p{margin-top:8px}
+.chapter{display:grid;grid-template-columns:28% minmax(0,1fr);gap:6%}
+.chapterhead p{margin-top:14px;color:var(--soft)}
+.timeline{padding:0;margin:0;list-style:none}
+.timeline li{display:grid;grid-template-columns:92px 1fr;position:relative}
+.timeline li:not(:last-child)>div:last-child{padding-bottom:24px}
+.timeline .when{position:relative;color:var(--mint);font-weight:bold;font-size:16px;border-left:1px solid #39544e;padding:1px 0 0 20px}
+.timeline .when:before{content:"";position:absolute;left:-5px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px var(--base)}
+.when span{display:block;font:500 13px/1.7 Arial,sans-serif;color:var(--muted)}
+.timeline li:last-child .when{border-color:transparent;color:var(--key)}
+.timeline .now .when:before{background:var(--key)}
+.timeline li:nth-last-child(2) .when{padding-bottom:10px}
+.timeline .now h3{color:var(--key)}
+.timeline p{margin-top:6px}
+.lead{max-width:820px;margin-top:12px}
+.worldgrid>div{border-top:2px solid var(--mint);padding:14px 0 0;display:flex;flex-direction:column}
+.worldgrid>div:nth-child(2){border-color:#84b8e8}
+.worldgrid>div:nth-child(3){border-color:#e3c26c}
+.worldgrid p{margin-bottom:12px}
+.worldgrid a{font-size:15px;margin-top:auto;align-self:flex-start;text-decoration:none}
+.pairs>div+div{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.casthead{padding:36px 0 16px}
+.casthead p{margin-top:7px;color:var(--soft)}
+.reader .pairs a{text-decoration-style:dotted;font-weight:650}
+#back{display:inline-flex;align-items:center;font-size:14px;white-space:nowrap;min-height:40px;text-decoration:none}
+#back .small{display:none}
+main>:is(section,#g0),article,#empty{scroll-margin-top:85px}
+nav{backdrop-filter:blur(12px)}
+.source{font-size:13px;line-height:1.55}
+.refs{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:10px}
+footer .endlink{color:var(--mint);display:inline-block;margin-top:12px;font-weight:bold}
+@media(max-width:930px){
+ .chapter{grid-template-columns:1fr;gap:20px}
+ .chapterhead p{margin-top:8px}
+ .quickgrid,.worldgrid{gap:20px}
+ #back .small{display:inline}
+ #back .long{display:none}
+ input{width:155px}
+}
+@media(max-width:780px){
+ .quickgrid,.worldgrid{grid-template-columns:1fr;gap:18px;margin-top:16px}
+ .worldgrid p{margin:5px 0 7px}.quickgrid p,.pairs p{margin-top:5px}
+ .reader section{padding:28px 0}
+ .reader h3,.quickgrid h3{font-size:19px}
+ .reader p{line-height:1.72}
+ .cover{margin-top:8px}
+ .cover:after{background:linear-gradient(90deg,#0e1e1d 20%,rgba(14,30,29,.70) 56%,transparent),linear-gradient(0deg,rgba(8,15,16,.86),transparent 72%)}
+ .copy .dek{font-size:16px;margin-top:14px}
+ .copy .spoilers{margin-top:10px}
+ .tools{gap:7px}
+}
+@media(max-width:720px){
+ main>:is(section,#g0),article,#empty{scroll-margin-top:118px}
+ .tools{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center}
+ #back{grid-area:1/4;justify-self:end;width:35px;justify-content:center;font-size:18px}
+ .tools select{width:100%}
+ #search{grid-area:2/1/3/4;width:100%}
+ #count{grid-area:2/4;min-width:35px;white-space:nowrap}
+ .casthead{padding:28px 0 14px}
+}
+@media(max-width:570px){
+ .cover{margin-top:0;border-radius:0}
+ header{width:100%}
+ .copy{padding:82px 5% 20px}
+ .copy .kicker{font-size:17px;line-height:1.5}
+ .cover:before{left:0;bottom:16%;background-size:cover;background-position:center 32%}
+ .cover:after{background:linear-gradient(0deg,#0e1e1d 18%,rgba(11,24,24,.85) 40%,rgba(11,24,24,.08) 95%),linear-gradient(90deg,#0e1e1db3,transparent 78%)}
+ .copy h1{font-size:38px}
+ .copy h1 span{font-size:19px}
+ .copy .dek{font-size:15px;line-height:1.65}
+ .copy .spoilers{font-size:13px;max-width:32em}
+ .contents{gap:0;justify-content:space-around;padding:0 2%;font-size:14px;border-radius:0}
+ .contents a{white-space:nowrap;padding:13px 0}
+ .timeline li{grid-template-columns:76px 1fr}
+ .timeline .when{font-size:14px;padding:3px 0 0 13px}
+ .when span{font-size:12px}
+ .timeline{margin-left:5px}
+ .reader h2,.casthead h2{font-size:23px}
+ .reader h3{font-size:18px}
+ .reader section{padding:24px 0}
+ .reader p{font-size:15.5px}
+ .grid .photo{aspect-ratio:1.28}
+}
+@media(max-width:375px){
+ .contents{font-size:12px}
+ .copy h1{font-size:34px}
+ .tools{gap:5px}
+ #back{width:30px}
+ .tools select{padding:6px 2px}
+ .tools button{padding:6px;font-size:13px}
+}
+@media print{
+ .contents,.cover:before,.cover:after,.refs,.endlink,.worldgrid a{display:none}
+ .cover{background:none;margin-top:0}
+ .copy{padding:0;text-shadow:none}
+ .copy h1{font-size:30px}
+ .copy p,.copy h1 span,.quickgrid h3,.timeline .when,.timeline .now h3,.copy .spoilers,.reader strong,.reader p,.reader a,.copy .kicker{color:#222;text-decoration:none}
+ .reader{width:100%}
+ .reader section{padding:16px 0}
+ .reader h2,.casthead h2{font-size:20px}
+ .reader p{font-size:13px}
+ .reader h3{font-size:15px}
+ .chapter{display:block}
+ .chapterhead{margin:0 0 16px}
+ .timeline li,.pairs>div,.quickgrid>div,.worldgrid>div{break-inside:avoid}
+}
+
+.cover{--still:url("https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengers_doomsday_7_02a1ebff.jpeg?region=0%2C0%2C1300%2C730")}
+.optional{margin-top:20px;color:var(--copy);line-height:1.75}
+.optional summary{cursor:pointer;color:var(--mint);font-weight:650;padding:6px 0}
+.optional li{margin-bottom:7px}
+.optional ul{padding-left:1.4em}
+@media print{.optional{display:none}}
+</style>
+</head>
+<body><div style="padding:12px 20px;background:#19191e;color:#eee;font:14px/1.5 system-ui,sans-serif;border-bottom:1px solid #555"><a href="./" style="color:#ffc777;text-decoration:none">← 電影欣賞</a>　/　<a href="../" style="color:#ffc777;text-decoration:none">Sam’s Work 首頁</a></div>
+<noscript><style>.tools,.missing{display:none!important}.photo{cursor:pointer}</style></noscript>
+<header id="top">
+  <div class="cover">
+    <div class="copy">
+      <div class="kicker">復仇者聯盟 5</div>
+      <h1>末日崛起<span>觀影指南</span></h1>
+      <p class="dek">鋼鐵人離開後，誰接手保護地球？<br>從復仇者第一次集結，看到三個宇宙相遇。</p>
+      <p class="spoilers">含前作結局。第 5 集只提官方公開的故事背景。</p>
+    </div>
+  </div>
+  <div class="contents" role="navigation" aria-label="快速導覽">
+    <a href="#recap">前情提要</a>
+    <a href="#worlds">三個宇宙</a>
+    <a href="#ties">人物關係</a>
+    <a href="#cast">34 位角色圖鑑 ↓</a>
+  </div>
+</header>
+<div class="reader" role="region" aria-label="觀影前導讀">
+  <section class="quick" id="quick">
+    <h2>進場前，先記住這三件事</h2>
+    <div class="quickgrid">
+      <div>
+        <h3>鋼鐵人那張臉，這次是誰？</h3>
+        <p>鋼鐵人東尼在《終局之戰》犧牲了。飾演他的演員小勞勃道尼，這次演的是<strong>末日博士</strong>，一位精通科技與魔法的反派。</p>
+      </div>
+      <div>
+        <h3>怎麼有兩個美國隊長？</h3>
+        <p><strong>史蒂夫</strong>是初代美國隊長。他退休時把盾牌交給了原本叫「獵鷹」的<strong>山姆</strong>。背著機械翅膀、手拿圓盾的就是山姆。</p>
+      </div>
+      <div>
+        <h3>X 戰警怎麼也來了？</h3>
+        <p><strong>復仇者、驚奇4超人、X 戰警</strong>原本各自在不同的世界生活。這一次，三個宇宙面臨碰撞，威脅到彼此的存亡。</p>
+      </div>
+    </div>
+  </section>
+  <section id="recap" class="chapter">
+    <div class="chapterhead">
+      <h2>前四集發生了什麼事？</h2>
+      <p>復仇者聯盟是為了對抗單一英雄應付不了的危機而組成的。到了第四集，隊伍裡的老面孔已經少了好幾位。</p>
+    </div>
+    <ol class="timeline">
+      <li>
+        <div class="when">第 1 集<span>2012</span></div>
+        <div><h3>復仇者聯盟</h3>
+        <p>雷神索爾的弟弟洛基帶著外星軍隊入侵紐約。鋼鐵人、美國隊長、雷神、浩克、黑寡婦和鷹眼第一次並肩作戰，成了初代六人組。</p></div>
+      </li>
+      <li>
+        <div class="when">第 2 集<span>2015</span></div>
+        <div><h3>奧創紀元</h3>
+        <p>鋼鐵人東尼和班納博士（浩克）想用人工智慧保護世界。他們創造的奧創卻認定人類是威脅，復仇者只好聯手阻止它。</p></div>
+      </li>
+      <li>
+        <div class="when">第 3 集<span>2018</span></div>
+        <div><h3>無限之戰</h3>
+        <p>薩諾斯認為宇宙資源有限，消滅一半生命才能恢復平衡。他集滿六顆無限寶石，彈了一下手指，<strong>全宇宙一半的生命瞬間消失</strong>，連許多英雄也化成了灰。</p></div>
+      </li>
+      <li>
+        <div class="when">第 4 集<span>2019</span></div>
+        <div><h3>終局之戰</h3>
+        <p>五年過去，倖存的英雄回到不同的時間點收集寶石。黑寡婦為了取得靈魂寶石而犧牲，浩克用六顆寶石把消失的人帶回來。最後，<strong>鋼鐵人犧牲自己，消滅薩諾斯和他的軍隊</strong>。</p>
+        <p>戰後，史蒂夫選擇回到過去，跟愛人佩姬共度一生。年老的他把盾牌交給山姆，初代復仇者也從此各奔東西。</p></div>
+      </li>
+      <li>
+        <div class="when">影集<span>2021–23</span></div>
+        <div><h3>洛基</h3>
+        <p>原本的洛基在《無限之戰》開頭就被薩諾斯殺死了。後來，復仇者回到紐約大戰那天，讓當年的洛基意外拿到宇宙魔方、趁機逃走。<strong>影集跟著這個逃走的洛基展開</strong>。</p>
+        <p>他遇到管理時間線的組織 TVA，也發現許多不同版本的自己。最後他選擇獨自守護不斷分岔的時間線，讓各個世界繼續存在。</p></div>
+      </li>
+      <li class="now">
+        <div class="when">第 5 集<span>2026</span></div>
+        <div><h3>末日崛起</h3>
+        <p>末日博士登場。來自三個宇宙的英雄面臨同一場危機，復仇者、驚奇4超人和 X 戰警的故事就此交會。</p></div>
+      </li>
+    </ol>
+  </section>
+  <section id="worlds">
+    <h2>什麼是多重宇宙？</h2>
+    <p class="lead">想像有好幾個地球同時存在，各有自己的歷史和英雄。即使是同一個人，也可能走上不同的人生。漫威把這些不同版本稱為「變體」，逃走的洛基就是一個例子。</p>
+    <div class="worldgrid">
+      <div><h3>復仇者的世界</h3>
+        <p>從紐約大戰到薩諾斯彈指，都發生在這個世界。山姆、索爾、蟻人、尚氣、瓦干達的黑豹，以及雷霆特攻隊都來自這裡。</p>
+        <a href="#g1">認識美國隊長與戰友 ↓</a>
+      </div>
+      <div><h3>驚奇4超人的世界</h3>
+        <p>這個地球有復古的街景和先進的科技。四人因為太空任務獲得超能力。《第一步》開場時，他們已經當了四年英雄，也是家喻戶曉的一家人。</p>
+        <a href="#g3">認識這一家人 ↓</a>
+      </div>
+      <div><h3>X 戰警的世界</h3>
+        <p>有些人天生帶著特殊基因，能力會在成長過程中顯現，他們被稱為變種人。X 教授創辦學校，讓年輕變種人有地方學習控制能力。</p>
+        <a href="#g5">認識 X 戰警 ↓</a>
+      </div>
+    </div>
+  </section>
+  <section id="ties" class="chapter">
+    <div class="chapterhead"><h2>誰跟誰是一夥的？</h2>
+      <p>記住這幾組關係，就能跟上大部分人物對話。點名字可以看角色照片。</p>
+    </div>
+    <div class="pairs">
+      <div><h3>兩支隊伍都叫復仇者？</h3>
+        <p><a href="#c2" data-person="2">山姆</a>打算重組復仇者聯盟。同一時間，<a href="#c18" data-person="18">葉蓮娜</a>、<a href="#c5" data-person="5">巴奇</a>等人組成的雷霆特攻隊，救了紐約後被公開冠上「新復仇者聯盟」的名字。巴奇跟山姆私下是好友，卻碰上了隊名之爭。在《雷霆特攻隊》片尾，這支新隊伍還發現一艘印著「4」的飛船，來自另一個宇宙。</p></div>
+      <div><h3>三個拿過盾牌的人</h3>
+        <p><a href="#c1" data-person="1">史蒂夫</a>選了山姆當接班人，但山姆起初把盾牌交給了博物館。政府一度讓<a href="#c4" data-person="4">約翰・沃克</a>當美國隊長。後來沃克失去頭銜，改叫美國特工，山姆才正式接棒。</p></div>
+      <div><h3>洛基和索爾怎麼成了對手？</h3>
+        <p><a href="#c7" data-person="7">索爾</a>和<a href="#c8" data-person="8">洛基</a>從小一起長大。洛基曾為了爭奪王位和哥哥反目，後來也曾並肩作戰。影集裡的洛基在紐約大戰就走上另一條時間線，和哥哥經歷過的往事有所不同。</p></div>
+      <div><h3>驚奇4超人，四位英雄加一個孩子</h3>
+        <p><a href="#c13" data-person="13">李德</a>和<a href="#c14" data-person="14">蘇</a>是夫妻，<a href="#c15" data-person="15">強尼</a>是蘇的弟弟，<a href="#c16" data-person="16">班</a>是李德的老朋友。夫妻倆的兒子<a href="#c17" data-person="17">富蘭克林</a>也有超能力。《第一步》片尾，一名披綠斗篷、手拿金屬面具的訪客出現在孩子身旁，那就是末日博士。</p></div>
+      <div><h3>新復仇者裡的家人和朋友</h3>
+        <p>葉蓮娜和黑寡婦從小就把彼此當姊妹，<a href="#c20" data-person="20">紅色守衛</a>是她們的養父。後來葉蓮娜遇到<a href="#c19" data-person="19">鮑伯</a>，也就是哨兵。當他被體內的黑暗力量「虛無」吞沒時，隊友一起把他救了回來。</p></div>
+      <div><h3>X 教授和萬磁王亦敵亦友</h3>
+        <p><a href="#c22" data-person="22">X 教授</a>相信人類與變種人能和平共處。<a href="#c23" data-person="23">萬磁王</a>經歷過迫害，更相信變種人必須靠力量自保。這兩位老朋友會互相對抗，也可能為了保護族人再次聯手。</p></div>
+      <div><h3>黑豹和國王是兩個人</h3>
+        <p>帝查拉過世後，妹妹<a href="#c29" data-person="29">舒莉</a>接下黑豹的身分，<a href="#c30" data-person="30">恩巴庫</a>則成為瓦干達的國王。海底王國由<a href="#c31" data-person="31">納摩</a>統治。瓦干達和海底王國曾因稀有金屬汎合金爆發衝突，後來達成停戰協議。</p></div>
+    </div>
+  </section>
+  <details class="optional">
+    <summary>有時間再補片，該從哪裡開始？</summary>
+    <ul>
+      <li><strong>只想看一部</strong>，可以選《驚奇4超人：第一步》，先認識李德一家和他們的世界。</li>
+      <li><strong>想了解初代英雄的去向</strong>，依序看《無限之戰》和《終局之戰》。</li>
+      <li><strong>想認識新隊伍</strong>，看《雷霆特攻隊*》，了解葉蓮娜、巴奇和鮑伯怎麼成為隊友。</li>
+      <li><strong>想弄懂多重宇宙</strong>，可看《洛基》兩季的劇情摘要，留意變體、時間線和 TVA。</li>
+    </ul>
+  </details>
+  <div class="casthead" id="cast">
+    <h2>34 位角色圖鑑</h2>
+    <p>點照片可放大，也可以選「★ 先認 16 位」快速看重點人物。</p>
+  </div>
+</div>
+<nav aria-label="角色篩選"><div class="tools">
+<button id="all" type="button" aria-pressed="true">全部角色</button>
+<button id="priority" type="button" aria-pressed="false">★ 先認 16 位</button>
+<select id="jump" aria-label="前往角色分類"><option value="">跳到分類</option>
+<option value="g0">主要反派</option>
+<option value="g1">美國隊長與戰友</option>
+<option value="g2">索爾、洛基與其他英雄</option>
+<option value="g3">驚奇4超人一家</option>
+<option value="g4">新復仇者聯盟</option>
+<option value="g5">X 戰警與變種人</option>
+<option value="g6">瓦干達與海底王國</option>
+</select>
+<input type="search" id="search" aria-label="搜尋角色" placeholder="搜尋名字、演員或能力">
+<span id="count" role="status">34 位</span>
+<a href="#top" id="back" aria-label="回到觀影指南" title="回到觀影指南"><span class="long">回導讀 ↑</span><span class="small">↑</span></a>
+</div></nav>
+<main><p id="empty" hidden>找不到這個角色，請試試其他名字或能力。</p>
+<div id="g0"><article class="hero" id="c0" data-id="0" data-key="1" data-search="末日博士 Doctor Doom Robert Downey Jr. 小勞勃道尼飾演維克多・馮・杜姆。他披綠斗篷、戴金屬面具，精通科技與魔法。在漫畫裡，他是一國之君，也是驚奇先生的宿敵。 末日崛起">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengersdoomsday_dr_doom_6cc246af.jpeg?region=0%2C0%2C1300%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大末日博士的照片">
+    <img alt="末日博士（Doctor Doom）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengersdoomsday_dr_doom_6cc246af.jpeg?region=0%2C0%2C1300%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body"><div class="role">主要反派</div>
+    <h2>末日博士<span class="star" title="優先認識" aria-label="優先認識">★</span></h2>
+    <div class="en" lang="en">Doctor Doom</div>
+    <p>小勞勃道尼飾演維克多・馮・杜姆。他披綠斗篷、戴金屬面具，精通科技與魔法。在漫畫裡，他是一國之君，也是驚奇先生的宿敵。</p>
+    <a class="source" href="https://movies.disney.com/avengers-doomsday" rel="noopener noreferrer" target="_blank">圖／《末日崛起》 ↗</a>
+  </div>
+</article></div>
+<section id="g1"><h2>美國隊長與戰友</h2><p class="note">史蒂夫把盾牌交給山姆，山姆的搭檔托雷斯則接手了「獵鷹」的稱號。</p><div class="grid">
+<article id="c1" data-id="1" data-key="1" data-search="初代美國隊長｜史蒂夫 Steve Rogers Chris Evans 超級士兵，巴奇的摯友。他把招牌的紅白藍圓盾交給了山姆。 終局之戰">
+  <a class="photo" href="https://cdn.marvel.com/content/2x/_cap_card_0.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大初代美國隊長的照片">
+    <img alt="初代美國隊長（Steve Rogers）" referrerpolicy="no-referrer" src="https://cdn.marvel.com/content/2x/_cap_card_0.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>初代美國隊長 <span class="sub">史蒂夫</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Steve Rogers</div>
+    <p>超級士兵，巴奇的摯友。他把招牌的紅白藍圓盾交給了山姆。</p>
+    <a class="source" href="https://www.marvel.com/articles/movies/chris-evans-on-last-day-of-avengers-endgame" rel="noopener noreferrer" target="_blank">圖／《終局之戰》 ↗</a>
+  </div>
+</article>
+<article id="c2" data-id="2" data-key="1" data-search="現任美國隊長｜山姆 Sam Wilson Anthony Mackie 曾經的獵鷹。背上有機械翅膀，手持史蒂夫傳給他的圓盾。 美國隊長：無畏新世界">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disney_captainamerica_bravenewworld_3581_03_419b2cd2.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大現任美國隊長的照片">
+    <img alt="現任美國隊長（Sam Wilson）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disney_captainamerica_bravenewworld_3581_03_419b2cd2.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>現任美國隊長 <span class="sub">山姆</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Sam Wilson</div>
+    <p>曾經的獵鷹。背上有機械翅膀，手持史蒂夫傳給他的圓盾。</p>
+    <a class="source" href="https://movies.disney.com/captain-america-brave-new-world" rel="noopener noreferrer" target="_blank">圖／《美國隊長：無畏新世界》 ↗</a>
+  </div>
+</article>
+<article id="c3" data-id="3" data-key="0" data-search="新獵鷹｜托雷斯 Joaquin Torres Danny Ramirez 山姆的空中搭檔，接下獵鷹的稱號，穿綠色飛行裝。 美國隊長：無畏新世界">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disney_captainamerica_bravenewworld_3581_06_24ea5cd5.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大新獵鷹的照片">
+    <img alt="新獵鷹（Joaquin Torres）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disney_captainamerica_bravenewworld_3581_06_24ea5cd5.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>新獵鷹 <span class="sub">托雷斯</span></h3>
+    <div class="en" lang="en">Joaquin Torres</div>
+    <p>山姆的空中搭檔，接下獵鷹的稱號，穿綠色飛行裝。</p>
+    <a class="source" href="https://movies.disney.com/captain-america-brave-new-world" rel="noopener noreferrer" target="_blank">圖／《美國隊長：無畏新世界》 ↗</a>
+  </div>
+</article>
+<article id="c4" data-id="4" data-key="0" data-search="美國特工｜約翰・沃克 U.S. Agent Wyatt Russell 曾被政府任命為美國隊長，後來加入雷霆特攻隊。 雷霆特攻隊* 新復仇者聯盟 雷霆特攻隊">
+  <a class="photo" href="https://cdn.marvel.com/content/2x/thunderboltsjohn.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大美國特工的照片">
+    <img alt="美國特工（U.S. Agent）" referrerpolicy="no-referrer" src="https://cdn.marvel.com/content/2x/thunderboltsjohn.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>美國特工 <span class="sub">約翰・沃克</span></h3>
+    <div class="en" lang="en">U.S. Agent</div>
+    <p>曾被政府任命為美國隊長，後來加入雷霆特攻隊。</p>
+    <a class="source" href="https://www.marvel.com/articles/movies/meet-the-thunderbolts-behind-the-scenes" rel="noopener noreferrer" target="_blank">圖／《雷霆特攻隊*》 ↗</a>
+  </div>
+</article>
+<article id="c5" data-id="5" data-key="1" data-search="酷寒戰士｜巴奇 Bucky Barnes Sebastian Stan 左手是金屬義肢。曾被洗腦成為刺客，現在跟葉蓮娜同隊。 雷霆特攻隊* 新復仇者聯盟 雷霆特攻隊">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_2_790ffa87.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大酷寒戰士的照片">
+    <img alt="酷寒戰士（Bucky Barnes）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_2_790ffa87.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>酷寒戰士 <span class="sub">巴奇</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Bucky Barnes</div>
+    <p>左手是金屬義肢。曾被洗腦成為刺客，現在跟葉蓮娜同隊。</p>
+    <a class="source" href="https://movies.disney.com/thunderbolts" rel="noopener noreferrer" target="_blank">圖／《雷霆特攻隊*》 ↗</a>
+  </div>
+</article>
+<article id="c6" data-id="6" data-key="0" data-search="佩姬・卡特 Peggy Carter Hayley Atwell 史蒂夫的愛人，也是二戰時期與他並肩作戰的特務。 卡特探員">
+  <a class="photo" href="https://www.looper.com/img/gallery/lokis-director-has-a-shocking-opinion-about-captain-america-and-peggy-carter/l-intro-1627415404.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大佩姬・卡特的照片">
+    <img alt="佩姬・卡特（Peggy Carter）" referrerpolicy="no-referrer" src="https://www.looper.com/img/gallery/lokis-director-has-a-shocking-opinion-about-captain-america-and-peggy-carter/l-intro-1627415404.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>佩姬・卡特</h3>
+    <div class="en" lang="en">Peggy Carter</div>
+    <p>史蒂夫的愛人，也是二戰時期與他並肩作戰的特務。</p>
+    <a class="source" href="https://www.looper.com/471976/lokis-director-has-a-shocking-opinion-about-captain-america-and-peggy-carter/" rel="noopener noreferrer" target="_blank">圖／《卡特探員》 ↗</a>
+  </div>
+</article>
+</div></section>
+<section id="g2"><h2>索爾、洛基與其他英雄</h2><p class="note">索爾與洛基是兄弟，史考特和凱西是父女。</p><div class="grid">
+<article id="c7" data-id="7" data-key="1" data-search="雷神索爾 Thor Chris Hemsworth 洛基的哥哥。金髮、紅披風，能召喚雷電，武器有神錘和戰斧。 雷神索爾：愛與雷霆">
+  <a class="photo" href="https://images.thedirect.com/media/photos/thorh2.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大雷神索爾的照片">
+    <img alt="雷神索爾（Thor）" referrerpolicy="no-referrer" src="https://images.thedirect.com/media/photos/thorh2.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>雷神索爾<span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Thor</div>
+    <p>洛基的哥哥。金髮、紅披風，能召喚雷電，武器有神錘和戰斧。</p>
+    <a class="source" href="https://thedirect.com/article/chris-hemsworth-thor-4-disappointing-reviews" rel="noopener noreferrer" target="_blank">圖／《雷神索爾：愛與雷霆》 ↗</a>
+  </div>
+</article>
+<article id="c8" data-id="8" data-key="1" data-search="洛基 Loki Tom Hiddleston 索爾的弟弟，擅長幻術。影集裡的他肩負守護多條時間線的責任。 洛基">
+  <a class="photo" href="https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A160%2Ccw%3A960%2Cch%3A720%2Cq%3A80%2Cw%3A960/9bx4JSj2WdJX9MCD39Q7nY.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大洛基的照片">
+    <img alt="洛基（Loki）" referrerpolicy="no-referrer" src="https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A160%2Ccw%3A960%2Cch%3A720%2Cq%3A80%2Cw%3A960/9bx4JSj2WdJX9MCD39Q7nY.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>洛基<span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Loki</div>
+    <p>索爾的弟弟，擅長幻術。影集裡的他肩負守護多條時間線的責任。</p>
+    <a class="source" href="https://www.cinemablend.com/superheroes/marvel-cinematic-universe/tom-hiddleston-shared-more-details-how-lokis-big-season-2-finale-line-came-about-and-its-broken-my-heart-all-over-again" rel="noopener noreferrer" target="_blank">圖／《洛基》 ↗</a>
+  </div>
+</article>
+<article id="c9" data-id="9" data-key="0" data-search="蟻人｜史考特 Ant-Man Paul Rudd 穿紅黑戰衣，可以縮得比螞蟻還小，也能變成巨人。 蟻人與黃蜂女">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/th_antman-wasp_12473_12467_12483_12488_12539_12521_1253_4d820d6d.jpeg" target="_blank" rel="noopener noreferrer" aria-label="放大蟻人的照片">
+    <img alt="蟻人（Ant-Man）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/th_antman-wasp_12473_12467_12483_12488_12539_12521_1253_4d820d6d.jpeg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>蟻人 <span class="sub">史考特</span></h3>
+    <div class="en" lang="en">Ant-Man</div>
+    <p>穿紅黑戰衣，可以縮得比螞蟻還小，也能變成巨人。</p>
+    <a class="source" href="https://marvel.disney.co.jp/movie/antman-wasp/character/scott-lang_ant-man" rel="noopener noreferrer" target="_blank">圖／《蟻人與黃蜂女》 ↗</a>
+  </div>
+</article>
+<article id="c10" data-id="10" data-key="0" data-search="凱西・朗恩 Cassie Lang Kathryn Newton 蟻人的女兒，穿紫色戰衣，和爸爸一樣能改變體型。 蟻人與黃蜂女：量子狂熱">
+  <a class="photo" href="https://parade.com/.image/t_share/MTk2OTQzNTcxNDMxOTkwOTI0/avengers-the-kang-dynasty-cast-cassie-lang-kathryn-newton-mcu-marvel-kang-dynasty.webp" target="_blank" rel="noopener noreferrer" aria-label="放大凱西・朗恩的照片">
+    <img alt="凱西・朗恩（Cassie Lang）" referrerpolicy="no-referrer" src="https://parade.com/.image/t_share/MTk2OTQzNTcxNDMxOTkwOTI0/avengers-the-kang-dynasty-cast-cassie-lang-kathryn-newton-mcu-marvel-kang-dynasty.webp">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>凱西・朗恩</h3>
+    <div class="en" lang="en">Cassie Lang</div>
+    <p>蟻人的女兒，穿紫色戰衣，和爸爸一樣能改變體型。</p>
+    <a class="source" href="https://parade.com/movies/avengers-the-kang-dynasty" rel="noopener noreferrer" target="_blank">圖／《蟻人與黃蜂女：量子狂熱》 ↗</a>
+  </div>
+</article>
+<article id="c11" data-id="11" data-key="0" data-search="尚氣 Shang-Chi Simu Liu 武術高手，兩條手臂上戴著會發光、能飛出去攻擊的十環。 尚氣與十環幫傳奇">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_shangchi_disneyplus_photo04_21687_a7a0ff54.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大尚氣的照片">
+    <img alt="尚氣（Shang-Chi）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_shangchi_disneyplus_photo04_21687_a7a0ff54.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>尚氣</h3>
+    <div class="en" lang="en">Shang-Chi</div>
+    <p>武術高手，兩條手臂上戴著會發光、能飛出去攻擊的十環。</p>
+    <a class="source" href="https://movies.disney.com/shang-chi-and-the-legend-of-the-ten-rings" rel="noopener noreferrer" target="_blank">圖／《尚氣與十環幫傳奇》 ↗</a>
+  </div>
+</article>
+<article id="c12" data-id="12" data-key="0" data-search="凱特・畢夏普 Kate Bishop Hailee Steinfeld 鷹眼的年輕搭檔，穿紫色戰服，最擅長用弓箭遠距離作戰。 鷹眼">
+  <a class="photo" href="https://img.netzwelt.de/dw1200_dh900_sw1064_sh798_sx118_sy1_sr4x3_nu2/picture/original/2021/12/hailee-steinfeld-kate-bishop-hawkeye-328661.jpeg" target="_blank" rel="noopener noreferrer" aria-label="放大凱特・畢夏普的照片">
+    <img alt="凱特・畢夏普（Kate Bishop）" referrerpolicy="no-referrer" src="https://img.netzwelt.de/dw1200_dh900_sw1064_sh798_sx118_sy1_sr4x3_nu2/picture/original/2021/12/hailee-steinfeld-kate-bishop-hawkeye-328661.jpeg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>凱特・畢夏普</h3>
+    <div class="en" lang="en">Kate Bishop</div>
+    <p>鷹眼的年輕搭檔，穿紫色戰服，最擅長用弓箭遠距離作戰。</p>
+    <a class="source" href="https://www.netzwelt.de/serien/hawkeye/197519-gross-hawkeye-geheimnis-folge-6-disney-plus-geloest-superheldin-gehoert-mysterioese-rolex.html" rel="noopener noreferrer" target="_blank">圖／《鷹眼》 ↗</a>
+  </div>
+</article>
+</div></section>
+<section id="g3"><h2>驚奇4超人一家</h2><p class="note">一家人住在另一個平行宇宙。四人因為在太空接觸宇宙射線，獲得了不同的超能力。</p><div class="grid">
+<article id="c13" data-id="13" data-key="1" data-search="驚奇先生｜李德 Mister Fantastic Pedro Pascal 天才科學家，身體能像橡膠一樣拉長。他和蘇是夫妻。 驚奇4超人：第一步">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_2_9be6a426.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大驚奇先生的照片">
+    <img alt="驚奇先生（Mister Fantastic）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_2_9be6a426.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>驚奇先生 <span class="sub">李德</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Mister Fantastic</div>
+    <p>天才科學家，身體能像橡膠一樣拉長。他和蘇是夫妻。</p>
+    <a class="source" href="https://movies.disney.com/the-fantastic-four-first-steps" rel="noopener noreferrer" target="_blank">圖／《驚奇4超人：第一步》 ↗</a>
+  </div>
+</article>
+<article id="c14" data-id="14" data-key="1" data-search="隱形女｜蘇 Invisible Woman Vanessa Kirby 李德的太太，能讓自己隱形，也能製造透明力場保護家人。 驚奇4超人：第一步">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_1_a08595d0.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大隱形女的照片">
+    <img alt="隱形女（Invisible Woman）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_1_a08595d0.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>隱形女 <span class="sub">蘇</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Invisible Woman</div>
+    <p>李德的太太，能讓自己隱形，也能製造透明力場保護家人。</p>
+    <a class="source" href="https://movies.disney.com/the-fantastic-four-first-steps" rel="noopener noreferrer" target="_blank">圖／《驚奇4超人：第一步》 ↗</a>
+  </div>
+</article>
+<article id="c15" data-id="15" data-key="0" data-search="霹靂火｜強尼 Human Torch Joseph Quinn 蘇的弟弟，全身能燃起火焰，還能飛上天。 驚奇4超人：第一步">
+  <a class="photo" href="https://images.thedirect.com/media/photos/8josephquinn_S27C3Za.png" target="_blank" rel="noopener noreferrer" aria-label="放大霹靂火的照片">
+    <img alt="霹靂火（Human Torch）" referrerpolicy="no-referrer" src="https://images.thedirect.com/media/photos/8josephquinn_S27C3Za.png">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>霹靂火 <span class="sub">強尼</span></h3>
+    <div class="en" lang="en">Human Torch</div>
+    <p>蘇的弟弟，全身能燃起火焰，還能飛上天。</p>
+    <a class="source" href="https://thedirect.com/article/mcu-actors-avengers-doomsday-secret-wars" rel="noopener noreferrer" target="_blank">圖／《驚奇4超人：第一步》 ↗</a>
+  </div>
+</article>
+<article id="c16" data-id="16" data-key="0" data-search="石頭人｜班 The Thing Ebon Moss-Bachrach 李德的老朋友，有一身橘色岩石皮膚，力大無窮。 驚奇4超人：第一步">
+  <a class="photo" href="https://www.looper.com/img/gallery/small-details-you-missed-in-the-fantastic-four-first-steps/l-intro-1753366160.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大石頭人的照片">
+    <img alt="石頭人（The Thing）" referrerpolicy="no-referrer" src="https://www.looper.com/img/gallery/small-details-you-missed-in-the-fantastic-four-first-steps/l-intro-1753366160.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>石頭人 <span class="sub">班</span></h3>
+    <div class="en" lang="en">The Thing</div>
+    <p>李德的老朋友，有一身橘色岩石皮膚，力大無窮。</p>
+    <a class="source" href="https://www.looper.com/1920859/the-fantastic-four-first-steps-small-details/" rel="noopener noreferrer" target="_blank">圖／《驚奇4超人：第一步》 ↗</a>
+  </div>
+</article>
+<article id="c17" data-id="17" data-key="1" data-search="富蘭克林 Franklin Richards  李德和蘇的兒子，從小就展現超能力。照片是他在前作中的嬰兒模樣。 驚奇4超人：第一步">
+  <a class="photo" href="https://cloudfront-us-east-1.images.arcpublishing.com/infobae/R6BU3W32K5EVHJYTAL7YREK5MU.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大富蘭克林的照片">
+    <img alt="富蘭克林（Franklin Richards）" referrerpolicy="no-referrer" src="https://cloudfront-us-east-1.images.arcpublishing.com/infobae/R6BU3W32K5EVHJYTAL7YREK5MU.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>富蘭克林<span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Franklin Richards</div>
+    <p>李德和蘇的兒子，從小就展現超能力。照片是他在前作中的嬰兒模樣。</p>
+    <a class="source" href="https://www.infobae.com/mexico/2025/07/23/quien-es-el-bebe-franklin-de-fantastic-four-los-cuatro-fantasticos-y-por-que-podria-cambiar-el-rumbo-de-marvel-en-el-cine/" rel="noopener noreferrer" target="_blank">圖／《驚奇4超人：第一步》 ↗</a>
+  </div>
+</article>
+</div></section>
+<section id="g4"><h2>新復仇者聯盟</h2><p class="note">這支隊伍原名「雷霆特攻隊」。巴奇和約翰・沃克也是隊員，兩人的照片收在「美國隊長與戰友」。</p><div class="grid">
+<article id="c18" data-id="18" data-key="1" data-search="葉蓮娜 Yelena Belova Florence Pugh 黑寡婦的妹妹。金髮、擅長近身格鬥，也是這群人的核心。 雷霆特攻隊*">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_1_1062411f.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大葉蓮娜的照片">
+    <img alt="葉蓮娜（Yelena Belova）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_1_1062411f.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>葉蓮娜<span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Yelena Belova</div>
+    <p>黑寡婦的妹妹。金髮、擅長近身格鬥，也是這群人的核心。</p>
+    <a class="source" href="https://movies.disney.com/thunderbolts" rel="noopener noreferrer" target="_blank">圖／《雷霆特攻隊*》 ↗</a>
+  </div>
+</article>
+<article id="c19" data-id="19" data-key="1" data-search="哨兵｜鮑伯 Sentry Lewis Pullman 穿金色戰衣，能飛、力氣驚人。體內潛藏著名叫「虛無」的黑暗力量。 雷霆特攻隊*">
+  <a class="photo" href="https://images.thedirect.com/media/photos/sentry_KX21NST.png" target="_blank" rel="noopener noreferrer" aria-label="放大哨兵的照片">
+    <img alt="哨兵（Sentry）" referrerpolicy="no-referrer" src="https://images.thedirect.com/media/photos/sentry_KX21NST.png">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>哨兵 <span class="sub">鮑伯</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Sentry</div>
+    <p>穿金色戰衣，能飛、力氣驚人。體內潛藏著名叫「虛無」的黑暗力量。</p>
+    <a class="source" href="https://thedirect.com/article/marvel-writer-reveals-mcu-most-powerful-superhero" rel="noopener noreferrer" target="_blank">圖／《雷霆特攻隊*》 ↗</a>
+  </div>
+</article>
+<article id="c20" data-id="20" data-key="0" data-search="紅色守衛 Red Guardian David Harbour 留著大鬍子的俄羅斯超級士兵，也是葉蓮娜和黑寡婦的養父。 黑寡婦">
+  <a class="photo" href="https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A300%2Ccw%3A600%2Cch%3A600%2Cq%3A80%2Cw%3A600/dvVhqUq5HoRvU3xoHNViPP.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大紅色守衛的照片">
+    <img alt="紅色守衛（Red Guardian）" referrerpolicy="no-referrer" src="https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A300%2Ccw%3A600%2Cch%3A600%2Cq%3A80%2Cw%3A600/dvVhqUq5HoRvU3xoHNViPP.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>紅色守衛</h3>
+    <div class="en" lang="en">Red Guardian</div>
+    <p>留著大鬍子的俄羅斯超級士兵，也是葉蓮娜和黑寡婦的養父。</p>
+    <a class="source" href="https://www.cinemablend.com/news/2492611/why-black-widow-david-harbour-thinks-red-guardian-is-the-mcu-best-character" rel="noopener noreferrer" target="_blank">圖／《黑寡婦》 ↗</a>
+  </div>
+</article>
+<article id="c21" data-id="21" data-key="0" data-search="幽靈｜艾娃 Ghost Hannah John-Kamen 能讓自己的身體穿過牆壁和物體，敵人很難打中她。 雷霆特攻隊*">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/eb_thunderbolts_ghost_01_sp_d52fd1d8.jpeg" target="_blank" rel="noopener noreferrer" aria-label="放大幽靈的照片">
+    <img alt="幽靈（Ghost）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/eb_thunderbolts_ghost_01_sp_d52fd1d8.jpeg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>幽靈 <span class="sub">艾娃</span></h3>
+    <div class="en" lang="en">Ghost</div>
+    <p>能讓自己的身體穿過牆壁和物體，敵人很難打中她。</p>
+    <a class="source" href="https://marvel.disney.co.jp/movie/thunderbolts/character/ghost" rel="noopener noreferrer" target="_blank">圖／《雷霆特攻隊*》 ↗</a>
+  </div>
+</article>
+</div></section>
+<section id="g5"><h2>X 戰警與變種人</h2><p class="note">變種人天生就有特殊能力。紅髮的是魔形女，長滿藍毛的是野獸，能瞬間移動的是藍魔鬼。</p><div class="grid">
+<article id="c22" data-id="22" data-key="1" data-search="X 教授｜查爾斯 Professor X Patrick Stewart 坐輪椅的光頭校長，能讀心。他希望人類與變種人和平共處。 X 戰警：最後戰役">
+  <a class="photo" href="https://m.media-amazon.com/images/M/MV5BMjA1MDE1Mzg3OV5BMl5BanBnXkFtZTYwMjQxMjc3._V1_FMjpg_UX1000_.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大X 教授的照片">
+    <img alt="X 教授（Professor X）" referrerpolicy="no-referrer" src="https://m.media-amazon.com/images/M/MV5BMjA1MDE1Mzg3OV5BMl5BanBnXkFtZTYwMjQxMjc3._V1_FMjpg_UX1000_.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>X 教授 <span class="sub">查爾斯</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Professor X</div>
+    <p>坐輪椅的光頭校長，能讀心。他希望人類與變種人和平共處。</p>
+    <a class="source" href="https://www.imdb.com/title/tt0376994/mediaviewer/rm2923993344/" rel="noopener noreferrer" target="_blank">圖／《X 戰警：最後戰役》 ↗</a>
+  </div>
+</article>
+<article id="c23" data-id="23" data-key="1" data-search="萬磁王｜艾瑞克 Magneto Ian McKellen 能操控磁場與金屬。和 X 教授是老朋友，常為了如何保護變種人起爭執。 X 戰警系列">
+  <a class="photo" href="https://www.slashfilm.com/img/gallery/the-most-powerful-x-men-characters-ranked/l-intro-1657750702.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大萬磁王的照片">
+    <img alt="萬磁王（Magneto）" referrerpolicy="no-referrer" src="https://www.slashfilm.com/img/gallery/the-most-powerful-x-men-characters-ranked/l-intro-1657750702.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>萬磁王 <span class="sub">艾瑞克</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Magneto</div>
+    <p>能操控磁場與金屬。和 X 教授是老朋友，常為了如何保護變種人起爭執。</p>
+    <a class="source" href="https://www.slashfilm.com/930519/the-most-powerful-x-men-characters-ranked/" rel="noopener noreferrer" target="_blank">圖／《X 戰警系列》 ↗</a>
+  </div>
+</article>
+<article id="c24" data-id="24" data-key="1" data-search="獨眼龍 Cyclops James Marsden 戴著紅色護目鏡，用來控制雙眼發出的強力衝擊光束。 X 戰警2">
+  <a class="photo" href="https://br.web.img3.acsta.net/medias/nmedia/18/35/06/08/1-cyclops.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大獨眼龍的照片">
+    <img alt="獨眼龍（Cyclops）" referrerpolicy="no-referrer" src="https://br.web.img3.acsta.net/medias/nmedia/18/35/06/08/1-cyclops.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>獨眼龍<span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Cyclops</div>
+    <p>戴著紅色護目鏡，用來控制雙眼發出的強力衝擊光束。</p>
+    <a class="source" href="https://www.adorocinema.com/personalidades/personalidade-16467/fotos/detalhe/?cmediafile=18354776" rel="noopener noreferrer" target="_blank">圖／《X 戰警2》 ↗</a>
+  </div>
+</article>
+<article id="c25" data-id="25" data-key="0" data-search="魔形女 Mystique Rebecca Romijn 藍皮膚、紅頭髮，能模仿別人的外貌和聲音。 末日崛起">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengers_doomsday_4_99d2c6b0.jpeg?region=0%2C0%2C1300%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大魔形女的照片">
+    <img alt="魔形女（Mystique）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengers_doomsday_4_99d2c6b0.jpeg?region=0%2C0%2C1300%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>魔形女</h3>
+    <div class="en" lang="en">Mystique</div>
+    <p>藍皮膚、紅頭髮，能模仿別人的外貌和聲音。</p>
+    <a class="source" href="https://movies.disney.com/avengers-doomsday" rel="noopener noreferrer" target="_blank">圖／《末日崛起》 ↗</a>
+  </div>
+</article>
+<article id="c26" data-id="26" data-key="0" data-search="野獸 Beast Kelsey Grammer 全身長滿藍色毛髮，身手靈活、力氣大，還是位科學家。 X 戰警系列">
+  <a class="photo" href="https://img.europapress.es/fotoweb/fotonoticia_20140623143146_1200.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大野獸的照片">
+    <img alt="野獸（Beast）" referrerpolicy="no-referrer" src="https://img.europapress.es/fotoweb/fotonoticia_20140623143146_1200.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>野獸</h3>
+    <div class="en" lang="en">Beast</div>
+    <p>全身長滿藍色毛髮，身手靈活、力氣大，還是位科學家。</p>
+    <a class="source" href="https://www.europapress.es/cultura/cine-00128/noticia-kelsey-grammer-bestia-quiere-volver-men-20140623143146.html" rel="noopener noreferrer" target="_blank">圖／《X 戰警系列》 ↗</a>
+  </div>
+</article>
+<article id="c27" data-id="27" data-key="0" data-search="藍魔鬼 Nightcrawler Alan Cumming 藍皮膚、有尾巴，可以帶著身邊的人一起瞬間移動。 X 戰警2">
+  <a class="photo" href="https://fr.web.img2.acsta.net/medias/nmedia/18/35/06/08/1-diablo.jpg" target="_blank" rel="noopener noreferrer" aria-label="放大藍魔鬼的照片">
+    <img alt="藍魔鬼（Nightcrawler）" referrerpolicy="no-referrer" src="https://fr.web.img2.acsta.net/medias/nmedia/18/35/06/08/1-diablo.jpg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>藍魔鬼</h3>
+    <div class="en" lang="en">Nightcrawler</div>
+    <p>藍皮膚、有尾巴，可以帶著身邊的人一起瞬間移動。</p>
+    <a class="source" href="https://www.allocine.fr/personne/fichepersonne-29526/photos/detail/?cmediafile=18354777" rel="noopener noreferrer" target="_blank">圖／《X 戰警2》 ↗</a>
+  </div>
+</article>
+<article id="c28" data-id="28" data-key="0" data-search="金牌手 Gambit Channing Tatum 能把能量注入物品。他最愛把撲克牌變成炸彈丟出去。 死侍與金鋼狼">
+  <a class="photo" href="https://i.blogs.es/834f8a/dafne-keen-reveals-that-channing-tatums-gambit-kept-making-her-laugh-while-shooting-deadpool-wolverine/1200_900.jpeg" target="_blank" rel="noopener noreferrer" aria-label="放大金牌手的照片">
+    <img alt="金牌手（Gambit）" referrerpolicy="no-referrer" src="https://i.blogs.es/834f8a/dafne-keen-reveals-that-channing-tatums-gambit-kept-making-her-laugh-while-shooting-deadpool-wolverine/1200_900.jpeg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>金牌手</h3>
+    <div class="en" lang="en">Gambit</div>
+    <p>能把能量注入物品。他最愛把撲克牌變成炸彈丟出去。</p>
+    <a class="source" href="https://www.espinof.com/actores-y-actrices/hubo-muy-poca-improvisacion-channing-tatum-desvela-claves-su-acento-cajun-deadpool-lobezno-explica-que-ha-roto-tradicion-pelicula-marvel" rel="noopener noreferrer" target="_blank">圖／《死侍與金鋼狼》 ↗</a>
+  </div>
+</article>
+</div></section>
+<section id="g6"><h2>瓦干達與海底王國</h2><p class="note">舒莉和恩巴庫來自瓦干達。納摩統治海底王國，雙方曾交戰，後來結為盟友。</p><div class="grid">
+<article id="c29" data-id="29" data-key="1" data-search="黑豹｜舒莉 Shuri Letitia Wright 瓦干達的科技天才，繼承哥哥帝查拉的黑豹身分，穿著高科技豹形戰衣。 黑豹2：瓦干達萬歲">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_25_522_c69d84f6.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大黑豹的照片">
+    <img alt="黑豹（Shuri）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_25_522_c69d84f6.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>黑豹 <span class="sub">舒莉</span><span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Shuri</div>
+    <p>瓦干達的科技天才，繼承哥哥帝查拉的黑豹身分，穿著高科技豹形戰衣。</p>
+    <a class="source" href="https://movies.disney.com/black-panther-wakanda-forever" rel="noopener noreferrer" target="_blank">圖／《黑豹2：瓦干達萬歲》 ↗</a>
+  </div>
+</article>
+<article id="c30" data-id="30" data-key="0" data-search="恩巴庫 M’Baku Winston Duke 瓦干達的國王。身材魁梧，常穿著厚重的毛皮盔甲。 黑豹2：瓦干達萬歲">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_29_522_64cea1c6.jpeg?region=1%2C0%2C1298%2C730" target="_blank" rel="noopener noreferrer" aria-label="放大恩巴庫的照片">
+    <img alt="恩巴庫（M’Baku）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_29_522_64cea1c6.jpeg?region=1%2C0%2C1298%2C730">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>恩巴庫</h3>
+    <div class="en" lang="en">M’Baku</div>
+    <p>瓦干達的國王。身材魁梧，常穿著厚重的毛皮盔甲。</p>
+    <a class="source" href="https://movies.disney.com/black-panther-wakanda-forever" rel="noopener noreferrer" target="_blank">圖／《黑豹2：瓦干達萬歲》 ↗</a>
+  </div>
+</article>
+<article id="c31" data-id="31" data-key="1" data-search="納摩 Namor Tenoch Huerta Mejía 海底王國的統治者，耳朵尖尖的，腳踝長著小翅膀，能在空中飛行。 黑豹2：瓦干達萬歲">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/eb_blackpanther-wf_namor_th_f893a970.jpeg" target="_blank" rel="noopener noreferrer" aria-label="放大納摩的照片">
+    <img alt="納摩（Namor）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/eb_blackpanther-wf_namor_th_f893a970.jpeg">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>納摩<span class="star" title="優先認識" aria-label="優先認識">★</span></h3>
+    <div class="en" lang="en">Namor</div>
+    <p>海底王國的統治者，耳朵尖尖的，腳踝長著小翅膀，能在空中飛行。</p>
+    <a class="source" href="https://marvel.disney.co.jp/movie/blackpanther-wf/character/namor" rel="noopener noreferrer" target="_blank">圖／《黑豹2：瓦干達萬歲》 ↗</a>
+  </div>
+</article>
+<article id="c32" data-id="32" data-key="0" data-search="納摩菈 Namora Mabel Cadena 納摩身邊的女戰士。上岸時膚色呈藍色，常戴著精緻的頭飾和呼吸面罩。 黑豹2：瓦干達萬歲">
+  <a class="photo" href="https://lumiere-a.akamaihd.net/v1/images/eb_blackpanther-wf_namora_th_bc4fa31c.jpeg?region=0%2C0%2C800%2C800" target="_blank" rel="noopener noreferrer" aria-label="放大納摩菈的照片">
+    <img alt="納摩菈（Namora）" referrerpolicy="no-referrer" src="https://lumiere-a.akamaihd.net/v1/images/eb_blackpanther-wf_namora_th_bc4fa31c.jpeg?region=0%2C0%2C800%2C800">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>納摩菈</h3>
+    <div class="en" lang="en">Namora</div>
+    <p>納摩身邊的女戰士。上岸時膚色呈藍色，常戴著精緻的頭飾和呼吸面罩。</p>
+    <a class="source" href="https://marvel.disney.co.jp/movie/blackpanther-wf/character/namora" rel="noopener noreferrer" target="_blank">圖／《黑豹2：瓦干達萬歲》 ↗</a>
+  </div>
+</article>
+<article id="c33" data-id="33" data-key="0" data-search="阿圖瑪 Attuma Alex Livinalli 納摩麾下的魁梧戰士，最醒目的特徵是鯊魚顎骨頭盔。 黑豹2：瓦干達萬歲">
+  <a class="photo" href="https://images.thedirect.com/media/photos/8attuma.png" target="_blank" rel="noopener noreferrer" aria-label="放大阿圖瑪的照片">
+    <img alt="阿圖瑪（Attuma）" referrerpolicy="no-referrer" src="https://images.thedirect.com/media/photos/8attuma.png">
+    <span class="missing" hidden>開啟照片來源 ↗</span>
+  </a>
+  <div class="body">
+    <h3>阿圖瑪</h3>
+    <div class="en" lang="en">Attuma</div>
+    <p>納摩麾下的魁梧戰士，最醒目的特徵是鯊魚顎骨頭盔。</p>
+    <a class="source" href="https://thedirect.com/article/black-panther-wakanda-forever-cast" rel="noopener noreferrer" target="_blank">圖／《黑豹2：瓦干達萬歲》 ↗</a>
+  </div>
+</article>
+</div></section>
+</main>
+<footer>圖鑑與封面照片取自《末日崛起》與相關電影、影集的劇照及宣傳照，需連網顯示。各張照片下方可開啟來源頁。<br>
+圖片版權屬各原權利人。
+<div class="refs">
+<a href="https://d23.com/what-to-know-before-avengers-doomsday-premieres/" target="_blank" rel="noopener noreferrer">Disney D23｜第 5 集公開設定</a>
+<a href="https://movies.disney.com/avengers-doomsday" target="_blank" rel="noopener noreferrer">Disney Movies｜電影與封面劇照</a>
+<a href="https://www.disneyplus.com/explore/articles/marvel-movies-in-order" target="_blank" rel="noopener noreferrer">Disney+｜歷代電影簡介</a>
+<a href="https://ew.com/avengers-doomsday-characters-every-superhero-explained-11704340" target="_blank" rel="noopener noreferrer">Entertainment Weekly｜角色背景</a>
+<a href="https://thewaltdisneycompany.com/news/fantastic-four-first-steps-cast/" target="_blank" rel="noopener noreferrer">Disney｜驚奇4超人</a>
+<a href="https://ew.com/the-fantastic-four-first-steps-post-credits-scene-explained-11778070" target="_blank" rel="noopener noreferrer">Entertainment Weekly｜《第一步》片尾</a>
+</div><a class="endlink" href="#top">回到頁首 ↑</a>
+</footer>
+<dialog id="detail" aria-labelledby="person"><img id="large" alt=""><div class="info"><h2 id="person"></h2><div class="en" id="actor"></div><p id="bio"></p>
+<a class="source" id="credit" target="_blank" rel="noopener noreferrer"></a>
+<div class="controls"><button id="prev">上一位</button><button id="next">下一位</button><button id="close">關閉</button></div>
+</div></dialog>
+<script type="application/json" id="roster">[{"name": "末日博士", "en": "Doctor Doom", "desc": "小勞勃道尼飾演維克多・馮・杜姆。他披綠斗篷、戴金屬面具，精通科技與魔法。在漫畫裡，他是一國之君，也是驚奇先生的宿敵。", "key": 1, "actor": "Robert Downey Jr.", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengersdoomsday_dr_doom_6cc246af.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/avengers-doomsday", "film": "末日崛起", "domain": "movies.disney.com"}, {"url": "https://media.wired.com/photos/6a9af956bdd01751be1ee6b8/4%3A3/w_2560%2Cc_limit/Marvel-Is-Giving-You-Homework-Culture-Avengers_TrailerPull.jpg", "source": "https://www.wired.com/story/marvel-has-assigned-42-hours-of-homework-before-avengers-doomsday/", "film": "末日崛起", "domain": "wired.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengers_doomsday_7_02a1ebff.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/avengers-doomsday", "film": "末日崛起", "domain": "movies.disney.com"}]}, {"name": "初代美國隊長｜史蒂夫", "en": "Steve Rogers", "desc": "超級士兵，巴奇的摯友。他把招牌的紅白藍圓盾交給了山姆。", "key": 1, "actor": "Chris Evans", "pics": [{"url": "https://cdn.marvel.com/content/2x/_cap_card_0.jpg", "source": "https://www.marvel.com/articles/movies/chris-evans-on-last-day-of-avengers-endgame", "film": "終局之戰", "domain": "marvel.com"}, {"url": "https://m.economictimes.com/thumb/msid-69139984%2Cwidth-1200%2Cheight-1200%2Cresizemode-4%2Cimgsize-220108/captainamerica.jpg", "source": "https://m.economictimes.com/magazines/panache/avengers-endgame-directors-tease-a-bright-future-for-captain-america/articleshow/69139809.cms", "film": "美國隊長系列", "domain": "m.economictimes.com"}]}, {"name": "現任美國隊長｜山姆", "en": "Sam Wilson", "desc": "曾經的獵鷹。背上有機械翅膀，手持史蒂夫傳給他的圓盾。", "key": 1, "actor": "Anthony Mackie", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_captainamerica_bravenewworld_3581_03_419b2cd2.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/captain-america-brave-new-world", "film": "美國隊長：無畏新世界", "domain": "movies.disney.com"}, {"url": "https://fictionmachine.com/wp-content/uploads/2025/02/capamerica4_01.jpg?w=1024", "source": "https://fictionmachine.com/2025/02/15/review-captain-america-brave-new-world-2025/", "film": "美國隊長：無畏新世界", "domain": "fictionmachine.com"}, {"url": "https://br.web.img3.acsta.net/img/68/0c/680ce31c9ba238131e0629e493fc4177.jpg", "source": "https://www.adorocinema.com/noticias/filmes/noticia-1000134602/", "film": "美國隊長：無畏新世界", "domain": "adorocinema.com"}]}, {"name": "新獵鷹｜托雷斯", "en": "Joaquin Torres", "desc": "山姆的空中搭檔，接下獵鷹的稱號，穿綠色飛行裝。", "key": 0, "actor": "Danny Ramirez", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_captainamerica_bravenewworld_3581_06_24ea5cd5.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/captain-america-brave-new-world", "film": "美國隊長：無畏新世界", "domain": "movies.disney.com"}, {"url": "https://i0.wp.com/fangirlish.com/wp-content/uploads/2025/01/CaptainAmericaBraveNewWorld_JoaquinTorresFalconFlying.jpg?fit=1200%2C675&quality=89&ssl=1", "source": "https://fangirlish.com/2025/02/23/joaquin-torres-proves-to-be-the-perfect-next-falcon-in-captain-america-brave-new-world/", "film": "美國隊長：無畏新世界", "domain": "fangirlish.com"}]}, {"name": "美國特工｜約翰・沃克", "en": "U.S. Agent", "desc": "曾被政府任命為美國隊長，後來加入雷霆特攻隊。", "key": 0, "actor": "Wyatt Russell", "pics": [{"url": "https://cdn.marvel.com/content/2x/thunderboltsjohn.jpg", "source": "https://www.marvel.com/articles/movies/meet-the-thunderbolts-behind-the-scenes", "film": "雷霆特攻隊*", "domain": "marvel.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_thisisathunderbolt_j_579bc7f8.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}]}, {"name": "酷寒戰士｜巴奇", "en": "Bucky Barnes", "desc": "左手是金屬義肢。曾被洗腦成為刺客，現在跟葉蓮娜同隊。", "key": 1, "actor": "Sebastian Stan", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_2_790ffa87.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}, {"url": "https://images.hdqwalls.com/download/sebastian-stan-as-bucky-barnes-in-thunderbolts-movie-ko-2048x2048.jpg", "source": "https://hdqwalls.com/wallpaper/2048x2048/sebastian-stan-as-bucky-barnes-in-thunderbolts-movie", "film": "雷霆特攻隊*", "domain": "hdqwalls.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_thisisathunderbolt_b_e3e46148.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}]}, {"name": "佩姬・卡特", "en": "Peggy Carter", "desc": "史蒂夫的愛人，也是二戰時期與他並肩作戰的特務。", "key": 0, "actor": "Hayley Atwell", "pics": [{"url": "https://www.looper.com/img/gallery/lokis-director-has-a-shocking-opinion-about-captain-america-and-peggy-carter/l-intro-1627415404.jpg", "source": "https://www.looper.com/471976/lokis-director-has-a-shocking-opinion-about-captain-america-and-peggy-carter/", "film": "卡特探員", "domain": "looper.com"}, {"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A420%2Ccw%3A1080%2Cch%3A1080%2Cq%3A80%2Cw%3A1080/V2woPngR7jpBjXTb8gb2BP.jpg", "source": "https://www.whattowatch.com/reviews/agent-carter-series-review", "film": "卡特探員", "domain": "whattowatch.com"}]}, {"name": "雷神索爾", "en": "Thor", "desc": "洛基的哥哥。金髮、紅披風，能召喚雷電，武器有神錘和戰斧。", "key": 1, "actor": "Chris Hemsworth", "pics": [{"url": "https://images.thedirect.com/media/photos/thorh2.jpg", "source": "https://thedirect.com/article/chris-hemsworth-thor-4-disappointing-reviews", "film": "雷神索爾：愛與雷霆", "domain": "thedirect.com"}, {"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A280%2Ccw%3A720%2Cch%3A720%2Cq%3A80%2Cw%3A720/JRDaL8tbkyoS2eqdSJEocE.jpg", "source": "https://www.cinemablend.com/superheroes/marvel-cinematic-universe/thor-love-and-thunder-5-feelings-i-had-while-watching-the-marvel-movie", "film": "雷神索爾：愛與雷霆", "domain": "cinemablend.com"}]}, {"name": "洛基", "en": "Loki", "desc": "索爾的弟弟，擅長幻術。影集裡的他肩負守護多條時間線的責任。", "key": 1, "actor": "Tom Hiddleston", "pics": [{"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A160%2Ccw%3A960%2Cch%3A720%2Cq%3A80%2Cw%3A960/9bx4JSj2WdJX9MCD39Q7nY.jpg", "source": "https://www.cinemablend.com/superheroes/marvel-cinematic-universe/tom-hiddleston-shared-more-details-how-lokis-big-season-2-finale-line-came-about-and-its-broken-my-heart-all-over-again", "film": "洛基", "domain": "cinemablend.com"}, {"url": "https://images.thedirect.com/media/photos/cit0.jpg", "source": "https://thedirect.com/article/loki-season-2-finale-costume-marvel", "film": "洛基", "domain": "thedirect.com"}, {"url": "https://media.thepopverse.com/media/marvelmatters_loki-oxxfrrq1vjpfrg0fqqwovpvizu.jpg", "source": "https://www.thepopverse.com/movies-marvel-matters-loki-avengers-secret-wars-doomsday-doctor-doom", "film": "洛基", "domain": "thepopverse.com"}]}, {"name": "蟻人｜史考特", "en": "Ant-Man", "desc": "穿紅黑戰衣，可以縮得比螞蟻還小，也能變成巨人。", "key": 0, "actor": "Paul Rudd", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/th_antman-wasp_12473_12467_12483_12488_12539_12521_1253_4d820d6d.jpeg", "source": "https://marvel.disney.co.jp/movie/antman-wasp/character/scott-lang_ant-man", "film": "蟻人與黃蜂女", "domain": "marvel.disney.co.jp"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/r1_scottlang_antman_d943b6e8.jpeg?region=13%2C0%2C925%2C500", "source": "https://news.disney.com/quiz-which-character-ant-man-and-the-wasp", "film": "蟻人與黃蜂女", "domain": "news.disney.com"}]}, {"name": "凱西・朗恩", "en": "Cassie Lang", "desc": "蟻人的女兒，穿紫色戰衣，和爸爸一樣能改變體型。", "key": 0, "actor": "Kathryn Newton", "pics": [{"url": "https://parade.com/.image/t_share/MTk2OTQzNTcxNDMxOTkwOTI0/avengers-the-kang-dynasty-cast-cassie-lang-kathryn-newton-mcu-marvel-kang-dynasty.webp", "source": "https://parade.com/movies/avengers-the-kang-dynasty", "film": "蟻人與黃蜂女：量子狂熱", "domain": "parade.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_antmanquantumania_gallery_1_80ee0b92.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/ant-man-and-the-wasp-quantumania", "film": "蟻人與黃蜂女：量子狂熱", "domain": "movies.disney.com"}, {"url": "https://images.thedirect.com/media/photos/cassie-lang-young-avenger.jpg", "source": "https://thedirect.com/article/marvel-studios-young-avengers-superheroes-roster", "film": "蟻人與黃蜂女：量子狂熱", "domain": "thedirect.com"}]}, {"name": "尚氣", "en": "Shang-Chi", "desc": "武術高手，兩條手臂上戴著會發光、能飛出去攻擊的十環。", "key": 0, "actor": "Simu Liu", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_shangchi_disneyplus_photo04_21687_a7a0ff54.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/shang-chi-and-the-legend-of-the-ten-rings", "film": "尚氣與十環幫傳奇", "domain": "movies.disney.com"}, {"url": "https://melmagazine.com/uploads/2021/08/Marvel_Shang_Chi.jpg", "source": "https://melmagazine.com/en-us/story/shang-chi-movie-review", "film": "尚氣與十環幫傳奇", "domain": "melmagazine.com"}]}, {"name": "凱特・畢夏普", "en": "Kate Bishop", "desc": "鷹眼的年輕搭檔，穿紫色戰服，最擅長用弓箭遠距離作戰。", "key": 0, "actor": "Hailee Steinfeld", "pics": [{"url": "https://img.netzwelt.de/dw1200_dh900_sw1064_sh798_sx118_sy1_sr4x3_nu2/picture/original/2021/12/hailee-steinfeld-kate-bishop-hawkeye-328661.jpeg", "source": "https://www.netzwelt.de/serien/hawkeye/197519-gross-hawkeye-geheimnis-folge-6-disney-plus-geloest-superheldin-gehoert-mysterioese-rolex.html", "film": "鷹眼", "domain": "netzwelt.de"}, {"url": "https://wallpapersok.com/images/hd/kate-bishop-aesthetic-hailee-steinfeld-q8qxi1qp9uz6ehnl.jpg", "source": "https://wallpapersok.com/wallpapers/kate-bishop-aesthetic-hailee-steinfeld-q8qxi1qp9uz6ehnl.html", "film": "鷹眼", "domain": "wallpapersok.com"}]}, {"name": "驚奇先生｜李德", "en": "Mister Fantastic", "desc": "天才科學家，身體能像橡膠一樣拉長。他和蘇是夫妻。", "key": 1, "actor": "Pedro Pascal", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_2_9be6a426.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/the-fantastic-four-first-steps", "film": "驚奇4超人：第一步", "domain": "movies.disney.com"}, {"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A280%2Ccw%3A720%2Cch%3A720%2Cq%3A80%2Cw%3A720/5uVL8WuJLtrRZfdcPNufSj.png", "source": "https://www.cinemablend.com/superheroes/marvel-cinematic-universe/pedro-pascal-reveals-one-aspect-fantastic-four-first-steps-performance-crew-wanted-toned-down", "film": "驚奇4超人：第一步", "domain": "cinemablend.com"}]}, {"name": "隱形女｜蘇", "en": "Invisible Woman", "desc": "李德的太太，能讓自己隱形，也能製造透明力場保護家人。", "key": 1, "actor": "Vanessa Kirby", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_1_a08595d0.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/the-fantastic-four-first-steps", "film": "驚奇4超人：第一步", "domain": "movies.disney.com"}, {"url": "https://www.ecartelera.com/images/noticias/81300/81326-h3.jpg", "source": "https://www.ecartelera.com/noticias/vanessa-kirby-poder-maternidad-los-4-fantasticos-femenino-81326/", "film": "驚奇4超人：第一步", "domain": "ecartelera.com"}, {"url": "https://cdn.mos.cms.futurecdn.net/SHPUmVzZrpp633FByvNks9.jpg", "source": "https://www.cinemablend.com/superheroes/marvel-cinematic-universe/hear-me-out-fantastic-fours-first-trailer-sneaky-captain-america-reference", "film": "驚奇4超人：第一步", "domain": "cinemablend.com"}]}, {"name": "霹靂火｜強尼", "en": "Human Torch", "desc": "蘇的弟弟，全身能燃起火焰，還能飛上天。", "key": 0, "actor": "Joseph Quinn", "pics": [{"url": "https://images.thedirect.com/media/photos/8josephquinn_S27C3Za.png", "source": "https://thedirect.com/article/mcu-actors-avengers-doomsday-secret-wars", "film": "驚奇4超人：第一步", "domain": "thedirect.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/eb_fantastic4_human-torch_th_585f1006.jpeg?region=0%2C0%2C800%2C800", "source": "https://marvel.disney.co.jp/movie/fantastic4/character/mister-fantastic", "film": "驚奇4超人：第一步", "domain": "marvel.disney.co.jp"}]}, {"name": "石頭人｜班", "en": "The Thing", "desc": "李德的老朋友，有一身橘色岩石皮膚，力大無窮。", "key": 0, "actor": "Ebon Moss-Bachrach", "pics": [{"url": "https://www.looper.com/img/gallery/small-details-you-missed-in-the-fantastic-four-first-steps/l-intro-1753366160.jpg", "source": "https://www.looper.com/1920859/the-fantastic-four-first-steps-small-details/", "film": "驚奇4超人：第一步", "domain": "looper.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_fantasticfourfirststeps_3_566dec1d.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/the-fantastic-four-first-steps", "film": "驚奇4超人：第一步", "domain": "movies.disney.com"}]}, {"name": "富蘭克林", "en": "Franklin Richards", "desc": "李德和蘇的兒子，從小就展現超能力。照片是他在前作中的嬰兒模樣。", "key": 1, "actor": "", "pics": [{"url": "https://cloudfront-us-east-1.images.arcpublishing.com/infobae/R6BU3W32K5EVHJYTAL7YREK5MU.jpg", "source": "https://www.infobae.com/mexico/2025/07/23/quien-es-el-bebe-franklin-de-fantastic-four-los-cuatro-fantasticos-y-por-que-podria-cambiar-el-rumbo-de-marvel-en-el-cine/", "film": "驚奇4超人：第一步", "domain": "infobae.com"}, {"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A160%2Ccw%3A960%2Cch%3A720%2Cq%3A80%2Cw%3A960/AMySCYDs84MXa7XYv7MSA6.jpg", "source": "https://www.cinemablend.com/superheroes/marvel-cinematic-universe/im-hyped-fantastic-four-return-doomsday-sue-storm-cross-over-wanda-scarlet-witch", "film": "驚奇4超人：第一步", "domain": "cinemablend.com"}]}, {"name": "葉蓮娜", "en": "Yelena Belova", "desc": "黑寡婦的妹妹。金髮、擅長近身格鬥，也是這群人的核心。", "key": 1, "actor": "Florence Pugh", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_1_1062411f.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}, {"url": "https://img.asmedia.epimg.net/resizer/v2/EFNM4VQ2LBH2FFECRUWLKQO7RI.jpg?auth=a12736020a5d33288290c57af9361a64342efd43ff398fd474b851928cb83bce&height=1200&smart=true&width=1200", "source": "https://as.com/meristation/cine/florence-pugh-desvela-como-convencio-a-marvel-de-la-escena-mas-loca-de-thunderbolts-tenemos-que-hacerlo-n/", "film": "雷霆特攻隊*", "domain": "as.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_thisisathunderbolt_y_e86007be.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}]}, {"name": "哨兵｜鮑伯", "en": "Sentry", "desc": "穿金色戰衣，能飛、力氣驚人。體內潛藏著名叫「虛無」的黑暗力量。", "key": 1, "actor": "Lewis Pullman", "pics": [{"url": "https://images.thedirect.com/media/photos/sentry_KX21NST.png", "source": "https://thedirect.com/article/marvel-writer-reveals-mcu-most-powerful-superhero", "film": "雷霆特攻隊*", "domain": "thedirect.com"}, {"url": "https://m.media-amazon.com/images/M/MV5BYjQ2ZjAwYzYtMDFjMC00ZDM4LWFmNTMtMTE5ZmExMTNiMjI2XkEyXkFqcGc%40._V1_.jpg", "source": "https://www.imdb.com/de/news/ni65266851/", "film": "雷霆特攻隊*", "domain": "imdb.com"}]}, {"name": "紅色守衛", "en": "Red Guardian", "desc": "留著大鬍子的俄羅斯超級士兵，也是葉蓮娜和黑寡婦的養父。", "key": 0, "actor": "David Harbour", "pics": [{"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A300%2Ccw%3A600%2Cch%3A600%2Cq%3A80%2Cw%3A600/dvVhqUq5HoRvU3xoHNViPP.jpg", "source": "https://www.cinemablend.com/news/2492611/why-black-widow-david-harbour-thinks-red-guardian-is-the-mcu-best-character", "film": "黑寡婦", "domain": "cinemablend.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_thisisathunderbolt_r_a6b40c8e.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}]}, {"name": "幽靈｜艾娃", "en": "Ghost", "desc": "能讓自己的身體穿過牆壁和物體，敵人很難打中她。", "key": 0, "actor": "Hannah John-Kamen", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/eb_thunderbolts_ghost_01_sp_d52fd1d8.jpeg", "source": "https://marvel.disney.co.jp/movie/thunderbolts/character/ghost", "film": "雷霆特攻隊*", "domain": "marvel.disney.co.jp"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_thisisathunderbolt_g_0e2633f8.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/thunderbolts", "film": "雷霆特攻隊*", "domain": "movies.disney.com"}]}, {"name": "X 教授｜查爾斯", "en": "Professor X", "desc": "坐輪椅的光頭校長，能讀心。他希望人類與變種人和平共處。", "key": 1, "actor": "Patrick Stewart", "pics": [{"url": "https://m.media-amazon.com/images/M/MV5BMjA1MDE1Mzg3OV5BMl5BanBnXkFtZTYwMjQxMjc3._V1_FMjpg_UX1000_.jpg", "source": "https://www.imdb.com/title/tt0376994/mediaviewer/rm2923993344/", "film": "X 戰警：最後戰役", "domain": "imdb.com"}, {"url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A300%2Ccw%3A600%2Cch%3A600%2Cq%3A80%2Cw%3A600/rz7WcMAyCdYL8kytxkdQkn.jpg", "source": "https://www.cinemablend.com/news/2561931/patrick-stewart-reveals-conversation-with-kevin-feige-about-the-x-men-in-the-mcu-and-why-he-passed", "film": "X 戰警系列", "domain": "cinemablend.com"}]}, {"name": "萬磁王｜艾瑞克", "en": "Magneto", "desc": "能操控磁場與金屬。和 X 教授是老朋友，常為了如何保護變種人起爭執。", "key": 1, "actor": "Ian McKellen", "pics": [{"url": "https://www.slashfilm.com/img/gallery/the-most-powerful-x-men-characters-ranked/l-intro-1657750702.jpg", "source": "https://www.slashfilm.com/930519/the-most-powerful-x-men-characters-ranked/", "film": "X 戰警系列", "domain": "slashfilm.com"}, {"url": "https://comicbookmovie.com/images/articles/banners/208957.jpg", "source": "https://comicbookmovie.com/x_men/x-men-movie-writer-reveals-surprising-reason-magnetos-helmet-can-block-professor-xs-psychic-powers-a208957", "film": "X 戰警系列", "domain": "comicbookmovie.com"}]}, {"name": "獨眼龍", "en": "Cyclops", "desc": "戴著紅色護目鏡，用來控制雙眼發出的強力衝擊光束。", "key": 1, "actor": "James Marsden", "pics": [{"url": "https://br.web.img3.acsta.net/medias/nmedia/18/35/06/08/1-cyclops.jpg", "source": "https://www.adorocinema.com/personalidades/personalidade-16467/fotos/detalhe/?cmediafile=18354776", "film": "X 戰警2", "domain": "adorocinema.com"}, {"url": "https://images.squarespace-cdn.com/content/v1/51b3dc8ee4b051b96ceb10de/ba934362-1f2e-4c92-99c7-387afd744095/james-marsden-addresses-deadpool-wolverine-cyclops-cameo-reports.jpg", "source": "https://geektyrant.com/news/james-marsden-addresses-deadpool-wolverine-cyclops-cameo-reports", "film": "X 戰警系列", "domain": "geektyrant.com"}]}, {"name": "魔形女", "en": "Mystique", "desc": "藍皮膚、紅頭髮，能模仿別人的外貌和聲音。", "key": 0, "actor": "Rebecca Romijn", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_avengers_doomsday_4_99d2c6b0.jpeg?region=0%2C0%2C1300%2C730", "source": "https://movies.disney.com/avengers-doomsday", "film": "末日崛起", "domain": "movies.disney.com"}, {"url": "https://es.web.img3.acsta.net/r_1280_720/medias/nmedia/18/35/06/08/1-mystique.jpg", "source": "https://www.sensacine.com/peliculas/pelicula-29240/fotos/detalle/?cmediafile=18354785", "film": "X 戰警2", "domain": "sensacine.com"}]}, {"name": "野獸", "en": "Beast", "desc": "全身長滿藍色毛髮，身手靈活、力氣大，還是位科學家。", "key": 0, "actor": "Kelsey Grammer", "pics": [{"url": "https://img.europapress.es/fotoweb/fotonoticia_20140623143146_1200.jpg", "source": "https://www.europapress.es/cultura/cine-00128/noticia-kelsey-grammer-bestia-quiere-volver-men-20140623143146.html", "film": "X 戰警系列", "domain": "europapress.es"}, {"url": "https://i.sstatic.net/CgWyf.jpg", "source": "https://scifi.stackexchange.com/questions/195556/have-they-re-cast-any-of-the-x-men-actor-within-a-particular-timeline-series", "film": "X 戰警系列", "domain": "scifi.stackexchange.com"}]}, {"name": "藍魔鬼", "en": "Nightcrawler", "desc": "藍皮膚、有尾巴，可以帶著身邊的人一起瞬間移動。", "key": 0, "actor": "Alan Cumming", "pics": [{"url": "https://fr.web.img2.acsta.net/medias/nmedia/18/35/06/08/1-diablo.jpg", "source": "https://www.allocine.fr/personne/fichepersonne-29526/photos/detail/?cmediafile=18354777", "film": "X 戰警2", "domain": "allocine.fr"}, {"url": "https://m.media-amazon.com/images/M/MV5BMTg3OTg5OTE0OV5BMl5BanBnXkFtZTcwNTk4MDQyMw%40%40._V1_.jpg", "source": "https://www.imdb.com/title/tt0290334/mediaviewer/rm4112420608", "film": "X 戰警2", "domain": "imdb.com"}]}, {"name": "金牌手", "en": "Gambit", "desc": "能把能量注入物品。他最愛把撲克牌變成炸彈丟出去。", "key": 0, "actor": "Channing Tatum", "pics": [{"url": "https://i.blogs.es/834f8a/dafne-keen-reveals-that-channing-tatums-gambit-kept-making-her-laugh-while-shooting-deadpool-wolverine/1200_900.jpeg", "source": "https://www.espinof.com/actores-y-actrices/hubo-muy-poca-improvisacion-channing-tatum-desvela-claves-su-acento-cajun-deadpool-lobezno-explica-que-ha-roto-tradicion-pelicula-marvel", "film": "死侍與金鋼狼", "domain": "espinof.com"}, {"url": "https://gizmodo.com/app/uploads/2024/08/gambit-channing-tatum-1024x683.jpg", "source": "https://gizmodo.com/channing-tatum-gambit-marvel-return-2000485561", "film": "死侍與金鋼狼", "domain": "gizmodo.com"}]}, {"name": "黑豹｜舒莉", "en": "Shuri", "desc": "瓦干達的科技天才，繼承哥哥帝查拉的黑豹身分，穿著高科技豹形戰衣。", "key": 1, "actor": "Letitia Wright", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_25_522_c69d84f6.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/black-panther-wakanda-forever", "film": "黑豹2：瓦干達萬歲", "domain": "movies.disney.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_14_522_1_9ad518d3.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/black-panther-wakanda-forever", "film": "黑豹2：瓦干達萬歲", "domain": "movies.disney.com"}]}, {"name": "恩巴庫", "en": "M’Baku", "desc": "瓦干達的國王。身材魁梧，常穿著厚重的毛皮盔甲。", "key": 0, "actor": "Winston Duke", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_29_522_64cea1c6.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/black-panther-wakanda-forever", "film": "黑豹2：瓦干達萬歲", "domain": "movies.disney.com"}, {"url": "https://assets.murphysmultiverse.com/uploads/2022/01/Winston-Duke-MBaku.jpg", "source": "https://www.murphysmultiverse.com/winston-duke-on-mbakus-new-role-in-black-panther-wakanda-forever/", "film": "黑豹2：瓦干達萬歲", "domain": "murphysmultiverse.com"}]}, {"name": "納摩", "en": "Namor", "desc": "海底王國的統治者，耳朵尖尖的，腳踝長著小翅膀，能在空中飛行。", "key": 1, "actor": "Tenoch Huerta Mejía", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/eb_blackpanther-wf_namor_th_f893a970.jpeg", "source": "https://marvel.disney.co.jp/movie/blackpanther-wf/character/namor", "film": "黑豹2：瓦干達萬歲", "domain": "marvel.disney.co.jp"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_30_522_844a5f3f.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/black-panther-wakanda-forever", "film": "黑豹2：瓦干達萬歲", "domain": "movies.disney.com"}]}, {"name": "納摩菈", "en": "Namora", "desc": "納摩身邊的女戰士。上岸時膚色呈藍色，常戴著精緻的頭飾和呼吸面罩。", "key": 0, "actor": "Mabel Cadena", "pics": [{"url": "https://lumiere-a.akamaihd.net/v1/images/eb_blackpanther-wf_namora_th_bc4fa31c.jpeg?region=0%2C0%2C800%2C800", "source": "https://marvel.disney.co.jp/movie/blackpanther-wf/character/namora", "film": "黑豹2：瓦干達萬歲", "domain": "marvel.disney.co.jp"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_16_522_1_08a531ba.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/black-panther-wakanda-forever", "film": "黑豹2：瓦干達萬歲", "domain": "movies.disney.com"}, {"url": "https://images.thedirect.com/media/photos/10namora.png", "source": "https://thedirect.com/article/black-panther-wakanda-forever-cast", "film": "黑豹2：瓦干達萬歲", "domain": "thedirect.com"}]}, {"name": "阿圖瑪", "en": "Attuma", "desc": "納摩麾下的魁梧戰士，最醒目的特徵是鯊魚顎骨頭盔。", "key": 0, "actor": "Alex Livinalli", "pics": [{"url": "https://images.thedirect.com/media/photos/8attuma.png", "source": "https://thedirect.com/article/black-panther-wakanda-forever-cast", "film": "黑豹2：瓦干達萬歲", "domain": "thedirect.com"}, {"url": "https://lumiere-a.akamaihd.net/v1/images/g_disney_wakandaforever_15_522_3fde9381.jpeg?region=1%2C0%2C1298%2C730", "source": "https://movies.disney.com/black-panther-wakanda-forever", "film": "黑豹2：瓦干達萬歲", "domain": "movies.disney.com"}, {"url": "https://www.mediavillage.com/media/articles/IMG_4503.JPG", "source": "https://www.mediavillage.com/article/black-panther-wakanda-forevers-alex-livinalli-they-pulled-us-up-with-them/print/", "film": "黑豹2：瓦干達萬歲", "domain": "mediavillage.com"}]}]</script>
+<script>
+const select = id => document.getElementById(id);
+const roster = JSON.parse(select('roster').textContent);
+const cards = Array.from(document.querySelectorAll('article'));
+const groups = Array.from(document.querySelectorAll('main > [id^="g"]'));
+const detail = select('detail');
+let activeCard = null;
+
+function showPortrait(card) {
+  activeCard = card;
+  const person = roster[card.dataset.id];
+  const photo = card.querySelector('img');
+  select('person').textContent = person.name;
+  select('actor').textContent = [person.en, person.actor].filter(Boolean).join('  /  ');
+  select('bio').textContent = person.desc;
+  const current = person.pics[Number(card.dataset.version || 0)];
+  select('large').hidden = photo.hidden;
+  select('large').src = photo.src;
+  select('large').alt = person.name;
+  select('credit').textContent = '《' + current.film + '》 · ' + current.domain + ' ↗';
+  select('credit').href = current.source;
+  select('next').hidden = select('prev').hidden = cards.filter(c => !c.hidden).length < 2;
+  if (!detail.open) detail.showModal();
+  detail.scrollTop = 0;
+}
+function move(step) {
+  const visible = cards.filter(card => !card.hidden);
+  const index = visible.indexOf(activeCard);
+  showPortrait(visible[(index + step + visible.length) % visible.length]);
+}
+select('prev').onclick = () => move(-1);
+select('next').onclick = () => move(1);
+select('close').onclick = () => detail.close();
+detail.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') move(1);
+  if (event.key === 'ArrowLeft') move(-1);
+});
+detail.addEventListener('click',event=>{
+  if (event.target !== detail) return;
+  const rect = detail.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) detail.close();
+});
+cards.forEach((card,index)=>{
+  const person = roster[index];
+  const link = card.querySelector('.photo');
+  const image = link.querySelector('img');
+  const source = card.querySelector('.source');
+  let version = 0;
+  function tryNextImage(){
+    if (!image.complete || image.naturalWidth) return;
+    if (version + 1 >= person.pics.length) {
+      image.hidden = true;
+      link.querySelector('.missing').hidden = false;
+      link.href = source.href;
+      link.setAttribute('aria-label','開啟'+person.name+'的照片來源');
+      if (activeCard === card && detail.open) showPortrait(card);
+      return;
+    }
+    version++;
+    card.dataset.version = version;
+    const alt = person.pics[version];
+    source.href = alt.source;
+    source.textContent = '圖／《'+alt.film+'》 ↗';
+    link.href = alt.url;
+    image.src = alt.url;
+    if (activeCard === card && detail.open) showPortrait(card);
+  }
+  image.addEventListener('error',tryNextImage);
+  tryNextImage();
+  link.addEventListener('click',event=>{
+    if (image.hidden || event.metaKey || event.ctrlKey || !detail.showModal) return;
+    event.preventDefault();
+    showPortrait(card);
+  });
+});
+const input = select('search');
+const jump = select('jump');
+let keyOnly = false;
+const aliases = {
+  0: 'Victor von Doom 末日博士 杜姆', 1: '史帝夫 美隊 Captain America', 2: '美隊 Captain America',
+  3: 'Falcon', 4: '約翰沃克 John Walker', 5: 'Winter Soldier 冬兵',
+  9: 'Scott Lang', 12: '凱特畢夏普 Hawkeye', 13: 'Reed Richards 驚奇四超人',
+  14: 'Sue Storm 驚奇四超人', 15: 'Johnny Storm 驚奇四超人',
+  16: 'Ben Grimm 驚奇四超人', 17: '驚奇四超人', 19: 'Bob 鮑勃',
+  22: 'Charles Xavier', 23: 'Erik', 26: '漢克', 29: 'Black Panther',
+};
+function refresh(scrollToCast = true) {
+  const normalize = value => value.toLowerCase().replace(/[\s・·｜’'-]/g, '');
+  const query = normalize(input.value);
+  let count = 0;
+  cards.forEach(card => {
+    const group = card.closest('section')?.querySelector('h2').textContent || '主要反派';
+    const relevant = normalize([card.dataset.search, group, aliases[card.dataset.id]].join(' ')).includes(query);
+    card.hidden = !relevant || (keyOnly && card.dataset.key !== '1');
+    if (!card.hidden) count++;
+  });
+  groups.forEach(group=>{
+    group.hidden = !group.querySelector('article:not([hidden])');
+    jump.querySelector('option[value="'+group.id+'"]').disabled = group.hidden;
+  });
+  select('count').textContent = count+' 位';
+  select('priority').setAttribute('aria-pressed',String(keyOnly));
+  select('all').setAttribute('aria-pressed',String(!keyOnly));
+  select('empty').hidden = count !== 0;
+  if (!scrollToCast) return;
+  const listTop = select('cast').getBoundingClientRect().bottom;
+  if (listTop < 0 || listTop > 160) select('cast').scrollIntoView({block:'start'});
+}
+select('priority').onclick = () => { keyOnly = true; input.value = ''; refresh() };
+select('all').onclick = () => { keyOnly = false; input.value = ''; refresh() };
+input.addEventListener('input',()=>{keyOnly = false;refresh()});
+jump.addEventListener('change',()=>{
+  if (jump.value) select(jump.value).scrollIntoView({block:'start'});
+  jump.selectedIndex = 0;
+});
+
+function resetIfFiltered() {
+  if (!keyOnly && !input.value) return;
+  keyOnly = false;
+  input.value = '';
+  refresh(false);
+}
+document.querySelectorAll('.worldgrid a, a[href="#cast"]').forEach(link => {
+  link.addEventListener('click', resetIfFiltered);
+});
+document.querySelectorAll('[data-person]').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    resetIfFiltered();
+    const card = cards[Number(link.dataset.person)];
+    if (!detail.showModal) return;
+    event.preventDefault();
+    showPortrait(card);
+  });
+});
+</script>
+
+</body></html>
