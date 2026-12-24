@@ -3,7 +3,7 @@
   "edition": "08:50 盤前晨報",
   "headline": "偏多反彈，留意開高走低",
   "summary": "美中貿易休戰延長、AI 晶片股回升，台指期夜盤反彈 798 點。連假前成交量與獲利了結壓力仍需觀察。",
-  "marketNote": "美股為 12/23 美國當地正式收盤；台指期為 12/23 日盤後至 12/24 05:00 夜盤收盤，與開盤參考價 37,364 比較。費半採 9,831.26（不同報價來源尾數略有差異）。",
+  "marketNote": "美股為 12/23 美國當地正式收盤；台指期為 12/23 日盤後至 12/24 05:00 夜盤收盤，與開盤參考價 37,364 比較。費半採 9,831.26（不同報價來源尾數略有差異）。 台積電（2330）與 0050 為台股 12/23 日盤正式收盤，幣別新台幣。",
   "quotes": [
     {
       "symbol": "TX",
@@ -54,6 +54,26 @@
       "pct": -9.63,
       "source": "Yahoo Finance · VIX",
       "url": "https://sg.finance.yahoo.com/quote/%255EVIX/history/"
+    },
+    {
+      "symbol": "2330",
+      "name": "台積電（台股）",
+      "date": "12/23 台北 · 日盤收盤",
+      "close": "NT$2,065",
+      "change": "-NT$80",
+      "pct": -3.73,
+      "source": "臺灣證券交易所 · 台積電",
+      "url": "https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=html&stockNo=2330"
+    },
+    {
+      "symbol": "0050",
+      "name": "元大台灣50 ETF",
+      "date": "12/23 台北 · 日盤收盤",
+      "close": "NT$87.05",
+      "change": "-NT$3.40",
+      "pct": -3.76,
+      "source": "臺灣證券交易所 · 0050",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261216&response=html&stockNo=0050"
     },
     {
       "symbol": "DJIA",
