@@ -12,10 +12,11 @@
 <div class="progress-row"><strong id="player-label">你：美國隊長</strong><div class="progress" role="progressbar" aria-label="前進進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="bar"></i></div><span id="best">最佳 0%</span></div>
 <div class="controlpad"><button class="control" id="left" aria-label="左移">← 左移</button><button class="control forward" id="forward">按住前進 · 放開停止</button><button class="control" id="right" aria-label="右移">右移 →</button></div></section>
 <div class="roster" id="roster" aria-label="六位英雄狀態"></div>
-<p class="hint"><strong>操作：</strong>手機按住前進鍵、放開停止，點左／右移繞過障礙；也可在場地按住並左右拖曳。電腦用 <kbd>Space</kbd> / <kbd>↑</kbd> 前進、<kbd>←</kbd> <kbd>→</kbd> 換道。紅燈期間前進或換道都會被淘汰。電腦英雄也可能被彈指淘汰。</p><div class="foot">SAM’S WORK · SNAP OR SURVIVE / V1.0 · 非官方粉絲小遊戲</div></main>
+<p class="hint"><strong>操作：</strong>手機按住前進鍵、放開停止，點左／右移繞過障礙；也可在場地按住並左右拖曳。電腦用 <kbd>Space</kbd> / <kbd>↑</kbd> 前進、<kbd>←</kbd> <kbd>→</kbd> 換道。紅燈期間前進或換道都會被淘汰。六位英雄分別從六條賽道起跑，電腦英雄也可能被彈指淘汰。</p><div class="foot">SAM’S WORK · SNAP OR SURVIVE / V1.1 · 六條賽道 · 非官方粉絲小遊戲</div></main>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('scene'),ctx=canvas.getContext('2d'),begin=$('begin'),pause=$('pause'),picker=$('picker'),roster=$('roster'),overlay=$('overlay');
+const LANES=6, MID=(LANES-1)/2;
 const HEROES=[
 {id:'cap',cn:'美國隊長',en:'CAP',color:'#3670b3',accent:'#e3535c',skin:'#e3b28d'},
 {id:'iron',cn:'鋼鐵人',en:'IRON MAN',color:'#b83f54',accent:'#f8c86f',skin:'#e6b968'},
@@ -36,9 +37,9 @@ try{const val=localStorage.getItem('samwork-snap-hero-v1');if(HEROES.some(h=>h.i
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),random=(a,b)=>a+Math.random()*(b-a),hero=id=>HEROES.find(h=>h.id===id),moving=()=>held||keyHeld.size>0,touchDevice=()=>navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 function pickerInit(){picker.innerHTML=HEROES.map(h=>'<button class="hero-choice" type="button" data-hero="'+h.id+'" aria-pressed="false">'+icon(h.id)+'<b>'+h.cn+'</b><small>'+h.en+'</small></button>').join('');for(const b of picker.querySelectorAll('button'))b.addEventListener('click',()=>choose(b.dataset.hero));}
 function choose(id){if(mode==='playing'||!hero(id))return;selected=id;for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.hero===id));$('player-label').textContent='你：'+hero(id).cn;try{localStorage.setItem('samwork-snap-hero-v1',id)}catch{}if(mode==='ready'){reset();draw()}else updateRoster()}
-function createActors(){const other=HEROES.filter(h=>h.id!==selected),fail=[2,4,6,8,99];for(let i=fail.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[fail[i],fail[j]]=[fail[j],fail[i]]}player={id:selected,lane:2,x:2,dist:0,alive:true,finished:false,me:true,run:0};actors=[player,...other.map((h,i)=>({id:h.id,lane:[0,1,3,4,2][i],x:[0,1,3,4,2][i],dist:i===4?3.2:random(.2,1.7),alive:true,finished:false,me:false,run:0,speed:random(2.75,3.55),stopEarly:random(.06,.5),fail:fail[i],jitter:random(-.12,.12)}))];}
+function createActors(){const other=HEROES.filter(h=>h.id!==selected),fail=[2,4,6,8,99];for(let i=fail.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[fail[i],fail[j]]=[fail[j],fail[i]]}player={id:selected,lane:2,x:2,dist:0,alive:true,finished:false,me:true,run:0};actors=[player,...other.map((h,i)=>({id:h.id,lane:[0,1,3,4,5][i],x:[0,1,3,4,5][i],dist:0,alive:true,finished:false,me:false,run:0,speed:random(2.75,3.55),stopEarly:random(.06,.5),fail:fail[i],jitter:0}))];}
 function reset(){time=60;phase='green';phaseLeft=4.1;cycle=1;winner=false;reason='';elapsed=0;snapFlash=0;notice='';noticeT=0;ash=[];release();createActors();
- obstacles=[{lane:1,z:19,type:'rock'},{lane:2,z:19,type:'rock'},{lane:0,z:39,type:'crate'},{lane:3,z:39,type:'crate'},{lane:2,z:60,type:'ruin'},{lane:4,z:60,type:'ruin'},{lane:0,z:79,type:'rock'},{lane:1,z:79,type:'crate'}];updateRoster();hud();}
+ obstacles=[{lane:1,z:19,type:'rock'},{lane:2,z:19,type:'rock'},{lane:0,z:39,type:'crate'},{lane:3,z:39,type:'crate'},{lane:2,z:60,type:'ruin'},{lane:5,z:60,type:'ruin'},{lane:0,z:79,type:'rock'},{lane:1,z:79,type:'crate'}];updateRoster();hud();}
 function release(){held=false;keyHeld.clear();pointer=null;$('forward').classList.remove('active')}
 function hud(){$('time').textContent=Math.max(0,time).toFixed(1);$('distance').textContent=Math.floor(player?.dist||0)+'%';$('alive').textContent=actors.filter(a=>a.alive).length+'/6';$('bar').style.width=clamp(player?.dist||0,0,100)+'%';$('progress').setAttribute('aria-valuenow',String(Math.floor(player?.dist||0)));$('best').textContent='最佳 '+Math.floor(best)+'%'+(bestTime?' · '+bestTime.toFixed(1)+' 秒':'');$('player-label').textContent='你：'+hero(selected).cn;const sig=$('signal');sig.className='signal '+(phase==='green'?'':phase);
  let title='準備開始',detail='選擇一位英雄';if(mode==='playing'){if(phase==='green'){title='綠燈 · 前進';detail=noticeT>0?notice:'按住前進，留意障礙'}else if(phase==='warning'){title='注意 · 賽諾斯抬手！';detail='準備放開所有控制'}else{title='彈指！ · 停止';detail='保持靜止，別移動'}}else if(mode==='paused'){title='遊戲暫停';detail='時間已暫停'}else if(mode==='over'){title=winner?'任務成功！':'挑戰結束';detail=reason}$('signal-title').textContent=title;$('signal-detail').textContent=detail;sig.className='signal '+(mode==='over'?(winner?'':'red'):mode==='playing'?(phase==='green'?'':phase):'');}
@@ -47,11 +48,11 @@ function setMode(m){mode=m;overlay.hidden=m==='playing';picker.hidden=m==='playi
 function start(){reset();setMode('playing');if(!touchDevice())stage.focus({preventScroll:true})}
 function toggle(){if(mode==='playing'){release();setMode('paused')}else if(mode==='paused'){setMode('playing');if(!touchDevice())stage.focus({preventScroll:true})}}
 function finish(win,why){if(mode!=='playing')return;winner=win;reason=why;release();const d=Math.floor(player.dist),used=60-time;if(d>best||win&&(!bestTime||used<bestTime)){best=Math.max(best,d);if(win)bestTime=used;try{localStorage.setItem('samwork-snap-best-v1',String(best));localStorage.setItem('samwork-snap-time-v1',String(bestTime))}catch{}}setMode('over');updateRoster();if(!win&&reason.includes('彈指')){overlay.hidden=true;setTimeout(()=>{if(mode==='over')overlay.hidden=false},950)}}
-function project(z,lane){const t=clamp(z/100,0,1),w=W*(.90-.34*t),y=H*(.90-.62*t);return{x:W/2+(lane-2)*w/5,y,s:Math.min(H/500,W/420)*(.98-.45*t),w}}
+function project(z,lane){const t=clamp(z/100,0,1),w=W*(.90-.34*t),y=H*(.90-.62*t);return{x:W/2+(lane-MID)*w/LANES,y,s:Math.min(H/500,W/500)*(.98-.45*t),w}}
 function dissolve(a){if(!a.alive||a.finished)return;a.alive=false;const p=project(a.dist,a.x+(a.jitter||0));for(let i=0;i<32;i++){let c=hero(a.id);ash.push({x:p.x+random(-13,13)*p.s,y:p.y-random(0,40)*p.s,vx:random(-45,45),vy:random(-80,-13),life:random(.5,1.3),color:i%3===0?'#e8cef4':c.color,size:random(1.5,4)})}updateRoster()}
 function caught(){dissolve(player);snapFlash=.55;finish(false,'你在彈指紅燈時移動，被化成粒子了！')}
 function blocked(lane,z,delta=0){return obstacles.some(o=>o.lane===lane&&o.z>=z-1.6&&o.z<=z+delta+1.6)}
-function shift(d){if(mode!=='playing')return;const to=clamp(player.lane+d,0,4);if(to===player.lane)return;if(phase==='red'){caught();return}if(blocked(to,player.dist,.4)){notice='旁邊有障礙';noticeT=1.2;return}player.lane=to;player.x=to;}
+function shift(d){if(mode!=='playing')return;const to=clamp(player.lane+d,0,LANES-1);if(to===player.lane)return;if(phase==='red'){caught();return}if(blocked(to,player.dist,.4)){notice='旁邊有障礙';noticeT=1.2;return}player.lane=to;player.x=to;}
 function pressForward(){if(mode!=='playing')return;if(phase==='red'){caught();return}held=true;$('forward').classList.add('active')}
 function stopForward(){held=false;$('forward').classList.remove('active')}
 function transition(){if(phase==='green'){phase='warning';phaseLeft=.78}else if(phase==='warning'){phase='red';phaseLeft=random(1.4,2.15);snapFlash=.6;for(const a of actors)if(!a.me&&a.alive&&!a.finished&&a.fail===cycle)dissolve(a);if(player.alive&&!player.finished&&moving()){caught();return}}else{cycle++;phase='green';phaseLeft=random(3.05,4.05)}hud()}
@@ -65,7 +66,7 @@ function step(dt){if(mode==='paused'||mode==='ready')return;elapsed+=dt;snapFlas
  if(player.dist>=100){player.finished=true;finish(true,'在 '+(60-time).toFixed(1)+' 秒通過彈指挑戰');return}
  for(const a of actors){if(a.me||!a.alive||a.finished)continue;if(phase==='red')continue;if(phase==='warning'&&phaseLeft<a.stopEarly)continue;
   if(blocked(a.lane,a.dist,a.speed*dt+.85)){
-   const opts=[a.lane-1,a.lane+1].filter(n=>n>=0&&n<=4&&!blocked(n,a.dist,2.4));if(opts.length){a.lane=opts[Math.floor(Math.random()*opts.length)];a.x=a.lane}
+   const opts=[a.lane-1,a.lane+1].filter(n=>n>=0&&n<LANES&&!blocked(n,a.dist,2.4)&&!actors.some(b=>b!==a&&b.alive&&!b.finished&&b.lane===n&&Math.abs(b.dist-a.dist)<5));if(opts.length){a.lane=opts[Math.floor(Math.random()*opts.length)];a.x=a.lane}
   }else{a.dist=Math.min(100,a.dist+a.speed*dt);a.run+=dt*10}
   if(a.dist>=100){a.finished=true;updateRoster()}
  }
@@ -78,10 +79,10 @@ function background(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0
  const sunX=W*.8,sunY=H*.09;ctx.shadowColor='#ffc9af';ctx.shadowBlur=22;oval(sunX,sunY,H*.044,H*.044,'#f6c6b1cc');ctx.shadowBlur=0;
  for(let i=0;i<37;i++)fill((i*93.11)%W,(i*53.23)%(H*.24),i%7===0?2:1,1,'#e8d5f37a');
  const y=H*.26;for(let i=0;i<13;i++){const x=i*W/12,hh=H*(.035+.10*Math.abs(Math.sin(i*2.46+1)));poly([[x-W*.04,y],[x-W*.035,y-hh*.42],[x+W*.005,y-hh],[x+W*.05,y-hh*.34],[x+W*.07,y]],'#383047','#976b7855')}
- const near=project(0,2),far=project(100,2);poly([[far.x-far.w/2,far.y],[far.x+far.w/2,far.y],[near.x+near.w/2,near.y],[near.x-near.w/2,near.y]],'#5a5265','#c8a1bc77',2);
- for(let l=0;l<=5;l++){const a=project(0,l-.5),b=project(100,l-.5);line([a.x,a.y],[b.x,b.y],l===0||l===5?'#e0b2b6':'#d7bdcf4d',l===0||l===5?2:1)}
- for(let z=0;z<=100;z+=10){const p=project(z,2);line([p.x-p.w/2,p.y],[p.x+p.w/2,p.y],z===100?'#b4ffc9':z===0?'#d3baff':'#d0b7c62f',z===100||z===0?3:1);if(z>0&&z<100){ctx.fillStyle='#d7c1d796';ctx.font='700 '+Math.max(8,W*.012)+'px system-ui';ctx.textAlign='right';ctx.fillText(z+'%',p.x-p.w/2-3,p.y+3)}}
- for(let lane=0;lane<5;lane++){const p=project(100,lane);fill(p.x-p.w/10,p.y-4,p.w/10,4,lane%2?'#fbfff9':'#355f52');fill(p.x,p.y-4,p.w/10,4,lane%2?'#355f52':'#fbfff9')}
+ const near=project(0,MID),far=project(100,MID);poly([[far.x-far.w/2,far.y],[far.x+far.w/2,far.y],[near.x+near.w/2,near.y],[near.x-near.w/2,near.y]],'#5a5265','#c8a1bc77',2);
+ for(let l=0;l<=LANES;l++){const a=project(0,l-.5),b=project(100,l-.5);line([a.x,a.y],[b.x,b.y],l===0||l===LANES?'#e0b2b6':'#d7bdcf4d',l===0||l===LANES?2:1)}
+ for(let z=0;z<=100;z+=10){const p=project(z,MID);line([p.x-p.w/2,p.y],[p.x+p.w/2,p.y],z===100?'#b4ffc9':z===0?'#d3baff':'#d0b7c62f',z===100||z===0?3:1);if(z>0&&z<100){ctx.fillStyle='#d7c1d796';ctx.font='700 '+Math.max(8,W*.012)+'px system-ui';ctx.textAlign='right';ctx.fillText(z+'%',p.x-p.w/2-3,p.y+3)}}
+ for(let lane=0;lane<LANES;lane++){const p=project(100,lane);fill(p.x-p.w/(2*LANES),p.y-4,p.w/(2*LANES),4,lane%2?'#fbfff9':'#355f52');fill(p.x,p.y-4,p.w/(2*LANES),4,lane%2?'#355f52':'#fbfff9')}
  ctx.textAlign='center';ctx.fillStyle='#c7ffdc';ctx.font='800 '+Math.max(10,H*.025)+'px system-ui';ctx.fillText('FINISH · 安全區',W/2,H*.28-9);
  // Giant Thanos at the finish: helmet, purple face, golden Infinity Gauntlet.
  const s=Math.min(H/500,W/350);ctx.save();ctx.translate(W/2,H*.185);ctx.scale(s,s);
@@ -132,3 +133,4 @@ function frame(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;step(dt);draw
 pickerInit();reset();choose(selected);resize();setMode('ready');requestAnimationFrame(frame);
 })();
 </script></body></html>
+
