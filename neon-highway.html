@@ -12,10 +12,10 @@
 
 .drag-controls{display:block}.dragpad .draglabels span:nth-child(2){font-size:11px}@media(max-width:600px){.dragtrack{width:80%}.dragpad{height:78px}}
 </style></head><body><nav><a href="games.html?v=multiverse-drift">← SAM’S WORK / GAMES</a><span>05 · MAGIC DELIVERY</span></nav><main>
-<div class="intro"><div><div class="eyebrow">MULTIVERSE / MIRROR DIMENSION</div><h1>Multiverse Drift｜多重宇宙布丁護送</h1><p>第三人稱追車視角，穿越立體多重宇宙峽谷，守護魔法布丁。</p></div><span class="version">V4.2 · DRAG STEERING</span></div>
+<div class="intro"><div><div class="eyebrow">MULTIVERSE / MIRROR DIMENSION</div><h1>Multiverse Drift｜多重宇宙布丁護送</h1><p>第三人稱追車視角，穿越立體多重宇宙峽谷，守護魔法布丁。</p></div><span class="version">V4.3 · HIGH SPEED</span></div>
 <div class="cab"><div class="hud"><div class="stat puddingstat"><small>🍮 布丁完整度</small><strong id="integrity">100<em>%</em></strong><div class="integrityrail"><i id="integritybar"></i></div></div><div class="stat"><small>路程 / ROUTE</small><strong id="progress">0<em>%</em></strong></div><div class="stat"><small>速度 / KM/H</small><strong id="speed">0</strong></div><div class="stat"><small>時間 / TIME</small><strong id="time">0:00.0</strong></div><button id="pause" class="pause" aria-label="暫停" title="暫停 (P)">Ⅱ</button></div>
 <div class="viewport" id="viewport"><canvas id="track" aria-label="甩尾賽車遊戲賽道"></canvas><div id="heroBadge" class="herobadge" aria-hidden="true"></div><div id="overlay" class="overlay"><div class="panel"><div class="label" id="label">NIGHT GP / CIRCUIT 01</div><h2 id="heading">掌握彎道，<br>甩尾超車。</h2><p id="description">賽車自動加速，只用左右方向轉向。在彎道前提早轉，適時放開或反打方向，讓車尾滑回賽道。與五位對手競速三圈！</p><div class="facts" id="facts"><span>3 圈競速</span><span>5 位對手</span><span>甩尾物理</span></div><div class="herochoices" id="herochoices" aria-label="選擇角色"><button type="button" class="herochoice" id="hero0"></button><button type="button" class="herochoice" id="hero1"></button><button type="button" class="herochoice" id="hero2"></button></div><button class="primary" id="start">開始比賽</button><div id="best" class="best"></div></div></div></div>
-<div class="controls drag-controls"><div id="dragPad" class="dragpad" role="application" aria-label="左右拖曳控制方向"><div class="draglabels"><span>◀ 左轉</span><span>拖曳控制</span><span>右轉 ▶</span></div><div class="dragtrack"><i id="dragKnob" class="dragknob"></i></div><div class="draghint" id="dragHint">左右拖曳轉向</div></div></div><div class="tips"><b>操作：</b>手機左右拖曳轉向，車輛自動前進並依彎道配速。電腦 A／D 或 ←／→，空白鍵／↓ 可選擇減速。碰撞越重布丁越受傷，0% 任務失敗。</div></div><div class="footer">SAM’S WORK ARCADE · Original browser racing game</div></main>
+<div class="controls drag-controls"><div id="dragPad" class="dragpad" role="application" aria-label="左右拖曳控制方向"><div class="draglabels"><span>◀ 左轉</span><span>拖曳控制</span><span>右轉 ▶</span></div><div class="dragtrack"><i id="dragKnob" class="dragknob"></i></div><div class="draghint" id="dragHint">左右拖曳轉向</div></div></div><div class="tips"><b>操作：</b>手機左右拖曳轉向，車輛維持高速前進，不會自動減速。電腦 A／D 或 ←／→，空白鍵／↓ 可選擇減速。碰撞越重布丁越受傷，0% 任務失敗。</div></div><div class="footer">SAM’S WORK ARCADE · Original browser racing game</div></main>
 <script>
 (()=>{
 "use strict";
@@ -51,7 +51,7 @@ window.addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObse
 function hud(){if(!player)return;const hp=Math.ceil(health);$("integrity").innerHTML=hp+"<em>%</em>";$("integrity").style.color=hp<30?"#ff6779":hp<65?"#ffd18a":"#ffe5ae";$("integritybar").style.width=health+"%";$("integritybar").style.background=hp<30?"#ff6779":"linear-gradient(90deg,#d17b3e,#ffe5ae)";$("progress").innerHTML=Math.floor(Math.min(100,player.s/(length*LAPS)*100))+"<em>%</em>";$("speed").textContent=Math.round(player.v*.95);$("time").textContent=timeText(elapsed)}
 function release(){keys.clear();drag.active=false;drag.id=null;controls.left=controls.right=controls.brake=false;controls.steer=0;updateButtons()}
 function showOverlay(mode){const overlay=$("overlay"),label=$("label"),heading=$("heading"),desc=$("description"),facts=$("facts"),start=$("start");overlay.hidden=false;$("herochoices").hidden=mode!=="ready"&&mode!=="finished";
-if(mode==="ready"){label.textContent="SANCTUM / MIRROR DIMENSION";heading.innerHTML="🍮 魔法布丁<br>護送任務";desc.textContent="選擇奇異博士、古一法師或緋紅女巫，保護魔法布丁。獨自駕車穿越兩圈鏡像維度，掌握走線、通過狹窄急彎，約一分鐘後抵達金色傳送門。撞牆會扣完整度，0% 就失敗！";facts.innerHTML="<span>約 60 秒</span><span>2 圈進階賽道</span><span>左右拖曳轉向</span>";start.textContent="開始護送"}
+if(mode==="ready"){label.textContent="SANCTUM / MIRROR DIMENSION";heading.innerHTML="🍮 魔法布丁<br>護送任務";desc.textContent="選擇奇異博士、古一法師或緋紅女巫，保護魔法布丁。獨自駕車穿越兩圈鏡像維度，掌握走線、通過狹窄急彎，抵達金色傳送門。撞牆會扣完整度，0% 就失敗！";facts.innerHTML="<span>高速挑戰</span><span>2 圈進階賽道</span><span>左右拖曳轉向</span>";start.textContent="開始護送"}
 else if(mode==="paused"){label.textContent="SANCTUM / PAUSED";heading.textContent="任務暫停";desc.textContent="準備好了就繼續護送魔法布丁。";facts.innerHTML="<span>剩餘 "+Math.ceil(health)+"%</span><span>"+timeText(elapsed)+"</span>";start.textContent="繼續護送"}
 else{label.textContent=success?"PORTAL REACHED / SUCCESS":"PUDDING DESTROYED / FAILED";heading.textContent=success?"送達！布丁 "+Math.ceil(health)+"%":"布丁沒了！0%";desc.textContent=success?(health>=99?"英雄任務完成：完美送達，一點都沒掉！":"成功通過傳送門。剩餘完整度為 "+Math.ceil(health)+"%，再挑戰更平順的路線吧！"):"魔法布丁已經完全損壞，試試提早轉向，保持平順走線，減少碰撞。";facts.innerHTML="<span>路程 "+Math.floor(Math.min(100,player.s/(length*LAPS)*100))+"%</span><span>"+timeText(finishTime)+"</span><span>碰撞 "+hits+" 次</span>";start.textContent="再次護送"}
 $("best").textContent=best?"最佳送達："+best.health+"% · "+timeText(best.time):"完整度優先，完整度相同時比較時間。"}
@@ -78,8 +78,7 @@ function update(dt,forced=null,forcedBrake=null){if(state==="countdown"){count-=
 let turn=forced??clamp(controls.steer+Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft")),-1,1);
 let braking=forcedBrake??(controls.brake||keys.has(" ")||keys.has("s")||keys.has("arrowdown"));
 const curv=curvature(player.s),near=Math.abs(player.d)>HALF-21;
-const bendAhead=Math.max(Math.abs(curv),Math.abs(curvature(player.s+player.v*.55)));
-let target=braking?84:clamp(152-bendAhead*5500,94,152);player.v+=(target-player.v)*Math.min(1,dt*(braking?5.9:target>player.v?1.45:2.1));
+let target=braking?84:242;player.v+=(target-player.v)*Math.min(1,dt*(braking?5.9:target>player.v?1.45:2.1));
 const prev=coords(player.s,player.d),steerPower=braking?.70:.64;
 let yawTarget=turn*steerPower-curv*player.v*.58;
 player.yaw=lerp(player.yaw,clamp(yawTarget,-1,1),1-Math.exp(-dt*4.5));
@@ -179,4 +178,5 @@ reset();chooseHero(0);resize();showOverlay("ready");requestAnimationFrame(frame)
 if(typeof module!=="undefined")module.exports={loc,curvature,coords,length,LAPS,widthAt,reset,update,get:()=>({state,player,health,hits,lastDamage,elapsed,success,driftTime,skids,best,crumbs,selectedHero}),startRace,pause,release,controls,chooseHero,heroes,dragStart,dragMove,dragEnd};
 })();
 </script></body></html>
+
 
