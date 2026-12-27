@@ -1246,7 +1246,7 @@ unlock()
 partner()
 preloadParty()
 const stats=generalStats(growth[hero],hero)
-p={mobCount:0,nextJade:2,nextCharge:0,nextMobCast:1.2,hits:[],hitTime:0,stats,link:0,aid:0,ally:generalStats(growth[deputy],deputy),fury:0,ult:null,x:640,y:360,h:stats.hp,max:stats.hp,xp:0,lv:1,inv:0,face:1,s:[1,...Array(realm?10:5).fill(0)],ward:0,rush:0,cd:[0,0,0,0]}
+p={mobCount:0,nextJade:2,nextCharge:0,nextMobCast:1.2/mobTier().haste,hits:[],hitTime:0,stats,link:0,aid:0,ally:generalStats(growth[deputy],deputy),fury:0,ult:null,x:640,y:360,h:stats.hp,max:stats.hp,xp:0,lv:1,inv:0,face:1,s:[1,...Array(realm?10:5).fill(0)],ward:0,rush:0,cd:[0,0,0,0]}
 foes=[];zones=[];gems=[];fx=[];kills=t=spawn=0;boss=null;scatterJade(12);screen('play');until=0;if(cleared||highestRealm||stage)say(tr('拾百玉升級　◆　命中蓄力，擊殺加速','100 jade to upgrade · Hits charge, kills boost'));eventSound('deploy')
 for(let i=0;i<16;i++)enemy(tier()&&i%4===0?5+tier():i%5===0?3:i%3===0?2:1,640+Math.cos(i*tau/16)*270,360+Math.sin(i*tau/16)*245)
 }
@@ -1319,14 +1319,19 @@ chargeOnDamage(e,source)
 if(e.h<=0){kills++;cue("kill",350+e.k*13,41,.17,.055,"triangle",.14);effect(e,'burst',40,'#ffdb79');gems.push({x:e.x,y:e.y,});if(marks().includes(kills)){say(['開角 · 攻勢擴張','引焰 · 主技增傷','破軍 · 震波覺醒'][marks().indexOf(kills)]);tone(440,1320,.5)}}}
 function marks(){return [20,55,100]}
 function hurt(n,bossMove=null){
- if(p.inv>0)return false
+ if(p.inv>0||bossMove&&p.bossSafeUntil>t)return false
  if(p.stats.dodge>0&&R()<p.stats.dodge){
   p.inv=.55
   combatNotice(p,tr('閃避','DODGE'),'#7aeaff')
   return false
  }
  if(p.s[1]){p.block=t+.36;cue('armor',880,220,.23,.065,'triangle')}
-const roll=R(),chance=bossMove?.heavy?1:.12+.004*scaling.pace+(bossMove&&!bossMove.mob ? .035*Math.min(2,realm) : 0),crit=roll<chance-p.stats.resist
+// Contact and mob abilities both use hurt(n). Boss hits supply their source.
+const mob=bossMove===null?mobTier():null
+const bonus=mob?mob.crit:.035*Math.min(2,realm)
+const chance=bossMove?.heavy?1:.12+.004*scaling.pace+bonus
+const roll=R(),crit=roll<chance-p.stats.resist
+if(mob)n*=mob.attack
 if(bossMove&&boss?.power)n*=1+.08*boss.power
 const nightmareBoss=realm===1&&bossMove!==null
 let amount=n*scaling.incoming/scaling.guard*(crit?1.5:1)*(p.fracture>t?1.1:1)/(1+p.stats.def*(p.fracture>t?.5:1)/300)
@@ -1338,7 +1343,9 @@ if(nightmareBoss){
 const taken=Math.max(1,Math.round(amount*(1-.08*p.s[1])))
 p.h-=taken
 showHit(p,taken,crit,!crit&&roll<chance)
-p.inv=nightmareBoss?1.5:1
+// Preserve the full one-second protection from boss follow-ups.
+if(mob)p.bossSafeUntil=t+1
+p.inv=mob?1/mob.haste:nightmareBoss?1.5:1
 if(p.s[10]){
  effect(p,'ring',280,'#ff599a')
  for(const foe of foes)if(D(foe,p)<280)damage(foe,(30+taken*.5)*p.s[10])
@@ -1430,7 +1437,7 @@ if(tier()&&R()<.26)k=5+(R()<.45?tier():1+Math.floor(R()*tier()))
 if(foes.length<420){enemy(k,x,y);if(scaling.pace&&k==2)enemy(k,x+30,y+28)}}
 scheduleMobMove()
 for(let e of foes){
-let d=D(e,p)||1,k=e.k;e.hit-=dt;e.cd-=dt;let speed=(k===4?[80,38,55,68,65,78,62,72][+roster[stage][3]]:speedTable[k])*(1+scaling.pace*.009)*(e.slow>t?.48:1)
+let d=D(e,p)||1,k=e.k;e.hit-=dt;e.cd-=dt;let speed=(k===4?[80,38,55,68,65,78,62,72][+roster[stage][3]]:speedTable[k]*mobTier().move)*(1+scaling.pace*.009)*(e.slow>t?.48:1)
 if(e.frozen>t){e.cd+=dt;continue}
 if(k===4){
  beastTactics(e,d,dt)
@@ -3062,6 +3069,13 @@ function beastArt(i,attack=false){
 }
 
 // Higher realms change the silhouette, never the collision radius.
+// Multipliers apply on top of existing stage and realm scaling.
+const mobTiers=[
+ {move:1,attack:1,crit:0,haste:1},
+ {move:1.18,attack:1.22,crit:.06,haste:1.2},
+ {move:1.36,attack:1.48,crit:.13,haste:1.45}
+]
+function mobTier(){return mobTiers[Math.min(2,realm)]}
 function mobAuraRank(){
  if(!realm)return 0
  if(realm===1)return 1+Math.floor(stage/10)
@@ -3133,8 +3147,8 @@ function scheduleMobMove(){
  const z=mobMove(caster,rank)
  zones.push(z)
  caster.casting=t+z.wind+(z.dash?z.life:0)
- caster.recast=t+5.6-rank*.2
- p.nextMobCast=t+(boss?1.65:1.22-.08*rank)
+ caster.recast=t+(5.6-rank*.2)/mobTier().haste
+ p.nextMobCast=t+(boss?1.65:1.22-.08*rank)/mobTier().haste
  cue('auraTell',310,670,.2,.045,'triangle',.3)
 }
 function mobMove(e,rank){
