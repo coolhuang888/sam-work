@@ -832,7 +832,7 @@ const decoded={}
 let combatTrack,signal,offset=0,trackAt=0,soundVersion=0
 function sample(id){
  if(!decoded[id]){
-   const raw=atob(recordings[id])
+   const raw=atob(id==='field'?score.src.split(',')[1]:recordings[id])
    const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
    decoded[id]=ac.decodeAudioData(bytes.buffer)
  }
@@ -853,35 +853,43 @@ function eventSound(id){
    signal.start();mix()
  }).catch(()=>{})
 }
-function wantsBoss(){
- return started&&ac&&musicOn&&!document.hidden&&!platformMuted&&!busy&&boss&&['play','level','pause','down'].includes(mode)
+let trackName='',pendingTrack='',musicBus
+function wantedMusic(){
+ if(!started||!ac||!musicOn||document.hidden||platformMuted||busy||!['play','level','pause','down'].includes(mode))return ''
+ return boss?'boss':'field'
 }
-function playBoss(buffer){
- if(!wantsBoss()||combatTrack)return
- score.pause()
- combatTrack=ac.createBufferSource()
- combatTrack.buffer=buffer;combatTrack.loop=true
- const level=bossVolume=ac.createGain();level.gain.value=.32
- if(activeCall)level.gain.value=.09
- else if(p?.scene?.enemy&&!muted){
-  level.gain.setValueAtTime(.08,ac.currentTime)
-  level.gain.linearRampToValueAtTime(.32,ac.currentTime+Math.max(.08,2-p.scene.age))
- }
- combatTrack.connect(level).connect(ac.destination)
- trackAt=ac.currentTime
- combatTrack.start(0,offset%buffer.duration)
+function musicLevel(){
+ if(!musicBus)return
+ const level=trackName==='boss'?.44:.5
+ musicBus.gain.setTargetAtTime(activeCall?level*.59:signal?level*.7:level,ac.currentTime,.07)
 }
 function mix(){
  mixOpening()
  if(callPriority&&(mode!=='play'||busy||muted||platformMuted||document.hidden))stopCall()
  if(busy||muted||platformMuted||document.hidden){stopSignal();gong.pause()}
- if(wantsBoss()){
-   if(!combatTrack)sample('boss').then(playBoss).catch(()=>{})
- }else if(combatTrack){
-   offset+=ac.currentTime-trackAt;combatTrack.stop();combatTrack=null
+ const wanted=wantedMusic()
+ if(!wanted&&combatTrack){
+  offset+=ac.currentTime-trackAt;combatTrack.stop();combatTrack=null;musicBus=null
  }
- if(!boss||mode==='end'||mode==='home')offset=0
- score.volume=activeCall?.075:signal?.065:mode==='play'?.22:.17
+ if(!boss&&mode==='home'||mode==='end'){offset=0;trackName=''}
+ if(wanted&&(!combatTrack||trackName!==wanted)&&pendingTrack!==wanted){
+  pendingTrack=wanted
+  sample(wanted).then(buffer=>{
+   if(pendingTrack!==wanted)return
+   pendingTrack=''
+   if(wantedMusic()!==wanted||combatTrack&&trackName===wanted)return
+   const next=ac.createBufferSource(),bus=ac.createGain()
+   next.buffer=buffer;next.loop=true
+   next.connect(bus).connect(ac.destination)
+   if(trackName!==wanted)offset=0
+   next.start(0,offset%buffer.duration)
+   if(combatTrack)combatTrack.stop()
+   score.pause();combatTrack=next;musicBus=bus;trackName=wanted;trackAt=ac.currentTime
+   bus.gain.value=.24;musicLevel()
+  }).catch(()=>{pendingTrack='';delete decoded[wanted]})
+ }
+ musicLevel()
+ score.volume=activeCall?.21:signal?.15:wanted?.45:.2
  if(mode==='intro'||combatTrack||!musicOn||document.hidden||platformMuted||busy)score.pause()
  else if(started&&score.paused)score.play().catch(()=>{})
 }
@@ -917,12 +925,11 @@ const entryLines=[["白虎嘯山河！","White Tiger roars across the land!"],
 ["麒麟踏火來！","Qilin strides through fire!"],
 ["年獸震天響！","Nian shakes the sky!"],
 ["白澤知萬物！","Baize knows all!"]]
-let activeCall=null,callToken=0,callPriority=0,bossVolume
+let activeCall=null,callToken=0,callPriority=0,queuedCall=null
 function stopCall(){
- callToken++;callPriority=0
+ callToken++;callPriority=0;queuedCall=null
  if(activeCall){activeCall.onended=null;activeCall.stop();activeCall=null}
- if(bossVolume){bossVolume.gain.cancelScheduledValues(ac.currentTime);bossVolume.gain.setTargetAtTime(.32,ac.currentTime,.07)}
- gong.volume=.48
+ musicLevel();gong.volume=.48
 }
 function generalCall(i,second){
  return i===11?(second?13:12):'moves'+(2*i+Number(!!second))
@@ -934,8 +941,19 @@ function preloadParty(){
  for(const key of Object.keys(decoded))if(/^(moves|aid|beasts)/.test(key)&&!preload.includes(key))delete decoded[key]
  for(const key of preload)if(typeof key==='string')sample(key).catch(()=>{delete decoded[key]})
 }
+function finishCall(){
+ const next=queuedCall
+ activeCall=null;stopCall()
+ if(next)playCall(next.slot,next.priority)
+ mix()
+}
 function playCall(slot,priority=1){
- if(!ac||muted||platformMuted||busy||document.hidden||mode!=='play'||priority<callPriority)return
+ if(!ac||muted||platformMuted||busy||document.hidden||mode!=='play')return
+ // Let the speaker finish. Drop incidental taunts instead of playing stale dialogue.
+ if(callPriority){
+  if(priority>=3&&(!queuedCall||priority>queuedCall.priority))queuedCall={slot,priority}
+  return
+ }
  stopCall()
  const token=callToken
  callPriority=priority
@@ -947,15 +965,14 @@ function playCall(slot,priority=1){
   src.playbackRate.value=single?1:slot>=12?1.08:1.06+.018*(stage%5)
   const gain=ac.createGain();gain.gain.value=1.18
   src.connect(gain).connect(output)
-  if(bossVolume){bossVolume.gain.cancelScheduledValues(ac.currentTime);bossVolume.gain.setTargetAtTime(.09,ac.currentTime,.025)}
-  score.volume=.075;gong.volume=.16
+  musicLevel();score.volume=.21;gong.volume=.16
   src.onended=()=>{
    if(activeCall!==src)return
-   activeCall=null;stopCall();mix()
+   finishCall()
   }
   if(single)src.start()
   else src.start(0,slot*2.375,2.25)
- }).catch(()=>{if(token===callToken)stopCall()})
+ }).catch(()=>{if(token===callToken)finishCall()})
 }
 
 // Cinematic time is independent of the simulation and never advances combat.
@@ -1537,6 +1554,7 @@ function updateSpell(z,dt){
  if(age<0)return true
  if(!z.ready){
    z.ready=true
+   if(z.expand)z.initialRadius=z.r
    if(z.aim){const lead=z.lead??.24;z.x=p.x+p.vx*lead;z.y=p.y+p.vy*lead}
    if(z.type==='dash'){
      z.u=Math.atan2(z.y-boss.y,z.x-boss.x)+z.offset
@@ -1560,6 +1578,11 @@ function updateSpell(z,dt){
    z.x+=dt*z.s*Math.cos(z.u);z.y+=dt*z.s*Math.sin(z.u)
    if(z.type==='dash'){boss.x=z.x;boss.y=z.y}
  }
+ if(z.orbit){
+   const o=z.orbit,a=o.angle+o.spin*time
+   z.x=o.x+o.radius*Math.cos(a);z.y=o.y+o.radius*Math.sin(a)
+ }
+ if(z.expand)z.r=z.initialRadius+z.expand*time/z.life
  const d=D(p,z)
  if(z.pull&&d>4&&d<440){p.x+=(z.x-p.x)*dt*z.pull/d;p.y+=(z.y-p.y)*dt*z.pull/d}
  if(d<z.r&&d>=(z.inner||0)&&p.inv<=0){
@@ -1576,7 +1599,13 @@ function paintSpell(z){
  const c=({ice:'#82eaff',slow:'#b1ff74',root:'#8dffaf',venom:'#cc79ff',void:'#c290ff',wind:'#66ffdc',bolt:'#fff678',ray:'#ffe18a',stun:'#ffaa63'})[type]||'#ff6538'
  const inner=z.inner||0,q=Math.min(1,(t-z.start)/z.wind)
  g.save();g.translate(z.x,z.y)
- if(z.ult)ultimateArt(z,q)
+ if(!live&&z.orbit){
+  const o=z.orbit
+  g.beginPath();g.arc(o.x-z.x,o.y-z.y,o.radius,o.angle,o.angle+o.spin*1.2,o.spin<0)
+  g.strokeStyle=c+'55';g.lineWidth=6;g.stroke()
+ }
+ if(z.expand&&!live)circle(0,0,r+z.expand,c+'88',3)
+ if(z.ult&&(!z.signature||r>=95))ultimateArt(z,q)
  if(z.s&&!live){
   g.save();g.rotate(z.u)
   const len=z.s*z.life
@@ -1716,17 +1745,8 @@ function spellBurst(z,c){
 function cataclysm(e){
  playCall(11,2)
  battleSound('ultimate',.8,.91)
- ambush(e)
+ signature(e)
  e.ultimate=t+10-scaling.pace*.08;e.showUlt=t+2.35;e.cd=Math.max(e.cd,2.55)
- const element=['stun','shock','fire','bolt','ice','wind','venom','fire'][+roster[stage][3]]
- const strike=(type,r,delay,wind,extra={})=>zones.push({type,r,x:p.x,y:p.y,aim:true,start:t+delay,wind,life:.32,ult:true,...extra})
- strike(element,stage?137:105,0,stage?.85:1.1)
- strike('shock',305,1.04,.91,{inner:153,aim:false})
- if(stage>=4)strike(element,113,1.72,.72)
- if(stage>=10)for(let i=0;i<6;i++){
-   const u=t+i*tau/6
-   strike(element,63,1.87,.73,{aim:false,x:p.x+350*Math.cos(u),y:p.y+350*Math.sin(u),u:u+Math.PI,s:325,life:1.94})
- }
  cue('doom',58,360,.78,.13,'triangle');sweep(1850,73,.84,.21)
 }
 function ultimateTitle(){
@@ -1734,13 +1754,15 @@ function ultimateTitle(){
  const bg=g.createLinearGradient(-270,0,270,0)
  ;['#56001100','#7b0719','#32071b','#7b0719','#56001100'].forEach((c,i)=>bg.addColorStop(i/4,c))
  rect(-270,-26,540,52,bg);rect(-190,-26,380,2,'#ffcb66');rect(-190,24,380,2,'#ffcb66')
+ rect(-200,65,400,29,'#1b101bd9')
+ label(tr(...dodgeHints[stage]),0,86,18,'#ffe8a4')
  label(tr('絕技  ◆  ','ULT  ◆  ')+roster[stage][2],0,9,27,'#fff2be')
  g.restore()
 }
 function ultimateArt(z,q){
  const r=z.r,inner=z.inner||0
  g.save()
- seal(r+9,'#ff374d',-t*2)
+ seal(r+9,({ice:'#89e9ff',root:'#5efac6',bolt:'#ffed73',void:'#ce91ff',wind:'#74fff4'})[z.type]||'#ff374d',-t*2)
  if(inner)seal(inner,'#ffcf57',t*2)
  if(!z.live){
    g.rotate(t)
@@ -1770,35 +1792,12 @@ function bossMusou(e){
  playCall(e.form===2?7:6,3)
  battleSound('ultimate',.8,.79)
  const second=e.form===2
- const element=['stun','shock','fire','bolt','ice','wind','venom','fire'][+roster[stage][3]]
- const origin=Math.atan2(e.y-p.y,e.x-p.x)+R()*Math.PI/2
- ambush(e)
- const strike=(type,r,delay,x,y,extra={})=>zones.push({
-  type,r,x,y,start:e.nextMusou+delay-1.12,wind:1.12,life:.32,ult:true,musou:e.form,...extra
- })
+ signature(e,e.form)
  e.cd=Math.max(e.cd,second?5:4)
  e.hidden=0
  e.lock=e.nextMusou+.35
  cue('beastCharge',second?88:120,second?990:640,1.48,.14,'triangle')
  sweep(120,2800,1.5,.19)
- if(!second){
-  // The core and satellites leave diagonal escape lanes.
-  strike(element,148,0,p.x,p.y)
-  for(let i=0;i<4;i++){
-   const a=origin+i*tau/4
-   strike(element,91,0,p.x+255*Math.cos(a),p.y+255*Math.sin(a))
-  }
-  strike('shock',125,.95,p.x,p.y,{aim:true})
- }else{
-  // Safe outer rim, then a collapsing cage and a final aimed detonation.
-  strike('void',181,0,p.x,p.y)
-  strike(element,453,0,p.x,p.y,{inner:293})
-  for(let i=0;i<8;i++){
-   const a=origin+i*tau/8
-   strike(element,54,.62,p.x+400*Math.cos(a),p.y+400*Math.sin(a),{u:a+Math.PI,s:345,life:1.25})
-  }
-  strike('bolt',166,2.05,p.x,p.y,{aim:true})
- }
 }
 function bossMusouHUD(){
  const left=boss.nextMusou-t,second=boss.form===2
@@ -1821,7 +1820,7 @@ function bossMusouHUD(){
    g.restore()
   }
   rect(426,157,428,39,'#39091bed')
-  label(second?tr('躲入兩圈之間，避開收縮法陣','Find the gap, dodge the closing seals'):tr('離開法陣，留意追擊','Leave the seals, watch for pursuit'),640,184,22,'#fff1ad')
+  label(tr(...dodgeHints[stage]),640,184,22,'#fff1ad')
  }
  g.restore()
 }
@@ -2023,17 +2022,87 @@ function trickHUD(){
   if(until>t)tags.push(tr(zh,en)+' '+Math.ceil(until-t)+'s')
  if(tags.length){rect(441,157,398,28,'#260c13de');label(tags.join('  ·  '),640,178,17,'#ffd777')}
 }
-// Mix intercepts, delayed retargets and lateral traps without changing a marked impact point.
-function ambush(e){
- const kind=['root','fire','slow','shock'][Math.floor(R()*4)]
- const a=Math.atan2(p.vy,p.vx)+(R()<.5?-1:1)*(.8+R()*.65)
- const x=p.x,y=p.y,lead=.26+.44*R()
- for(let j=0;j<(stage<3&&!realm?2:3);j++){
-  const side=j===1?1:-1
-  zones.push({type:kind,r:j?81:101,start:t+.25+j*(.37+.22*R()),wind:.74+R()*.26,life:.27,
-   x:x+side*190*Math.cos(a),y:y+side*190*Math.sin(a),aim:j!==1,lead,ult:true})
+// Local cast coordinates: forward follows the player's heading, sideways is perpendicular.
+const dodgeHints=[
+ ['橫移躲虎爪','Sidestep the claws'],['穿過兩環之間','Stay between rings'],['從火翼中央穿過','Slip between wings'],
+ ['雷擊追蹤，突然折返','Reverse to evade bolts'],['繞過冰牆兩側','Flank the ice wall'],['離開煙柱','Leave the smoke'],
+ ['躲開花瓣旋轉軌跡','Avoid orbiting petals'],['避開交錯藤蔓','Cross the vines early'],['斜走避開十字光','Dodge diagonally'],
+ ['穿越風牆缺口','Find the wind gap'],['避開回旋風刃','Watch the returning blades'],['錯開雙翼夾擊','Evade the pincer'],
+ ['石碑沿路落下','Keep off the stone trail'],['穿過五尾間隙','Weave between tails'],['飛石先疏後密','Watch falling stones'],
+ ['逆著吸力往外跑','Escape the vortex'],['避開雙星交會','Avoid the twin stars'],['蛇毒沿曲線蔓延','Leave the venom trail'],
+ ['明暗交替，內外換位','Switch inside and out'],['記住真身落點','Watch the delayed blink'],['避開斜落金羽','Dodge diagonal feathers'],
+ ['逆流找缺口','Find gaps in the current'],['火海持續燃燒','Leave burning ground'],['趁封山前離開','Exit before the seal closes'],
+ ['躲開連環水花','Dodge leaping waves'],['跑出月蝕範圍','Escape the eclipse'],['巨浪分兩側拍下','Dodge alternating tides'],
+ ['別走回火焰足跡','Avoid flaming footprints'],['爆竹逐圈炸開','Dodge successive bursts'],['三印依序引爆','Watch the three seals']
+]
+function signature(e,form=0){
+ const x=p.x,y=p.y,second=form===2,sign=R()<.5?-1:1
+ const a=(Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):Math.atan2(y-e.y,x-e.x))+sign*(second?.68:.13)
+ const wind=form?1.12:stage<3?1:.84,base=form?e.nextMusou-wind:t
+ const pos=(u,v)=>({x:x+u*Math.cos(a)-v*Math.sin(a),y:y+u*Math.sin(a)+v*Math.cos(a)})
+ function mark(type,u,v,r,delay=0,extra={}){
+  zones.push({type,...pos(u,v),r:r*(second?1.1:1),start:base+delay,wind,life:.33,ult:true,musou:form,signature:true,...extra})
  }
- if(R()<.3)e.frenzy=t+2.7
+ function wheel(n,fn){for(let i=0;i<n;i++)fn(i*tau/n+sign*.19,i)}
+ function shot(type,u,v,angle,r,delay,speed=340,life=1.75){
+  mark(type,u,v,r,delay,{u:a+angle,s:speed,life})
+ }
+ function orbit(type,n,radius,size,spin){
+  wheel(n,b=>mark(type,Math.cos(b)*radius,Math.sin(b)*radius,size,0,{orbit:{x,y,radius,angle:a+b,spin:spin*sign},life:2.45}))
+ }
+ const target=(type,r,delay,lead=.28)=>mark(type,0,0,r,delay,{aim:true,lead})
+ const ring=(type,r,inner,delay)=>mark(type,0,0,r,delay,{inner})
+ switch(stage){
+ case 0: for(let i=-1;i<=1;i++)shot('stun',-300,i*94,i*.1,38,Math.abs(i)*.14,490,1.38);break
+ case 1: ring('shock',304,198,0);mark('shock',0,0,94);ring('shock',192,90,1.18);break
+ case 2: for(let side of [-1,1])for(let i=0;i<4;i++)mark('fire',i*84,side*(72+i*52),59,i*.19,{life:1.24});break
+ case 3: for(let i=0;i<5;i++)target('bolt',76,i*.42,.15+i*.12);break
+ case 4: for(let i=-3;i<=3;i++)mark('ice',122,i*86,51,Math.abs(i)*.12,{life:1.7});target('ice',88,1.3);break
+ case 5: for(let i=-1;i<=1;i++)mark('stun',i*180,i*110,95,.38*(i+1),{life:1.12,pull:85});break
+ case 6: orbit('root',6,154,44,1.65);mark('root',0,0,87,.5);break
+ case 7: for(let i=-2;i<=2;i++)mark('root',i*95,Math.sin(i*2)*122,72,(i+2)*.18,{life:1.5});break
+ case 8: wheel(4,b=>shot('ray',0,0,b,58,0,410,1.3));target('bolt',95,1.28);break
+ case 9: for(let i=-3;i<=3;i++)if(i!==sign)shot('wind',350,i*94,Math.PI,49,0);break
+ case 10: orbit('wind',3,220,65,2.55);orbit('wind',2,97,42,-1.9);break
+ case 11: for(let i of [-1,1])shot('void',240,i*300,Math.atan2(-i*300,-240),80,.25+.25*i,470);break
+ case 12: for(let i=0;i<4;i++)target('shock',90,i*.59,0);break
+ case 13: for(let i=-2;i<=2;i++)shot('stun',-260,0,i*.48,46,.15*(i+2),385);break
+ case 14: for(let i=0;i<10;i++)mark('shock',R()*510-205,R()*440-220,62,1.9*Math.sqrt(i/10));break
+ case 15: mark('void',0,0,116,0,{pull:166,life:2.6});ring('void',390,320,1.42);break
+ case 16: for(let i of [-1,1])shot('fire',0,i*340,-i*Math.PI/2,74,0,370);ring('fire',225,123,1.35);break
+ case 17: for(let i=0;i<10;i++)mark('venom',i*62-215,sign*115*Math.sin(i*.92),65,i*.17,{life:2.1});break
+ case 18: mark('bolt',0,0,167);ring('void',370,165,1.05);mark('bolt',0,0,167,2.1);break
+ case 19: wheel(3,(b,i)=>mark('void',152*Math.cos(b),152*Math.sin(b),83,i*.42,{blink:i===2}));target('slow',109,1.57);break
+ case 20: for(let i=-3;i<=3;i++)shot('ray',i*99-120,-310,1.18,34,(i+3)*.18,490,1.42);break
+ case 21: for(let j=0;j<2;j++)for(let i=-2;i<=2;i++)if(i!==(j?0:sign))shot('slow',300,i*123,Math.PI,58,j*1.16);break
+ case 22: wheel(5,(b,i)=>mark('fire',198*Math.cos(b),198*Math.sin(b),94,.16*i,{life:2.3}));target('fire',107,1.6);break
+ case 23: wheel(9,b=>shot('root',382*Math.cos(b),382*Math.sin(b),b+Math.PI,40,0,212,1.5));break
+ case 24: for(let i=0;i<3;i++)mark('wind',i*165-105,(i%2?1:-1)*sign*84,116,.65*i,{blink:true});break
+ case 25: mark('void',0,0,71,0,{expand:225,life:1.8});break
+ case 26: for(let j of [-1,1])for(let i=-2;i<=2;i++)shot('wind',i*112,j*360,-j*Math.PI/2,64,.65*(1+j),380,1.2);break
+ case 27: for(let i=0;i<6;i++)target('fire',67,i*.35,0);break
+ case 28: wheel(4,b=>mark('fire',110*Math.cos(b),110*Math.sin(b),61));wheel(8,b=>mark('bolt',263*Math.cos(b+.4),263*Math.sin(b+.4),76,.76));target('fire',92,1.6);break
+ case 29: orbit('ice',3,208,61,1.3);ring('shock',152,85,.72);target('bolt',124,1.76,.52);break
+ }
+ if(form)target(second?'void':'bolt',second?112:79,second?2.3:1.8,.45)
+ if(second){
+  // Hell echoes the beast's motif instead of using a shared closing cage.
+  switch(stage){
+   case 0:case 11:case 13:case 23:
+    for(const side of [-1,1])shot('stun',0,side*360,-side*Math.PI/2,45,1.45,420,1.55)
+    break
+   case 1:case 5:case 12:case 15:case 25:
+    ring('shock',420,354,.56);ring('shock',277,220,1.52);break
+   case 2:case 6:case 14:case 20:case 22:case 28:
+    wheel(5,b=>shot('fire',0,0,b,34,1.85,330,1.25));break
+   case 3:case 4:case 8:case 18:case 27:
+    for(let j=0;j<3;j++)target('bolt',61,1.3+j*.37,.12);break
+   case 7:case 17:case 19:case 24:case 29:
+    orbit('venom',2,283,49,-1.6);break
+   default:
+    for(let i=-1;i<=1;i++)shot('wind',i*153,-336,Math.PI/2,41,1.52,415,1.6)
+  }
+ }
 }
 
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
