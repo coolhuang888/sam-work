@@ -1271,7 +1271,7 @@ function chargeOnDamage(e,source){
  if(highestRealm)p.link=Math.min(360,p.link+points)
 }
 function say(s){toast=s;until=t+2}
-function enemy(k,x,y){let h=hpTable[k]*(k===4?scaling.bossHP:scaling.health)*(k==4?1:1+.4*Math.min(1,kills/300))
+function enemy(k,x,y){let h=hpTable[k]*(k===4?scaling.bossHP*(1.12+.12*Math.min(2,realm)+.1*stage/29):scaling.health)*(k==4?1:1+.4*Math.min(1,kills/300))
 const progress=stage/29,elite=k!==4&&(realm||stage>=2)&&++p.mobCount%Math.max(3,8-Math.floor(progress*4)-Math.min(realm,2))===0
  if(k!==4)h*=(1+.55*progress)*(elite?1.9:1)
 if(k!==4)battleSound('arrival',2.6,.86+(k%5)*.07)
@@ -1313,7 +1313,7 @@ if(p.s[6]&&source===p.stats&&p.h>0&&p.h<p.max){
   p.drain=t+.24
  }
 }
-e.h-=dealt;e.hit=.1
+e.h-=dealt;e.hit=.1;if(e===boss)endure(e)
 if(dealt>=.5||e!==boss)showHit(e,dealt,crit)
 chargeOnDamage(e,source)
 if(e.h<=0){kills++;cue("kill",350+e.k*13,41,.17,.055,"triangle",.14);effect(e,'burst',40,'#ffdb79');gems.push({x:e.x,y:e.y,});if(marks().includes(kills)){say(['開角 · 攻勢擴張','引焰 · 主技增傷','破軍 · 震波覺醒'][marks().indexOf(kills)]);tone(440,1320,.5)}}}
@@ -1326,7 +1326,7 @@ function hurt(n,bossMove=null){
   return false
  }
  if(p.s[1]){p.block=t+.36;cue('armor',880,220,.23,.065,'triangle')}
-const roll=R(),chance=.12+.004*scaling.pace,crit=roll<chance-p.stats.resist
+const roll=R(),chance=bossMove?.heavy?1:.12+.004*scaling.pace+(bossMove&&!bossMove.mob ? .035*Math.min(2,realm) : 0),crit=roll<chance-p.stats.resist
 if(bossMove&&boss?.power)n*=1+.08*boss.power
 const nightmareBoss=realm===1&&bossMove!==null
 let amount=n*scaling.incoming/scaling.guard*(crit?1.5:1)*(p.fracture>t?1.1:1)/(1+p.stats.def*(p.fracture>t?.5:1)/300)
@@ -1465,7 +1465,7 @@ if(!realm&&k==2&&d<270&&e.cd<0){cue("rush",320,88,.3,.04,"sawtooth",.5);e.cd=4;e
 if(e.cd>3.4&&k==2&&e.ax!=null)speed=0
 if(k==2&&e.ax!=null&&e.cd<=3.4&&e.cd>3){e.x+=e.ax*dt*470;e.y+=e.ay*dt*470}
 else if(d>10){e.x+=(p.x-e.x)/d*dt*speed;e.y+=(p.y-e.y)/d*dt*speed}
-if(d<([0,27,33,38,65][k]||32))hurt(([0,5,7,10,22][k]||6+tier()/2)*(1+.012*scaling.pace)*(k===4?1:(1+.3*stage/29)*(e.elite?1.18:1)),k===4?e:null)
+if(d<(k===4?65*giantScale(e):([0,27,33,38][k]||32)))hurt(([0,5,7,10,22][k]||6+tier()/2)*(1+.012*scaling.pace)*(k===4?1:(1+.3*stage/29)*(e.elite?1.18:1)),k===4?e:null)
 }
 for(let z of zones){if(z.mob){z.keep=updateMobMove(z);continue}if(z.type){z.keep=updateSpell(z,dt);continue}z.left-=dt;if(z.left<=0){if(D(p,z)<z.r&&D(p,z)>=(z.inner||0))hurt(z.minor?10:22);effect(z,'ring',z.r,'#ff6228');cue("blast",145,35,.31,.13,"triangle",.12)}}
 zones=zones.filter(z=>z.mob||z.type?z.keep:z.left>0)
@@ -1497,7 +1497,7 @@ function castBoss(e){
  if(e.callIndex%2||!e.spoken){playCall(8+e.callIndex%3);e.spoken=true}
  battleSound('warning',.5,.87+.043*(stage%7))
  const rage=e.h<e.max/2
- e.cd=3.95+R()*.4-scaling.pace*.033-(rage?.75:0)
+ e.cd=Math.max(1.85,3.68+R()*.35-scaling.pace*.033-(rage?.79:0)-.17*Math.min(2,realm))
  e.artTurn=!e.artTurn;if(e.artTurn)return castDirectionalArt(e)
  const a=Math.atan2(p.y-e.y,p.x-e.x),b=t*1.7
  const lead=.15+R()*.38,x=p.x+p.vx*lead,y=p.y+p.vy*lead
@@ -1569,6 +1569,7 @@ function updateSpell(z,dt){
  if(age<0)return true
  if(!z.ready){
    z.ready=true
+   if(z.stomp){z.x=z.stomp.x;z.y=z.stomp.y}
    if(z.expand)z.initialRadius=z.r
    if(z.aim){const lead=z.lead??.24;z.x=p.x+p.vx*lead;z.y=p.y+p.vy*lead}
    if(z.type==='dash'){
@@ -1588,7 +1589,7 @@ function updateSpell(z,dt){
    if(z.blink){effect(boss,'burst',88,'#dfbcff');boss.x=z.x;boss.y=z.y}
  }
  if(z.s){
-   if(z.turn){const delta=Math.atan2(p.y-z.y,p.x-z.x)-z.u
+   if(z.turn&&(!z.missile||time<2.35)){const delta=Math.atan2(p.y-z.y,p.x-z.x)-z.u
      z.u+=Math.sign(Math.sin(delta))*Math.min(dt*z.turn,Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta))))}
    z.x+=dt*z.s*Math.cos(z.u);z.y+=dt*z.s*Math.sin(z.u)
    if(z.type==='dash'){boss.x=z.x;boss.y=z.y}
@@ -1610,9 +1611,10 @@ function updateSpell(z,dt){
 }
 function paintSpell(z){
  if(!z.ready)return
+ if(z.missile&&z.live)return missileArt(z)
  if(z.shape!=null)return artFrame(z,false)
  const {type,r,live}=z
- const c=({ice:'#82eaff',slow:'#b1ff74',root:'#8dffaf',venom:'#cc79ff',void:'#c290ff',wind:'#66ffdc',bolt:'#fff678',ray:'#ffe18a',stun:'#ffaa63'})[type]||'#ff6538'
+ const c=z.heavy?'#ff203e':({ice:'#82eaff',slow:'#b1ff74',root:'#8dffaf',venom:'#cc79ff',void:'#c290ff',wind:'#66ffdc',bolt:'#fff678',ray:'#ffe18a',stun:'#ffaa63'})[type]||'#ff6538'
  const inner=z.inner||0,q=Math.min(1,(t-z.start)/z.wind)
  g.save();g.translate(z.x,z.y)
  if(!live&&z.orbit){
@@ -1624,7 +1626,7 @@ function paintSpell(z){
  if(z.ult&&(!z.signature||r>=95))ultimateArt(z,q)
  if(z.s&&!live){
   g.save();g.rotate(z.u)
-  const len=z.s*z.life
+  const len=z.missile?85:z.s*z.life
   rect(0,-r,len,2*r,c+'2a')
   for(const side of [-1,1])rect(0,side*r,len,3,c)
   for(let i=32;i<len;i+=74)for(const side of [-1,1]){
@@ -1958,8 +1960,12 @@ function beastTactics(e,d,dt){
  const hard=Math.min(2,realm)
  if(e.shellEnd&&t>=e.shellEnd){e.shellEnd=0;if(realm)exposeBoss(e);e.exposed=t+2;e.cd=Math.max(e.cd,1.4);effect(e,'ring',145,'#72ffd3')}
  if(e.trickAt==null){e.trickAt=t+2.6;e.deck=[5];e.echoes=[]}
+ huntTick(e)
  for(const copy of e.echoes){
-  if(copy.until<t||copy.at>t)continue
+  if(copy.until<t)continue
+  const dist=D(copy,p)||1,step=Math.min(Math.max(0,dist-80),dt*(155+hard*29+Math.max(0,dist-300)*.5))
+  copy.x+=(p.x-copy.x)*step/dist;copy.y+=(p.y-copy.y)*step/dist;copy.look=Math.sign(p.x-copy.x)||1
+  if(copy.at>t)continue
   copy.at=t+1.75;copy.release=t
   const u=Math.atan2(p.y-copy.y,p.x-copy.x)
   zones.push({type:copy.element||'bolt',x:copy.x,y:copy.y,u,s:390,r:42,start:t,wind:.72,life:1.6})
@@ -2009,10 +2015,15 @@ function pursuit(e,d,speed,dt){
  const chase=Math.min(1,Math.max(0,(d-140)/220))
  if(e.power)e.cd-=dt*.09*e.power
  if(e.frenzy>t)e.cd-=dt*.65
- const pace=Math.max(speed,125+stage*1.4+Math.min(realm,2)*15)
+ const pace=Math.max(speed,142+stage*1.55+Math.min(realm,2)*25)*(e.sprint>t?1.62:1)*(e.raged?1.12:1)
  return Math.min(d/Math.max(dt,.00001),pace*(e.frenzy>t?1.65:1)+chase*(Math.max(90,run+115-pace)))
 }
 function drawTricks(e){
+ for(const ghost of e.shadows||[]){
+  g.save();g.globalAlpha=.28*(ghost.until-t)/.32;actor(ghost,true);g.restore()
+ }
+ if(e.keen>t)circle(e.x,e.y,112,'#ff2547',6)
+ if(e.giant>t)circle(e.x,e.y,65*giantScale(e),'#ff9d49',4)
  if(p.rope){
   const r=p.rope
   g.save();g.strokeStyle='#ffdb75';g.lineWidth=6;g.setLineDash([9,5]);g.beginPath();g.moveTo(r.x,r.y);g.lineTo(p.x,p.y);g.stroke();g.restore()
@@ -2055,7 +2066,7 @@ function burnTick(){
 function trickHUD(){
  const tags=[]
  if(boss.power)tags.push(tr('戰意','Rage')+' ×'+boss.power)
- for(const [until,zh,en] of [[p.poison,'中毒','Poison'],[p.glue,'黏附','Glue'],[p.rope?.end,'綑綁','Bind'],[p.burn,'灼燒','Burn'],[p.fracture,'破甲','Armor break'],[boss.immune,'無敵','Immune'],[boss.frenzy,'暴走','Berserk']])
+ for(const [until,zh,en] of [[boss.giant,'巨大化','Titan'],[boss.keen,'暴擊','Crit'],[boss.sprint,'疾速','Haste'],[p.poison,'中毒','Poison'],[p.glue,'黏附','Glue'],[p.rope?.end,'綑綁','Bind'],[p.burn,'灼燒','Burn'],[p.fracture,'破甲','Armor break'],[boss.immune,'無敵','Immune'],[boss.frenzy,'暴走','Berserk']])
   if(until>t)tags.push(tr(zh,en)+' '+Math.ceil(until-t)+'s')
  if(tags.length){rect(441,157,398,28,'#260c13de');label(tags.join('  ·  '),640,178,17,'#ffd777')}
 }
@@ -2199,7 +2210,7 @@ function artFrame(z,hit){
   g.restore();return inside
  }
  g.translate(z.x,z.y);g.rotate(a)
- const c=({ice:'#70eaff',wind:'#36ffd9',root:'#acf870',venom:'#ff70fb',void:'#ae80ff',bolt:'#ffef76'})[z.type]||'#ff8144'
+ const c=z.heavy?'#ff203e':({ice:'#70eaff',wind:'#36ffd9',root:'#acf870',venom:'#ff70fb',void:'#ae80ff',bolt:'#ffef76'})[z.type]||'#ff8144'
  if(!z.live){
   g.strokeStyle=c;g.globalAlpha=.43;g.lineWidth=2;g.setLineDash([8,8])
   for(const v of [.25,.5,.75,1]){
@@ -2295,6 +2306,74 @@ function instinctTick(dt){
   if(p.purge>=440||p.ward>t){p.poison=0;effect(p,'ring',70,'#84ffcf')}
   else if(t>=p.toxinAt){p.toxinAt=t+1;const n=Math.ceil(p.max*.02);p.h-=n;showHit(p,n,false)}
  }
+}
+
+// Second combat trait per beast. The first activation follows the opening instinct.
+const hunts=[
+ 'rush','giant','resolve','seek','seek','veil','veil','giant','crit','rush',
+ 'seek','crit','giant','rush','seek','giant','rush','veil','resolve','veil',
+ 'crit','seek','resolve','crit','veil','resolve','giant','rush','resolve','seek'
+]
+const huntNames={
+ rush:['疾影追擊・橫移','Afterstrike · sidestep'],giant:['法天象地・遠離','Titan · back away'],
+ resolve:['根性爆發','Last stand'],seek:['追魂飛彈・急轉','Seekers · turn sharply'],
+ veil:['潛影伏擊・離開印記','Ambush · leave the mark'],crit:['暴擊蓄力・避開紅線','Critical strike · dodge red lines']
+}
+function hunt(e,kind){
+ const hard=Math.min(2,realm),a=Math.atan2(p.y-e.y,p.x-e.x)
+ const dash=(delay,crit=false)=>zones.push({type:'dash',x:p.x,y:p.y,r:crit?72:56,start:t+delay,wind:crit?1:.72,life:.42,offset:0,aim:true,lead:.12,launch:1,heavy:crit})
+ say(tr(...huntNames[kind]))
+ battleSound(kind==='seek'?'prism':kind==='veil'?'phantom':'ultimate',.5,1.08,'hunt')
+ e.cd=Math.max(e.cd,2.6)
+ if(kind==='giant'){
+  e.grow=t;e.giant=t+5
+  for(let i=0;i<2;i++)zones.push({type:'shock',x:e.x,y:e.y,r:185,start:t+.4+i*1.95,wind:.95,life:.24,stomp:e,launch:1})
+ }else if(kind==='seek'){
+  const count=3+hard+(stage===29?2:0)
+  for(let i=0;i<count;i++){
+   const u=a+(i/(count-1)-.5)*3.6
+   zones.push({type:'bolt',x:e.x,y:e.y,r:23,u,s:248+18*hard,start:t+i*.23,wind:.68,life:3.3,turn:2.65,missile:true})
+  }
+ }else if(kind==='veil'){
+  e.hidden=t+1.25;e.pending=t+1.45
+  zones.push({type:'void',x:p.x,y:p.y,r:128,start:t+.35,wind:.94,life:.22,aim:true,lead:.22,blink:true})
+  dash(1.52)
+ }else if(kind==='crit'){
+  e.pending=t+1.55;dash(.1,true);e.keen=t+1.6
+ }else{
+  e.sprint=t+4.2;e.pending=t+(kind==="rush"?2.65:1.3);dash(.1)
+  if(kind==='rush')dash(1.46)
+ }
+}
+function endure(e){
+ if(e.h>0||e.endured||hunts[stage]!=='resolve')return
+ e.endured=true;e.h=Math.max(1,e.max*(.09+.03*Math.min(2,realm)))
+ e.immune=t+1.25;e.frenzy=t+4.2;e.huntAt=t+8
+ effect(e,'burst',180,'#ffdf69');hunt(e,'resolve')
+}
+function giantScale(e){
+ return e.giant>t?1+.72*Math.min(1,(t-e.grow)/.8,(e.giant-t)/.45):1
+}
+function huntTick(e){
+ const hard=Math.min(2,realm)
+ if(e.huntAt==null)e.huntAt=t+6.1-.45*hard
+ if((e.sprint>t||e.motion==='dash'&&e.lock>t)&&!(e.afterAt>t)){
+  e.afterAt=t+.085
+  ;(e.shadows??=[]).push({x:e.x,y:e.y,look:e.look||Math.sign(p.x-e.x)||1,release:t,until:t+.32})
+ }
+ if(e.shadows?.length)e.shadows=e.shadows.filter(s=>s.until>t)
+ if(t<e.huntAt||e.lock>t||e.pending>t||e.hidden>t||e.charging||e.showUlt>t||e.frozen>t)return
+ if(realm&&e.nextMusou-t<4.5)return
+ const kind=hunts[stage]
+ hunt(e,kind==='resolve'?'crit':kind)
+ e.huntAt=t+11-hard-(e.raged?1.6:0)
+ e.trickAt=Math.max(e.trickAt,t+3.15)
+}
+function missileArt(z){
+ g.save();g.translate(z.x,z.y);g.rotate(z.u)
+ g.fillStyle='#ff6d27';g.beginPath();g.moveTo(12,0);g.lineTo(-14,13);g.lineTo(-65-10*Math.sin(31*t),0);g.lineTo(-14,-13);g.fill()
+ g.fillStyle='#fff6b5';g.beginPath();g.moveTo(24,0);g.lineTo(-12,9);g.lineTo(-6,0);g.lineTo(-12,-9);g.fill()
+ g.restore()
 }
 
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -4182,7 +4261,7 @@ for(let e of foes){if(e.hidden>t)continue;if(e!==boss&&e.k!==2&&(Math.abs(e.x-p.
 if(e.elite)circle(e.x,e.y,39,"#ffc941",2);if(e.k==2&&e.cd>3.4&&e.ax!=null){g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+e.ax*190,e.y+e.ay*190);g.strokeStyle='#ff8439aa';g.lineWidth=9;g.stroke()}
 if(e.frozen>t)circle(e.x,e.y,39,"#95f7ff",6)
 if(e.hit>0)circle(e.x,e.y,34,'#ffdeb4',3)
-if(e===boss)actor(e,true);else sprite(e.k,e.x,e.y+Math.sin(t*10+e.x*.02)*3,[0,60,90,84,216][e.k]||80,p.x>e.x?1:-1)}
+if(e===boss){const size=giantScale(e);g.save();g.translate(e.x,e.y);g.scale(size,size);g.translate(-e.x,-e.y);actor(e,true);g.restore()}else sprite(e.k,e.x,e.y+Math.sin(t*10+e.x*.02)*3,[0,60,90,84,216][e.k]||80,p.x>e.x?1:-1)}
 drawHex()
 drawVolley()
 if(p.aid>0)actor(p.helper,false,deputy)
