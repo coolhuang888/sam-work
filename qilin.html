@@ -2627,7 +2627,7 @@ function castMain(a,r,m,unit=p,who=hero){
  sweep(7600,1200,.19,.22)
  let from=unit
  const hit=new Set()
- for(let i=0;target&&i<4+a;i++){
+ for(let i=0;target&&i<4+a+(realm&&unit.stats.stars===4?4:0);i++){
    const next=target
    hit.add(next)
    effect(from,'chain',D(from,next),shade,.29,Math.atan2(next.y-from.y,next.x-from.x))
@@ -2643,7 +2643,7 @@ function castMain(a,r,m,unit=p,who=hero){
  }else if(who===1){
  unit.cd[0]=delay
  sweep(260,1800,.54,.27)
- effect(unit,'wind',r-12,shade,1.02)
+ effect(unit,'wind',r-12+(realm&&unit.stats.stars===4?32:0),shade,1.02)
  Object.assign(fx[fx.length-1],{vx:650*Math.cos(angle),vy:650*Math.sin(angle),hit:new Set(),power})
  }else{
  unit.cd[0]=delay*.94
@@ -2949,36 +2949,68 @@ function actor(unit,isBoss,who=hero){
  g.restore()
 }
 
-// Hinged feather blades behind fully ascended generals.
-
+// Local silhouettes for lightning, gale, rays, halberds, flame, arrows,
+// frost, spirits, sun, thunder seals and tiger claws.
+const insignia=[
+ 'M-1 -10L-7 2H-1L-3 10L7 -2H1L4 -10Z',
+ 'M-8 4Q-4 -12 9 -6Q-2 -4 2 2Q4 7 9 1Q4 14 -8 4Z',
+ 'M0 -12L3 -3L9 0L3 2L0 12L-3 2L-9 0L-3 -3Z',
+ 'M0 -12L4 -4L2 0L7 -6Q9 4 2 5L0 11L-2 5Q-9 4 -7 -6L-2 0L-4 -4Z',
+ 'M0 9Q-10 5 -5 -5L-2 0Q2 -3 0 -11Q13 4 0 9Z',
+ 'M0 -12L7 0L2 -2L2 5L5 10L0 8L-5 10L-2 5L-2 -2L-7 0Z',
+ 'M0 -11L3 -3L9 -5L5 0L9 5L3 3L0 11L-3 3L-9 5L-5 0L-9 -5L-3 -3Z',
+ 'M0 -10Q12 -3 4 6L0 10L-4 6Q-12 -3 0 -10M0 -4L-3 2L0 5L3 2Z',
+ 'M0 -11L3 -4L8 -8L5 -2L11 0L4 3L6 8L0 5L-6 8L-4 3L-11 0L-5 -2L-8 -8L-3 -4Z',
+ 'M-6 -9H6V9L0 6L-6 9ZM1 -7L-4 1H0L-1 5L4 -2H1Z',
+ 'M-8 9L-4 -9L-3 3ZM-2 10L2 -11L3 4ZM4 8L8 -8L8 2Z'
+].map(d=>new Path2D(d))
+const mantleInk=['#065349','#194a9a','#ac2213','#5d1390','#ce2212','#a34a09','#2764b6','#431173','#c17622','#9a4611','#950e32']
 function regalia(ctx,i,x,y,size,time,strike=0){
- if(i===11)return phoenixMantle(ctx,x,y,size,time,strike,growth[i].plus===12)
- if(growth[i].plus!==12)return
- ctx.save();ctx.translate(x,y);ctx.scale(size/126,size/126)
- const color=hues[i]
- ctx.shadowColor=color;ctx.shadowBlur=size>150?6:0
- ctx.strokeStyle='#ffe697';ctx.lineWidth=1.5
- ctx.beginPath();ctx.arc(0,-12,49,0,tau);ctx.stroke()
+ const full=growth[i].plus===12
+ if(i===11)return phoenixMantle(ctx,x,y,size,time,strike,full)
+ const c=hues[i],scale=size/126*(full?1:.79)
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale)
+ const ink=ctx.createLinearGradient(12,12,79,-60)
+ ink.addColorStop(0,'#131631');ink.addColorStop(.35,mantleInk[i]);ink.addColorStop(.75,c);ink.addColorStop(1,'#fff9c6')
+ ctx.lineWidth=1.2;ctx.strokeStyle='#ffde8e'
+ const spin=time*(i%2?-.6:.6)
+ ctx.beginPath()
+ for(let j=0;j<6;j++)ctx.arc(0,-9,56,spin+j*tau/6,spin+j*tau/6+.79)
+ ctx.stroke()
  for(const side of [-1,1]){
-  ctx.save();ctx.scale(side,1)
-  ctx.rotate(.06*Math.sin(time*3)-strike*.24)
-  for(let j=3;j>=0;j--){
-   ctx.save();ctx.translate(22,5);ctx.rotate(.32*j-.13)
-   const length=73-8*j+strike*15
-   const paint=ctx.createLinearGradient(0,0,length,-46)
-   paint.addColorStop(0,'#172133');paint.addColorStop(.55,color);paint.addColorStop(1,'#fff5c8')
-   ctx.fillStyle=paint
-   ctx.beginPath();ctx.moveTo(0,14);ctx.quadraticCurveTo(49,1,length,-57)
-   ctx.lineTo(length-22,-37);ctx.lineTo(length-18,-47)
-   ctx.quadraticCurveTo(28,-22,0,-14);ctx.closePath();ctx.fill();ctx.stroke()
-   ctx.beginPath();ctx.moveTo(10,-2);ctx.lineTo(length-10,-42);ctx.stroke()
+  ctx.save();ctx.scale(side,1);ctx.rotate(.09*Math.sin(time*3)-.21*strike)
+  for(let j=(full?6:3);j>=0;j--){
+   ctx.save();ctx.rotate(j*(full?.227:.32)-.21+.035*Math.sin(time*4+j))
+   const w=90-5*j+16*strike,h=-66+(i%3)*5
+   ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(9,12)
+   ctx.bezierCurveTo(39,-16,w-18,h+35,w,h)
+   if(i%3===0){ctx.lineTo(w-4,h+26);ctx.lineTo(w+4,h+20);ctx.lineTo(w-7,h+41)}
+   if(i%3===1)ctx.quadraticCurveTo(w+9,h+33,w-15,h+41)
+   if(i%3===2){ctx.lineTo(w+1,h+33);ctx.lineTo(w-27,h+40)}
+   ctx.quadraticCurveTo(48,14,9,12);ctx.fill();ctx.stroke()
+   ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(17,9);ctx.lineTo(w-9,h+25);ctx.stroke()
    ctx.restore()
   }
   ctx.restore()
  }
+ ctx.fillStyle=c;ctx.strokeStyle='#fff3c3'
+ const count=full?10:6
+ for(let j=0;j<count;j++){
+  const a=spin+j*tau/count,r=92+5*Math.sin(time*3+j)+strike*12
+  ctx.save();ctx.translate(r*Math.cos(a),.7*r*Math.sin(a)-8);ctx.rotate(a+1.57)
+  const k=.65+.28*Math.cos(2*a+time)+strike*.45
+  ctx.scale(k,k);ctx.fill(insignia[i],'evenodd');ctx.stroke(insignia[i]);ctx.restore()
+ }
  ctx.restore()
 }
-
+function flareMantle(s,second){
+ if(hero===11)return
+ const u=Math.min(1,Math.max(0,(s-.25)/1.5))
+ if(!u||u===1)return
+ g.save();g.globalAlpha*=.58*Math.sin(u*Math.PI)
+ regalia(g,hero,0,0,(second?515:380)*(.72+.35*u),s*2,Math.sin(u*Math.PI))
+ g.restore()
+}
 function showHit(target,amount,crit,blocked=false){
  if(target===p)battleSound('wound',.16,crit?.82:1)
  const incoming=target===p,large=target.k===4,accent=crit||blocked
@@ -3571,6 +3603,11 @@ function advanceUlt(dt){
    if(hero===7)recoverHP(p.max*.045)
  }
  if(u.age<2)return
+ if(realm&&p.stats.stars===4&&hero<7){
+  const hp=p.h
+  recoverHP(p.max*[.095,.1,.045,.06,.085,.09,.09][hero])
+  if(p.h>hp)combatNotice(p,'+'+Math.ceil(p.h-hp),'#7affbc')
+ }
  p.ult=null;p.readyAt=t+3;p.inv=Math.max(p.inv,1)
  if(hero===4)for(let i=0;i<6;i++){
    const v=i*tau/6
@@ -3610,6 +3647,7 @@ function drawUlt(){
  g.save();g.translate(640,360)
  g.globalCompositeOperation='lighter';halo(c,395)
  seal(180+90*Math.sin(s*1.5),c,s*2)
+ flareMantle(s,false)
  if(hero>=6)seal(325,c,-s*2)
  if(hero>=9)mythUlt(v,false)
  else if(v>0)for(let i=0;i<12+hero*2;i++){
@@ -3738,7 +3776,7 @@ function resonanceHUD(){
 const secondNames=['青龍裂天','銀槍七絕','崩山震岳','天魔誅滅','金烏墜世','落日穿星','萬里冰葬','冥府噬魂','帝劍天裁','太平天劫','赤瞳弒神','鳳凰于飛']
 const secondEnglish=['Jade Skycleaver','Seven Spears','Mountain Breaker','Demon Execution','Falling Suns','Star Piercer','Glacial Ruin','Soul Eclipse','Imperial Verdict','Celestial Reckoning','Crimson Fang','Phoenix Ascending']
 const secondName=i=>tr(secondNames[i],secondEnglish[i])
-const ultimatePower=()=>[165,170,178,205,232,258,310,365,435,510,600,720][hero]*(1+.15*p.stats.stars)*(1+p.stats.awake*.002)
+const ultimatePower=()=>(realm&&p.stats.stars===4&&hero<8?[310,315,325,338,345,355,370,385]:[165,170,178,205,232,258,310,365,435,510,600,720])[hero]*(1+.15*p.stats.stars)*(1+p.stats.awake*.002)
 function prepareSecond(u){
  const targets=foes.filter(e=>e.h>0&&D(p,e)<=850&&!(e.hidden>t))
  const focus=targets.includes(boss)?boss:targets.sort((a,b)=>b.h-a.h)[0]||p
@@ -3824,6 +3862,7 @@ function drawSecond(u){
  rect(0,0,1280,720,'#06041cae')
  g.translate(640,360);g.save();g.globalCompositeOperation='lighter'
  halo(c,300+100*Math.sin(s*5))
+ flareMantle(s,true)
  switch(hero){
  case 9:case 10:case 11:mythUlt(progress(.34,1.59),true);break
  case 0:
@@ -4104,13 +4143,16 @@ function restoreGrowth(data){
 function generalStats(record,i=growth.indexOf(record)){
  const {level,plus,awake=0}=record,base=i===11?2:1
  const n=level-1+plus*2,bonus=combatBonus(rank)
+ const veteran=realm>=1&&plus===12&&i>=0&&i<8
+ const vitality=veteran?[125,130,65,90,105,115,115,55][i]:0
+ const force=veteran?[1.32,1.29,1.19,1.16,1.12,1.21,1.17,1.1][i]:1
  return {
  regen:bonus.regen+n*.02+awake*.006,
  dodge:Math.min(.4,bonus.dodge+n*.0005+awake*.00015),
  accuracy:Math.min(1,base*[.94,.84,.76][Math.min(realm,2)]+bonus.accuracy+n*.00035+awake*.00012),
- def:+(bonus.def+n+awake*2).toFixed(2),crit:Math.min(1,.05*base+n*.001+bonus.crit+awake*.0004),resist:Math.min(1,n*.001+bonus.resist+awake*.0005),
- hp:awake*5+100*base+rankHP(rank)+Math.round(6*itemLevel(0))+2*n,
- damage:(base+.05*itemLevel(3))*(1+rankDamage(rank)/100)*(1+.008*n+awake*.01),
+ def:+(bonus.def+n+awake*2+vitality*.6).toFixed(2),crit:Math.min(1,.05*base+n*.001+bonus.crit+awake*.0004),resist:Math.min(1,n*.001+bonus.resist+awake*.0005),
+ hp:vitality+awake*5+100*base+rankHP(rank)+Math.round(6*itemLevel(0))+2*n,
+ damage:force*(base+.05*itemLevel(3))*(1+rankDamage(rank)/100)*(1+.008*n+awake*.01),
  move:(base+.02*itemLevel(2))*(1+rank*.0001+n*.001+awake*.0002),
  haste:(base+.03*itemLevel(4))*(1+rank*.0002+n*.002+awake*.0006),
  awake,stars:Math.floor(plus/3)
@@ -4157,7 +4199,7 @@ function academy(i=hero,flash=''){
  ${row(tr('防禦','Defense'),'def',1)}${row(tr('暴擊率','Crit'),'crit')}${row(tr('抗暴率','Resist'),'resist')}
  ${row(tr('每秒回血','HP/s'),'regen')}${row(tr('閃避率','Dodge'),'dodge')}${row(tr('本境命中率','Hit here'),'accuracy')}
  <p>${tr('主技與無雙傷害','Skill & Musou')} +${15*s.stars}% ${star?'→ +'+15*(s.stars+1)+'%':''}</p>
- <small>${tr('突破 +3、6、9、12 強化技能','Skill at +3 / 6 / 9 / 12')}</small>
+ <small>${realm&&plus===12&&i<8?tr('惡夢以上・生命、防禦與傷害提升','Nightmare+ · HP, DEF & DMG up'):tr('突破 +3、6、9、12 強化技能','Skill at +3 / 6 / 9 / 12')}</small>
  </div></div>
  <div class="elixirs">${resource('level',levelPills,!awaken&&!ascend?cost:null,'info')}　${resource('break',breakPills,ascend?cost:null,'info')}　${resource('awake',awakePills,awaken&&!done?cost:null,'info')}</div>
  <div>${awaken?tr('無雙二式已解鎖 · 惡夢以上掉落覺醒丹','Musou II · Nightmare+ drops'):tr('戰鬥結算、每日登入取得','Battle rewards & daily gifts')}　◆　${done?tr('圓滿','Max'):awaken?awake+' / 999':tr('等級 ','Lv. ')+10*(plus+1)+tr(' 可突破至 +',' → +')+(plus+1)}</div>
