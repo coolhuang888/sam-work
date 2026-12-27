@@ -234,7 +234,7 @@ let claimedGifts=new Set()
 let runs={date:'',used:{}}
 function dailyRuns(){
  const date=today()
- if(runs.date!==date)runs={date,used:{}}
+ if(runs.date!==date)runs={date,clearsOnly:true,used:{}}
  return runs.used
 }
 function remaining(i=stage){
@@ -242,7 +242,7 @@ function remaining(i=stage){
 }
 function mergeRuns(saved){
  const used=dailyRuns()
- if(saved?.date!==runs.date||!saved.used)return
+ if(!saved?.clearsOnly||saved.date!==runs.date||!saved.used)return
  for(const [key,n] of Object.entries(saved.used)){
   if(/^\d+-\d+$/.test(key)&&Number.isInteger(n)&&n>0&&n<=10)used[key]=Math.max(n,used[key]||0)
  }
@@ -252,14 +252,13 @@ function runButton(retry=false){
  const caption=retry?tr('再戰','Retry'):tr('出戰','Battle')
  return '<button '+(retry?'id=retry':'id=go')+' onclick="start()" '+(n?'':'disabled')+'>'+caption+' · '+(n?tr('剩 ','')+n+'/10':tr('今日已滿','Daily limit'))+'</button>'
 }
-function spendRun(){
+function checkRun(onWin=false){
  const key=realm+'-'+stage
  try{mergeRuns(JSON.parse(storeAPI.getItem('qilinDemo')||'[]')[11])}catch{}
  const n=remaining()
- if(!n){menu(true);popup(tr('本關今日已出戰 10 次，當地時間 00:00 重置。','10 attempts used. Resets at local midnight.'));return false}
- runs.used[key]=11-n
- save()
- if(!stored){runs.used[key]=10-n;popup(tr('無法儲存次數，請重試。','Could not save attempts. Please retry.'));return false}
+ if(!n){menu(true);popup(tr('本關今日已通關 10 次，當地時間 00:00 重置。','10 clears reached. Resets at local midnight.'));return false}
+ // Persist the clear together with its rewards and progress in end().
+ if(onWin)runs.used[key]=11-n
  return true
 }
 function readSave(){
@@ -1265,7 +1264,7 @@ function pickStage(i){
 }
 function selectStage(page){
  pageNo=page
- screen('select',`<small><button onclick="moveRealm(0)">${tr('普通','Normal')}</button><button onclick="moveRealm(realm-1)" ${realm?'':'disabled'}>◀</button>${realmName(realm)}<button onclick="moveRealm(realm+1)" ${realm<realmLimit()?'':'disabled'}>▶</button><button onclick="moveRealm(realmLimit())">${tr('最新','Latest')}</button> ◆　${tr("裝備總級","Gear total")} ${gearPoints()}　◆　${tr("今日剩餘次數 · 00:00 重置","Attempts left · resets 00:00")}</small>
+ screen('select',`<small><button onclick="moveRealm(0)">${tr('普通','Normal')}</button><button onclick="moveRealm(realm-1)" ${realm?'':'disabled'}>◀</button>${realmName(realm)}<button onclick="moveRealm(realm+1)" ${realm<realmLimit()?'':'disabled'}>▶</button><button onclick="moveRealm(realmLimit())">${tr('最新','Latest')}</button> ◆　${tr("裝備總級","Gear total")} ${gearPoints()}　◆　${tr("剩餘通關次數 · 00:00 重置","Clears left · resets 00:00")}</small>
  <article>${[0,1,2].map(i=>`<button class="${page===i?'on':''}" onclick="selectStage(${i})">${10*i+1} – ${10*i+10} 關</button>`).join('')}</article>
  <div class="grid">${names.slice(page*10,page*10+10).map((name,j)=>{
  const i=page*10+j,locked=i>stageLimit(),pending=i===frontier()&&!(mapWins()&(1<<i))
@@ -1280,7 +1279,7 @@ function selectStage(page){
  })
 }
 function start(){
-if(stage>stageLimit()||stage<0||!spendRun())return
+if(stage>stageLimit()||stage<0||!checkRun())return
 scaling=encounter(stage,gearPoints());skills[0]=arts[hero];revived=false;rerolled=false;bonus=0;selected=[]
 unlock()
 partner()
@@ -1407,6 +1406,7 @@ if(i===9)p.stats.crit=Math.min(1,p.stats.crit+.08)
 effect(p,'awaken',78+12*p.s[i],[hues[hero],'#ffc450','#44ffbc','#7bd9ff','#4bffa1','#ff6580',...nightColors][i],.64);if(i==5){p.max+=20;recoverHP(35)}screen('play')}
 function end(win){
  if(busy||(mode!=='play'&&mode!=='down'))return
+ if(win&&!checkRun(true))return
  const first=win&&!(mapWins()&(1<<stage))
  const prize=loot(win)
  grant(prize);bonus=win?prize.bundle.slice():0
