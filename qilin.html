@@ -132,7 +132,10 @@ section:has(.hall){background:linear-gradient(#01151bee,#05282b82,#01151bf2)}
 .systems button{min-width:14cqw;font-size:1.86cqw;padding:.6cqw 1.35cqw}
 .systems svg,.forgeLink svg{width:3.5cqw;height:3.5cqw;filter:drop-shadow(0 2px 2px #0008)}
 .academy{width:68cqw;padding:1cqw 3cqw;background:linear-gradient(120deg,#123a3cfa,#041719fa);border:1px solid #c39850;box-shadow:inset 0 0 0 .42cqw #041819,inset 0 0 0 .52cqw #946d37;font-size:1.6cqw}
-.academy header{display:flex;align-items:center;justify-content:space-between;font:bold 2.7cqw serif;color:#ffdb88;border-bottom:1px solid #ae875d}
+.academy header button{margin:.35cqw 0;flex:none}
+.generalTitle{display:flex;justify-content:center;justify-content:safe center;gap:.58em;flex:1;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.generalTitle span{flex:none}
+.academy header{display:flex;align-items:center;gap:.65cqw;font:bold 2.32cqw serif;color:#ffdb88;border-bottom:1px solid #ae875d}
 .academy button{font-size:1.8cqw;padding:.9cqw 2cqw}
 .growthBody{display:flex;align-items:center;margin:.6cqw 0}
 .figure{position:relative;width:26cqw;font:bold 2cqw serif;color:#ffd57a;background:radial-gradient(ellipse,#28696088,transparent 70%)}
@@ -4144,7 +4147,7 @@ function academy(i=hero,flash=''){
  const star=ascend&&next.plus%3===0
  screen('growth',`<div class="academy" style="--glow:${hues[i]}">
  <header><button onclick="academy(${(i+generals.length-1)%generals.length})">◀</button>
- ${generals[i]}　Lv.${level} / 120　+${plus}${awaken?tr(" 覺醒"," Aw.")+awake:""}
+ <div class="generalTitle"><span>${generals[i]}</span><span>Lv.${level} / 120</span><span>+${plus}</span>${awaken?'<span>'+tr('覺醒','Aw.')+'&nbsp;'+awake+'</span>':''}</div>
  <button onclick="academy(${(i+1)%generals.length})">▶</button></header>
  <div class="growthBody"><div class="figure ${awaken?"radiant":""} ${flash}"><canvas width="320" height="320"></canvas>
  <strong>${flash==='awake'?tr('覺醒成功','Awakened'):flash==='gain'?tr('升級成功','Level up'):flash?star?tr('突破成功・技能覺醒','Skill awakened'):tr('突破成功','Ascended'):traits[i]}</strong>
@@ -4162,6 +4165,9 @@ function academy(i=hero,flash=''){
  <button id="invest" onclick="invest(${i})" ${lock||done||stock<cost?'disabled':''}>${lock||(done?tr('已滿級','Max'):awaken?tr('覺醒','Awaken'):ascend?tr('突破','Ascend'):tr('升級','Level up'))}</button>
  ${lock?'':`<button onclick="hero=${i};save();menu()">${tr('選用出陣','Select')}</button>`}
  </div>`)
+ const title=$(".generalTitle")
+ const needed=[...title.children].reduce((w,el)=>w+el.getBoundingClientRect().width,parseFloat(getComputedStyle(title).columnGap)*(title.children.length-1))
+ if(needed>title.clientWidth)title.style.fontSize=(.98*title.clientWidth/needed)+'em'
  animateGeneral($(".figure canvas"),i,flash)
 }
 
