@@ -938,7 +938,8 @@ function callKey(slot){
  if(!english)return slot
  if(slot===12||slot===13)return 'en-moves'+(slot+10)
  if(typeof slot==='string'&&/^(moves|aid)/.test(slot))return 'en-'+slot
- // Keep English boss encounters effects-only until voice files are available.
+ const key=typeof slot==="number"?"en-beasts"+(slot+24):"en-"+slot
+ if(recordings[key])return key
  return null
 }
 function preloadParty(){
@@ -1493,6 +1494,7 @@ function castBoss(e){
  battleSound('warning',.5,.87+.043*(stage%7))
  const rage=e.h<e.max/2
  e.cd=3.95+R()*.4-scaling.pace*.033-(rage?.75:0)
+ e.artTurn=!e.artTurn;if(e.artTurn)return castDirectionalArt(e)
  const a=Math.atan2(p.y-e.y,p.x-e.x),b=t*1.7
  const lead=.15+R()*.38,x=p.x+p.vx*lead,y=p.y+p.vy*lead
  const wait=(rage?.63:.78)-scaling.pace*.004
@@ -1594,7 +1596,7 @@ function updateSpell(z,dt){
  if(z.expand)z.r=z.initialRadius+z.expand*time/z.life
  const d=D(p,z)
  if(z.pull&&d>4&&d<440){p.x+=(z.x-p.x)*dt*z.pull/d;p.y+=(z.y-p.y)*dt*z.pull/d}
- if(d<z.r&&d>=(z.inner||0)&&p.inv<=0){
+ if(p.inv<=0&&(z.shape!=null?artFrame(z,true):d<z.r&&d>=(z.inner||0))){
    if(!hurt((z.musou===2?2.85:z.musou===1?2.1:z.ult?1.7:1.18)*(scaling.pace===0?30:38+scaling.pace*.6)*(boss.h<boss.max/2?1.16:1),z))return true
    afflict(z)
    if(['ice','stun'].includes(z.type)){p.stop=t+(z.type==='stun'?.46:.6);p.status=z.type}
@@ -1604,6 +1606,7 @@ function updateSpell(z,dt){
 }
 function paintSpell(z){
  if(!z.ready)return
+ if(z.shape!=null)return artFrame(z,false)
  const {type,r,live}=z
  const c=({ice:'#82eaff',slow:'#b1ff74',root:'#8dffaf',venom:'#cc79ff',void:'#c290ff',wind:'#66ffdc',bolt:'#fff678',ray:'#ffe18a',stun:'#ffaa63'})[type]||'#ff6538'
  const inner=z.inner||0,q=Math.min(1,(t-z.start)/z.wind)
@@ -2093,7 +2096,7 @@ function signature(e,form=0){
  case 28: wheel(4,b=>mark('fire',110*Math.cos(b),110*Math.sin(b),61));wheel(8,b=>mark('bolt',263*Math.cos(b+.4),263*Math.sin(b+.4),76,.76));target('fire',92,1.6);break
  case 29: orbit('ice',3,208,61,1.3);ring('shock',152,85,.72);target('bolt',124,1.76,.52);break
  }
- if(form)target(second?'void':'bolt',second?112:79,second?2.3:1.8,.45)
+ if(form)castDirectionalArt(e,form,base+(second?2.8:2.1))
  if(second){
   // Hell echoes the beast's motif instead of using a shared closing cage.
   switch(stage){
@@ -2112,6 +2115,79 @@ function signature(e,form=0){
     for(let i=-1;i<=1;i++)shot('wind',i*153,-336,Math.PI/2,41,1.52,415,1.6)
   }
  }
+}
+
+// Each beast alternates its original spell with a directional technique.
+const beastArts=[
+ ['虎爪三裂','Triple Claw',0,'stun'],['玄門潮汐','Tidal Gate',1,'slow'],['鳳翼回焰','Returning Flame',2,'fire'],
+ ['天雷輪轉','Thunder Wheel',3,'bolt'],['冰河夾擊','Ice Vise',4,'ice'],['焚煙扇','Smoke Fan',5,'fire'],
+ ['落花輪舞','Petal Wheel',3,'venom'],['萬木合圍','Briar Vise',4,'root'],['破煞金光','Cleansing Fan',5,'bolt'],
+ ['飛蹄折返','Galloping Echo',2,'wind'],['風隙','Wind Gate',1,'wind'],['裂空爪','Sky Rake',0,'fire'],
+ ['山崩','Rockfall Gate',1,'stun'],['五尾裂地','Tail Rake',0,'shock'],['填海飛石','Skipping Stone',2,'stun'],
+ ['吞天巨口','Devouring Jaws',4,'void'],['雙翼流風','Twin Gusts',5,'wind'],['毒牙旋陣','Viper Wheel',3,'venom'],
+ ['日月交替','Eclipse Wheel',3,'fire'],['蜃樓迷門','Mirage Gate',1,'void'],['金羽斬','Feather Rake',0,'wind'],
+ ['洪流倒灌','Undertow',2,'slow'],['焦土合攏','Scorched Vise',4,'fire'],['崑崙震波','Mountain Fan',5,'stun'],
+ ['魚躍回瀾','Leaping Wake',2,'ice'],['蝕月咬','Moon Fang',4,'void'],['滄海橫流','Ocean Gate',1,'slow'],
+ ['麟火燎原','Wildfire Fan',5,'fire'],['爆竹連陣','Firecracker Rake',0,'fire'],['星圖天旋','Celestial Wheel',3,'bolt']
+]
+function castDirectionalArt(e,form=0,start=t){
+ const [zh,en,kind,type]=beastArts[stage],side=R()<.5?-1:1
+ const shape=(kind+(form===2?3:0))%6
+ const angle=Math.atan2(p.y-e.y,p.x-e.x)+side*(stage%5)*.14
+ zones.push({shape,angle,side,type,x:p.x,y:p.y,start,r:22+stage%5*2,wind:form?1:.87,
+ life:[.36,1.6,1.85,1.75,1.48,.55][shape],ult:!!form,musou:form,signature:!!form})
+ if(!form)say(tr(zh,en))
+}
+// All distances are in the attack's local frame. Preview and damage share one path.
+function artPath(z,u){
+ const path=new Path2D(),w=z.r,s=z.side,n=stage%5
+ const bar=(x,y,l,h)=>path.rect(x,y,l,h)
+ switch(z.shape){
+ case 0:for(let i=-1;i<=1;i++)bar(-315,i*147-w,630,w*2);break
+ case 1:{
+  const x=540*u-270,y=s*(100-180*u)
+  bar(x-w,-480,w*2,410+y);bar(x-w,y+70,w*2,410-y);break
+ }
+ case 2:{
+  const x=275*Math.sin((2*u-.5)*Math.PI)
+  bar(x-w,-102,w*2,204);bar(x-82,-w,164,w*2);break
+ }
+ case 3:bar(-420,-w,840,w*2);bar(-w,-420,w*2,840);break
+ case 4:for(const i of [-1,1])bar(i*(242-290*u)-w,-174,w*2,348);break
+ case 5:{
+  const a=.48+n*.06
+  path.moveTo(-145,0);path.arc(-145,0,500,-a,a);path.closePath();break
+ }
+ }
+ return path
+}
+function artFrame(z,hit){
+ const age=t-z.start,u=Math.max(0,Math.min(1,(age-z.wind)/z.life))
+ const a=z.angle+(z.shape===3?z.side*u*2.25:0)
+ const path=artPath(z,u)
+ g.save()
+ if(hit){
+  const x=p.x-z.x,y=p.y-z.y
+  g.resetTransform()
+  const inside=g.isPointInPath(path,x*Math.cos(a)+y*Math.sin(a),y*Math.cos(a)-x*Math.sin(a))
+  g.restore();return inside
+ }
+ g.translate(z.x,z.y);g.rotate(a)
+ const c=({ice:'#70eaff',wind:'#36ffd9',root:'#acf870',venom:'#ff70fb',void:'#ae80ff',bolt:'#ffef76'})[z.type]||'#ff8144'
+ if(!z.live){
+  g.strokeStyle=c;g.globalAlpha=.43;g.lineWidth=2;g.setLineDash([8,8])
+  for(const v of [.25,.5,.75,1]){
+   if(z.shape===0||z.shape===5)break
+   g.save();if(z.shape===3)g.rotate(z.side*v*2.25)
+   g.stroke(artPath(z,v));g.restore()
+   if(z.shape===2&&v===.5)break
+  }
+  g.setLineDash([])
+ }
+ g.fillStyle=c;g.globalAlpha=z.live?.58:.12+.24*age/z.wind;g.fill(path)
+ g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=z.live?7:2;g.stroke(path)
+ if(z.live){g.strokeStyle='white';g.lineWidth=2;g.stroke(path)}
+ g.restore()
 }
 
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
