@@ -991,7 +991,7 @@ function mixOpening(){
 function opening(){
  openingTime=openingLast=0;beat=-1;overture.currentTime=0
 
- screen('intro',`<button id="quickBattle" style="position:absolute;top:1%;left:2%;font-size:1.75cqw" onclick="if(mode==='intro'){skipIntro();start()}">${tr('立即出戰','Play now')} ▸</button><button id="skip"   onclick="skipIntro()">${tr('跳過','Skip')} ▸▸</button>`)
+ screen('intro',`<button id="skip" onclick="skipIntro()">${tr('跳過','Skip')} ▸▸</button>`)
  ui.style.background='transparent'
 }
 function skipIntro(){
