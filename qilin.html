@@ -765,6 +765,9 @@ const battleLayers={
  flame:[[0,.38,1700,210,.68,'air',.055],[.02,.32,206,48,.25,'growl']],
  bloom:[[0,.26,720,1600,.17],[.04,.43,2900,1830,.12],[0,.28,3300,1200,.32,'air',.09]],
  shadow:[[0,.39,185,590,.21,'growl',.08],[.09,.31,1280,106,.48,'air']],
+ prism:[[0,.68,1950,155,.22],[.06,.53,5100,620,.4,'air'],[.23,.54,1100,72,.2]],
+ phantom:[[0,.72,170,530,.32,'growl'],[.18,.65,230,770,.23,'growl'],[.38,.6,340,980,.17,'growl']],
+ chain:[[0,.24,1760,480,.2],[.12,.22,2450,640,.21],[.25,.38,3350,250,.32,'air']],
  warning:[[0,.52,112,365,.36,'growl',.07],[.09,.42,580,2200,.38,'air',.18]],
  blast:[[0,.44,179,38,.38],[0,.45,3700,190,.56,'air'],[.06,.35,330,77,.18,'growl']],
  ultimate:[[0,.92,91,291,.25,'growl',.26],[.2,.66,350,4100,.6,'air',.36],[.73,.59,215,44,.4]],
@@ -1324,6 +1327,7 @@ function hurt(n,bossMove=null){
  }
  if(p.s[1]){p.block=t+.36;cue('armor',880,220,.23,.065,'triangle')}
 const roll=R(),chance=.12+.004*scaling.pace,crit=roll<chance-p.stats.resist
+if(bossMove&&boss?.power)n*=1+.08*boss.power
 const nightmareBoss=realm===1&&bossMove!==null
 let amount=n*scaling.incoming/scaling.guard*(crit?1.5:1)*(p.fracture>t?1.1:1)/(1+p.stats.def*(p.fracture>t?.5:1)/300)
 if(nightmareBoss){
@@ -1399,7 +1403,7 @@ if(p.scene){
  return
 }
 if(p.ult){advanceUlt(dt);return}
-t+=dt;p.inv-=dt;burnTick();if(p.h<=0){down();return}
+t+=dt;p.inv-=dt;instinctTick(dt);burnTick();if(p.h<=0){down();return}
 p.regenClock=(p.regenClock||0)+dt
 if(p.regenClock>=1){
  p.regenClock-=1
@@ -1409,7 +1413,7 @@ if(p.regenClock>=1){
 }
 let dx=stick?stick.dx:(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dy=stick?stick.dy:(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),v=dt*p.stats.move*(220+22*p.s[3])/(Math.hypot(dx,dy)||1)
 if(p.rush>t)v*=1.8
-v*=p.stop>t?0:p.chill>t?.52:1
+v*=p.stop>t?0:p.glue>t?.34:p.chill>t?.52:1
 p.vx=dx*v/dt||0;p.vy=dy*v/dt||0
 if(dx)p.face=Math.sign(dx);p.x+=dx*v;p.y+=dy*v
 interceptVolley()
@@ -1952,12 +1956,13 @@ function exposeBoss(e){
 // Tactical casts share the combat clock, so pauses and cinematic attacks freeze warnings.
 function beastTactics(e,d,dt){
  const hard=Math.min(2,realm)
- if(e.trickAt==null){e.trickAt=t+2.6;e.deck=[];e.echoes=[]}
+ if(e.shellEnd&&t>=e.shellEnd){e.shellEnd=0;if(realm)exposeBoss(e);e.exposed=t+2;e.cd=Math.max(e.cd,1.4);effect(e,'ring',145,'#72ffd3')}
+ if(e.trickAt==null){e.trickAt=t+2.6;e.deck=[5];e.echoes=[]}
  for(const copy of e.echoes){
   if(copy.until<t||copy.at>t)continue
   copy.at=t+1.75;copy.release=t
   const u=Math.atan2(p.y-copy.y,p.x-copy.x)
-  zones.push({type:'bolt',x:copy.x,y:copy.y,u,s:390,r:42,start:t,wind:.72,life:1.6})
+  zones.push({type:copy.element||'bolt',x:copy.x,y:copy.y,u,s:390,r:42,start:t,wind:.72,life:1.6})
  }
  e.echoes=e.echoes.filter(c=>c.until>t)
  if(e.lock>t||e.hidden>t||e.charging)return
@@ -1969,10 +1974,14 @@ function beastTactics(e,d,dt){
   e.pending=t+.82;e.blinkAt=t+5.5;e.cd=Math.max(e.cd,1.15)
  }
  if(e.trickAt>t||e.pending>t||e.showUlt>t)return
+ if(e.deck.at(-1)===5){
+  e.deck.pop();e.trickAt=t+6.4-.5*hard;instinct(e);return
+ }
  if(!e.deck.length){
   e.deck=[0,1,2,3,4]
   for(let i=4;i;i--){const j=Math.floor(R()*(i+1));[e.deck[i],e.deck[j]]=[e.deck[j],e.deck[i]]}
   if(e.deck[4]===e.lastTrick)e.deck.reverse()
+  e.deck=e.deck.flatMap(move=>[5,move])
  }
  const move=e.lastTrick=e.deck.pop(),angle=R()*tau
  battleSound('warning',.5,.78+move*.12)
@@ -1998,11 +2007,19 @@ function beastTactics(e,d,dt){
 function pursuit(e,d,speed,dt){
  const run=Math.hypot(p.vx,p.vy)
  const chase=Math.min(1,Math.max(0,(d-140)/220))
+ if(e.power)e.cd-=dt*.09*e.power
  if(e.frenzy>t)e.cd-=dt*.65
  const pace=Math.max(speed,125+stage*1.4+Math.min(realm,2)*15)
  return Math.min(d/Math.max(dt,.00001),pace*(e.frenzy>t?1.65:1)+chase*(Math.max(90,run+115-pace)))
 }
 function drawTricks(e){
+ if(p.rope){
+  const r=p.rope
+  g.save();g.strokeStyle='#ffdb75';g.lineWidth=6;g.setLineDash([9,5]);g.beginPath();g.moveTo(r.x,r.y);g.lineTo(p.x,p.y);g.stroke();g.restore()
+  circle(r.x,r.y,212,'#7dffe6',3);circle(r.x,r.y,32,'#ffbb43',6)
+ }
+ if(p.poison>t)circle(p.x,p.y,51,'#a1ff44',5)
+ if(p.glue>t)circle(p.x,p.y,48,'#a5eaff88',18)
  if(e.immune>t||e.frenzy>t){
   const col=e.immune>t?'#ffdf63':'#ff413d'
   circle(e.x,e.y,105,col+'33',28);circle(e.x,e.y,112,col,4)
@@ -2014,6 +2031,13 @@ function drawTricks(e){
  }
 }
 function afflict(z){
+ if(z.launch){
+  const a=z.u??Math.atan2(p.y-z.y,p.x-z.x)
+  p.push=t+.2;p.pushX=620*Math.cos(a);p.pushY=620*Math.sin(a)
+  battleSound('crush')
+ }
+ if(z.sticky)p.glue=t+1.45
+ if(z.type==='venom'&&!(p.poison>t)){p.poison=t+5;p.purge=0;p.toxinAt=t+1}
  const kind=z.curse||({fire:'burn',root:'root',slow:'slow',shock:'break'})[z.type]
  if(kind==='burn'){if(!(p.burn>t))p.burnTick=t+.9;p.burn=t+3}
  if(kind==='break')p.fracture=t+4
@@ -2030,7 +2054,8 @@ function burnTick(){
 }
 function trickHUD(){
  const tags=[]
- for(const [until,zh,en] of [[p.burn,'灼燒','Burn'],[p.fracture,'破甲','Armor break'],[boss.immune,'無敵','Immune'],[boss.frenzy,'暴走','Berserk']])
+ if(boss.power)tags.push(tr('戰意','Rage')+' ×'+boss.power)
+ for(const [until,zh,en] of [[p.poison,'中毒','Poison'],[p.glue,'黏附','Glue'],[p.rope?.end,'綑綁','Bind'],[p.burn,'灼燒','Burn'],[p.fracture,'破甲','Armor break'],[boss.immune,'無敵','Immune'],[boss.frenzy,'暴走','Berserk']])
   if(until>t)tags.push(tr(zh,en)+' '+Math.ceil(until-t)+'s')
  if(tags.length){rect(441,157,398,28,'#260c13de');label(tags.join('  ·  '),640,178,17,'#ffd777')}
 }
@@ -2152,6 +2177,7 @@ function artPath(z,u){
   const x=275*Math.sin((2*u-.5)*Math.PI)
   bar(x-w,-102,w*2,204);bar(x-82,-w,164,w*2);break
  }
+ case 6:bar(0,-w,850,w*2);break
  case 3:bar(-420,-w,840,w*2);bar(-w,-420,w*2,840);break
  case 4:for(const i of [-1,1])bar(i*(242-290*u)-w,-174,w*2,348);break
  case 5:{
@@ -2163,7 +2189,7 @@ function artPath(z,u){
 }
 function artFrame(z,hit){
  const age=t-z.start,u=Math.max(0,Math.min(1,(age-z.wind)/z.life))
- const a=z.angle+(z.shape===3?z.side*u*2.25:0)
+ const a=z.angle+(z.shape===6?z.spin*u:z.shape===3?z.side*u*2.25:0)
  const path=artPath(z,u)
  g.save()
  if(hit){
@@ -2178,7 +2204,8 @@ function artFrame(z,hit){
   g.strokeStyle=c;g.globalAlpha=.43;g.lineWidth=2;g.setLineDash([8,8])
   for(const v of [.25,.5,.75,1]){
    if(z.shape===0||z.shape===5)break
-   g.save();if(z.shape===3)g.rotate(z.side*v*2.25)
+   g.save();if(z.shape===6)g.rotate(z.spin*v)
+   if(z.shape===3)g.rotate(z.side*v*2.25)
    g.stroke(artPath(z,v));g.restore()
    if(z.shape===2&&v===.5)break
   }
@@ -2188,6 +2215,86 @@ function artFrame(z,hit){
  g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=z.live?7:2;g.stroke(path)
  if(z.live){g.strokeStyle='white';g.lineWidth=2;g.stroke(path)}
  g.restore()
+}
+
+// Alternate a species-specific opening with the shared tactical deck.
+const instincts=[
+ ['猛虎出山','Tiger Rush','rush'],['玄甲反震','Shell Pulse','shell'],['浴火留痕','Ember Trail','trail'],
+ ['雷光掃射','Arc Sweep','laser'],['冰棺封路','Frost Prison','frost'],['煙遁奇襲','Smoke Step','blink'],
+ ['花影五重','Petal Phantoms','echo'],['藤索・拉斷鎖鏈','Break the Vine','bind'],['破邪光柱','Lance of Light','laser'],
+ ['踏風連撞','Double Rush','rush'],['逆風推浪','Gale Front','gust'],['嗜戰狂血','Bloodlust','rage'],
+ ['山嶽不動','Stone Bastion','shell'],['五尾追魂','Five Hunters','echo'],['落石黏土','Clay Trap','glue'],
+ ['吞天引力・往外跑','Escape the Maw','pull'],['比翼交鋒','Wing Cross','gust'],['蛇毒・持續移動解毒','Keep moving to purge','venom'],
+ ['晝夜換位','Twilight Shift','blink'],['蜃影迷陣','Mirage Legion','echo'],['金鵬獵殺','Raptor Dive','rush'],
+ ['冰潮合圍','Frozen Tide','frost'],['地火追身','Scorched Earth','trail'],['捆仙索・拉斷鎖鏈','Break the Chain','bind'],
+ ['泡沫黏附','Bubble Snare','glue'],['蝕月狂怒','Eclipse Rage','rage'],['深海漩渦','Abyss Vortex','pull'],
+ ['踏火燎原','Flaming Hooves','trail'],['爆竹震飛','Firecracker Storm','gust'],['天書光陣','Astral Prism','laser']
+]
+function instinct(e){
+ const [zh,en,k]=instincts[stage],a=Math.atan2(p.y-e.y,p.x-e.x),x=p.x,y=p.y
+ const mark=(type,X,Y,r,delay,life,props={})=>zones.push({type,x:X,y:Y,r,start:t+delay,wind:.85,life,...props})
+ const around=(n,fn)=>{for(let i=0;i<n;i++){const u=a+i*tau/n;fn(Math.cos(u),Math.sin(u),i,u)}}
+ say(tr(zh,en));e.cd=Math.max(e.cd,2.65)
+ battleSound(({laser:'prism',echo:'phantom',bind:'chain',frost:'shatter',trail:'flame',rush:'wind',gust:'wind',shell:'armorHit',rage:'ultimate'})[k]||'shadow',.3,1,'instinct')
+ switch(k){
+ case 'rush':
+  for(let j=0;j<(stage===9?2:1);j++)mark('dash',x,y,stage===20?85:56,j*1.45,.48,{aim:true,lead:.08,offset:0,launch:1})
+  if(stage===20)mark('shock',x,y,165,1,.24,{inner:78,launch:1})
+  break
+ case 'shell':
+  e.immune=t+1.85;e.shellEnd=e.immune;e.lock=e.immune
+  mark('shock',e.x,e.y,stage===1?175:325,.75,.25,{inner:stage===1?0:100,launch:1});break
+ case 'trail':
+  for(let i=0;i<5;i++)mark('fire',x,y,stage===22?86:61,i*.5,stage===2?2.2:1.45,{aim:true,lead:stage===27?.42:0})
+  break
+ case 'laser':
+  e.lock=t+2.4
+  for(let i=0;i<(stage===29?3:1);i++)mark('bolt',e.x,e.y,23,0,1.55,{angle:a+i*tau/3,shape:6,spin:stage===8?0:stage===3?1.15:-1.35})
+  if(stage===8)for(const side of [-1,1])mark('bolt',e.x,e.y,21,.58,1,{angle:a+side*.45,shape:6,spin:0})
+  break
+ case 'frost':
+  around(stage===4?6:9,(cx,cy,i,u)=>mark('ice',x+285*cx,y+285*cy,42,stage===4?0:i*.13,1.6,{s:245,u:u+Math.PI}))
+  break
+ case 'blink':
+  for(let i=0;i<3;i++)mark(stage===5?'void':'fire',x,y,91,i*1.05,.2,{aim:true,lead:stage===5?0:.35,blink:true})
+  e.pending=t+3.2;e.hidden=t+.8;break
+ case 'echo':
+  around(5,(cx,cy,i)=>e.echoes.push({x:x+288*cx,y:y+288*cy,look:-Math.sign(cx)||1,until:t+5,at:t+.18+i*(stage===13?.05:.35),element:stage===6?'slow':stage===13?'fire':'void'}))
+  break
+ case 'bind':
+  p.rope={x:x-70*Math.cos(a),y:y-70*Math.sin(a),end:t+(stage===7?2.3:1.9)}
+  break
+ case 'glue':
+  for(let i=-1;i<=1;i++)mark('slow',x-150*i*Math.sin(a),y+150*i*Math.cos(a),81,0,2.4,{sticky:true,s:stage===24?85:0,u:a})
+  break
+ case 'pull':
+  mark('void',x,y,112,0,2.1,{pull:stage===15?118:155})
+  if(stage===26)mark('ice',x,y,330,1.1,.27,{inner:235})
+  break
+ case 'venom':
+  around(7,(cx,cy,i)=>mark('venom',x+135*cx,y+135*cy,80,i*.16,2.1));break
+ case 'rage':
+  e.power=Math.min(5,(e.power||0)+1);e.frenzy=t+3.2
+  if(stage===25)e.immune=t+1
+  effect(e,'ring',188,'#ff493b');break
+ case 'gust':
+  for(let i=-2;i<=2;i++){
+   const u=stage===16?a+i*.48:a
+   mark(stage===28?'fire':'wind',x-325*Math.cos(u)-i*114*Math.sin(a),y-325*Math.sin(u)+i*114*Math.cos(a),49,stage===28?Math.abs(i)*.38:0,1.7,{s:390,u,launch:1})
+  }
+ }
+}
+function instinctTick(dt){
+ if(p.push>t){p.x+=p.pushX*dt;p.y+=p.pushY*dt}
+ if(p.rope){
+  if(D(p,p.rope)>212||p.ward>t){effect(p,'ring',70,'#84ffcf');p.rope=null}
+  else if(t>=p.rope.end){if(p.inv<=0)afflict({type:'root'});p.rope=null}
+ }
+ if(p.poison>t){
+  p.purge+=Math.hypot(p.vx,p.vy)*dt
+  if(p.purge>=440||p.ward>t){p.poison=0;effect(p,'ring',70,'#84ffcf')}
+  else if(t>=p.toxinAt){p.toxinAt=t+1;const n=Math.ceil(p.max*.02);p.h-=n;showHit(p,n,false)}
+ }
 }
 
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
