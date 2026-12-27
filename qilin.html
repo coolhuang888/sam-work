@@ -1059,8 +1059,8 @@ if(stage>stageLimit()||stage<0)return
 scaling=encounter(stage,gearPoints());skills[0]=arts[hero];revived=false;rerolled=false;bonus=0;selected=[]
 unlock()
 partner()
-const stats=generalStats(growth[hero])
-p={nextJade:2,nextCharge:0,nextMobCast:1.2,hits:[],hitTime:0,stats,link:0,aid:0,ally:generalStats(growth[deputy]),fury:0,ult:null,x:640,y:360,h:stats.hp,max:stats.hp,xp:0,lv:1,inv:0,face:1,s:[1,...Array(realm?10:5).fill(0)],ward:0,rush:0,cd:[0,0,0,0]}
+const stats=generalStats(growth[hero],hero)
+p={mobCount:0,nextJade:2,nextCharge:0,nextMobCast:1.2,hits:[],hitTime:0,stats,link:0,aid:0,ally:generalStats(growth[deputy],deputy),fury:0,ult:null,x:640,y:360,h:stats.hp,max:stats.hp,xp:0,lv:1,inv:0,face:1,s:[1,...Array(realm?10:5).fill(0)],ward:0,rush:0,cd:[0,0,0,0]}
 foes=[];zones=[];gems=[];fx=[];kills=t=spawn=0;boss=null;scatterJade(12);screen('play');until=0;if(cleared||highestRealm||stage)say(tr('拾百玉升級　◆　命中蓄力，擊殺加速','100 jade to upgrade · Hits charge, kills boost'));eventSound('deploy')
 for(let i=0;i<16;i++)enemy(tier()&&i%4===0?5+tier():i%5===0?3:i%3===0?2:1,640+Math.cos(i*tau/16)*270,360+Math.sin(i*tau/16)*245)
 }
@@ -1086,7 +1086,9 @@ function chargeOnDamage(e,source){
 }
 function say(s){toast=s;until=t+2}
 function enemy(k,x,y){let h=hpTable[k]*(k===4?scaling.bossHP:scaling.health)*(k==4?1:1+.4*Math.min(1,kills/300))
-let e={x,y,k,h,max:h,cd:2+R()*2,hit:0};foes.push(e);return e}
+const progress=stage/29,elite=k!==4&&(realm||stage>=2)&&++p.mobCount%Math.max(3,8-Math.floor(progress*4)-Math.min(realm,2))===0
+ if(k!==4)h*=(1+.55*progress)*(elite?1.9:1)
+let e={x,y,k,h,elite,max:h,cd:2+R()*2,hit:0};foes.push(e);return e}
 function effect(a,type,r,color,life=.35,angle=0){fx.push({x:a.x,y:a.y,type,r,color,life,left:life,angle})}
 // All targets and skills share one lifesteal window per run.
 const drainCapPercent=level=>.5+.5*level
@@ -1094,7 +1096,7 @@ function combatNotice(target,text,color){
  p.hits.push({incoming:target===p,large:target===boss,accent:false,text,color,time:p.hitTime,life:.6,x:target.x,y:target.y,lane:1})
 }
 function damage(e,n,source=p.stats){
- if(e.h<=0||e.hidden>t)return
+ if(e.h<=0||e.hidden>t||e.immune>t)return
  if(!p.ult&&R()>=source.accuracy){
   combatNotice(e,tr('未命中','MISS'),'#bed1e0')
   return
@@ -1102,7 +1104,14 @@ function damage(e,n,source=p.stats){
  impact()
 const crit=R()<source.crit
 const raw=n*scaling.power*source.damage*(crit?1.65:1)*(1+.04*Math.min(15,Math.floor(kills/25)))
-const dealt=e===boss?bossDamage(e,raw):raw
+let dealt=e===boss?bossDamage(e,raw):raw
+// A fresh elite can withstand one Musou. Wounded targets can still be finished.
+if(e.elite&&p.ult){
+ const pool=p.ult.eliteDamage??=new WeakMap()
+ const spent=pool.get(e)||0
+ dealt=Math.min(dealt,Math.max(0,e.max*(.82-.22*stage/29-.045*Math.min(realm,2))-spent))
+ pool.set(e,spent+dealt)
+}
 if(dealt<=0)return
 if(p.s[6]&&source===p.stats&&p.h>0&&p.h<p.max){
  if(!p.drainUntil||t>=p.drainUntil){
@@ -1132,7 +1141,7 @@ function hurt(n,bossMove=null){
  if(p.s[1]){p.block=t+.36;cue('armor',880,220,.23,.065,'triangle')}
 const roll=R(),chance=.12+.004*scaling.pace,crit=roll<chance-p.stats.resist
 const nightmareBoss=realm===1&&bossMove!==null
-let amount=n*scaling.incoming/scaling.guard*(crit?1.5:1)/(1+p.stats.def/300)
+let amount=n*scaling.incoming/scaling.guard*(crit?1.5:1)*(p.fracture>t?1.1:1)/(1+p.stats.def*(p.fracture>t?.5:1)/300)
 if(nightmareBoss){
  const u=stage/29
  const cap=bossMove.musou?.40+.30*u:bossMove.ult?.32+.23*u:.23+.17*u
@@ -1206,7 +1215,7 @@ if(p.scene){
  return
 }
 if(p.ult){advanceUlt(dt);return}
-t+=dt;p.inv-=dt
+t+=dt;p.inv-=dt;burnTick();if(p.h<=0){down();return}
 p.regenClock=(p.regenClock||0)+dt
 if(p.regenClock>=1){
  p.regenClock-=1
@@ -1236,6 +1245,8 @@ for(let e of foes){
 let d=D(e,p)||1,k=e.k;e.hit-=dt;e.cd-=dt;let speed=(k===4?[80,38,55,68,65,78,62,72][+roster[stage][3]]:speedTable[k])*(1+scaling.pace*.009)*(e.slow>t?.48:1)
 if(e.frozen>t){e.cd+=dt;continue}
 if(k===4){
+ beastTactics(e,d,dt)
+ speed=pursuit(e,d,speed,dt)
  if(!e.raged&&e.h<e.max/2){
    e.raged=true;effect(e,'ring',245,'#ff5223',.7);cue('rage',210,32,.72,.15,'triangle')
  }
@@ -1249,7 +1260,7 @@ if(k===4){
  }
  const free=!realm||e.nextMusou==null||e.nextMusou-t>6&&e.nextMusou-t<17
  if(free&&e.raged&&(!e.ultimate||t>=e.ultimate))cataclysm(e)
- if(e.cd<=0&&(!realm||e.nextMusou==null||e.nextMusou-t>4))castBoss(e)
+ if(!(e.pending>t)&&e.cd<=0&&(!realm||e.nextMusou==null||e.nextMusou-t>4))castBoss(e)
  if(e.lock>t||e.hidden>t)continue
 }
 if(k!==4&&e.casting>t)continue
@@ -1266,7 +1277,7 @@ if(!realm&&k==2&&d<270&&e.cd<0){cue("rush",320,88,.3,.04,"sawtooth",.5);e.cd=4;e
 if(e.cd>3.4&&k==2&&e.ax!=null)speed=0
 if(k==2&&e.ax!=null&&e.cd<=3.4&&e.cd>3){e.x+=e.ax*dt*470;e.y+=e.ay*dt*470}
 else if(d>10){e.x+=(p.x-e.x)/d*dt*speed;e.y+=(p.y-e.y)/d*dt*speed}
-if(d<([0,27,33,38,65][k]||32))hurt(([0,5,7,10,22][k]||6+tier()/2)*(1+.012*scaling.pace),k===4?e:null)
+if(d<([0,27,33,38,65][k]||32))hurt(([0,5,7,10,22][k]||6+tier()/2)*(1+.012*scaling.pace)*(k===4?1:(1+.3*stage/29)*(e.elite?1.18:1)),k===4?e:null)
 }
 for(let z of zones){if(z.mob){z.keep=updateMobMove(z);continue}if(z.type){z.keep=updateSpell(z,dt);continue}z.left-=dt;if(z.left<=0){if(D(p,z)<z.r&&D(p,z)>=(z.inner||0))hurt(z.minor?10:22);effect(z,'ring',z.r,'#ff6228');cue("blast",145,35,.31,.13,"triangle",.12)}}
 zones=zones.filter(z=>z.mob||z.type?z.keep:z.left>0)
@@ -1289,15 +1300,15 @@ fx=fx.filter(e=>(e.left-=dt)>0)
 if(p.h<=0)down()
 else if(boss&&boss.h<=0)end(true)
 else if(p.link>=360&&p.aid<=0){p.link=0;entrance(false)}
-else if(p.fury>=120&&t>=(p.readyAt||0))beginUlt()
+else if(p.fury>=120&&!(boss?.immune>t)&&t>=(p.readyAt||0))beginUlt()
 else if(p.xp>=need())level()
 }
 // Coordinates are locked before impact. Delayed casts acquire a fresh target.
 function castBoss(e){
  const rage=e.h<e.max/2
- e.cd=4.15-scaling.pace*.033-(rage?.75:0)
+ e.cd=3.95+R()*.4-scaling.pace*.033-(rage?.75:0)
  const a=Math.atan2(p.y-e.y,p.x-e.x),b=t*1.7
- const x=p.x+p.vx*.24,y=p.y+p.vy*.24
+ const lead=.15+R()*.38,x=p.x+p.vx*lead,y=p.y+p.vy*lead
  const wait=(rage?.63:.78)-scaling.pace*.004
  const put=(type,r,X=x,Y=y,delay=0,life=.26,extra={})=>{
    zones.push({type,r,x:X,y:Y,start:t+delay,wind:wait,life,...extra})
@@ -1366,7 +1377,7 @@ function updateSpell(z,dt){
  if(age<0)return true
  if(!z.ready){
    z.ready=true
-   if(z.aim){z.x=p.x+p.vx*.24;z.y=p.y+p.vy*.24}
+   if(z.aim){const lead=z.lead??.24;z.x=p.x+p.vx*lead;z.y=p.y+p.vy*lead}
    if(z.type==='dash'){
      z.u=Math.atan2(z.y-boss.y,z.x-boss.x)+z.offset
      z.s=(D(z,boss)+185)/z.life
@@ -1392,7 +1403,8 @@ function updateSpell(z,dt){
  if(z.pull&&d>4&&d<440){p.x+=(z.x-p.x)*dt*z.pull/d;p.y+=(z.y-p.y)*dt*z.pull/d}
  if(d<z.r&&d>=(z.inner||0)&&p.inv<=0){
    if(!hurt((z.musou===2?2.85:z.musou===1?2.1:z.ult?1.7:1.18)*(scaling.pace===0?30:38+scaling.pace*.6)*(boss.h<boss.max/2?1.16:1),z))return true
-   if(['ice','stun','root'].includes(z.type)){p.stop=t+(z.type==='stun'?.46:.6);p.status=z.type}
+   afflict(z)
+   if(['ice','stun'].includes(z.type)){p.stop=t+(z.type==='stun'?.46:.6);p.status=z.type}
    if(['wind','slow','venom','ice'].includes(z.type))p.chill=t+1.65
  }
  return true
@@ -1541,6 +1553,7 @@ function spellBurst(z,c){
  }
 }
 function cataclysm(e){
+ ambush(e)
  e.ultimate=t+10-scaling.pace*.08;e.showUlt=t+2.35;e.cd=Math.max(e.cd,2.55)
  const element=['stun','shock','fire','bolt','ice','wind','venom','fire'][+roster[stage][3]]
  const strike=(type,r,delay,wind,extra={})=>zones.push({type,r,x:p.x,y:p.y,aim:true,start:t+delay,wind,life:.32,ult:true,...extra})
@@ -1593,7 +1606,8 @@ function bossMusou(e){
  e.charging=true
  const second=e.form===2
  const element=['stun','shock','fire','bolt','ice','wind','venom','fire'][+roster[stage][3]]
- const origin=Math.atan2(e.y-p.y,e.x-p.x)
+ const origin=Math.atan2(e.y-p.y,e.x-p.x)+R()*Math.PI/2
+ ambush(e)
  const strike=(type,r,delay,x,y,extra={})=>zones.push({
   type,r,x,y,start:e.nextMusou+delay-1.12,wind:1.12,life:.32,ult:true,musou:e.form,...extra
  })
@@ -1757,6 +1771,103 @@ function exposeBoss(e){
  e.opening=Math.min(.25,e.opening+(realm===1?.05:.04))
  e.exposed=t+3
  effect(e,'ring',165,'#7effec',.55)
+}
+
+// Tactical casts share the combat clock, so pauses and cinematic attacks freeze warnings.
+function beastTactics(e,d,dt){
+ const hard=Math.min(2,realm)
+ if(e.trickAt==null){e.trickAt=t+2.6;e.deck=[];e.echoes=[]}
+ for(const copy of e.echoes){
+  if(copy.until<t||copy.at>t)continue
+  copy.at=t+1.75;copy.release=t
+  const u=Math.atan2(p.y-copy.y,p.x-copy.x)
+  zones.push({type:'bolt',x:copy.x,y:copy.y,u,s:390,r:42,start:t,wind:.72,life:1.6})
+ }
+ e.echoes=e.echoes.filter(c=>c.until>t)
+ if(e.lock>t||e.hidden>t||e.charging)return
+ if(d>470&&!(e.blinkAt>t)&&!(e.pending>t)){
+  const a=Math.hypot(p.vx,p.vy)>30?Math.atan2(p.vy,p.vx):R()*tau
+  const lead=Math.min(480,180+.48*Math.hypot(p.vx,p.vy))
+  const x=p.x+Math.cos(a)*lead,y=p.y+Math.sin(a)*lead
+  zones.push({type:'void',x,y,r:95,wind:.78,start:t,life:.25,blink:true})
+  e.pending=t+.82;e.blinkAt=t+5.5;e.cd=Math.max(e.cd,1.15)
+ }
+ if(e.trickAt>t||e.pending>t||e.showUlt>t)return
+ if(!e.deck.length){
+  e.deck=[0,1,2,3,4]
+  for(let i=4;i;i--){const j=Math.floor(R()*(i+1));[e.deck[i],e.deck[j]]=[e.deck[j],e.deck[i]]}
+  if(e.deck[4]===e.lastTrick)e.deck.reverse()
+ }
+ const move=e.lastTrick=e.deck.pop(),angle=R()*tau
+ e.trickAt=t+5.6+R()*1.4-.55*hard-(e.raged?.75:0)
+ say(tr(['金剛不滅','妖兵圍陣','幻影分身','血怒暴走','移形換位'][move],['Invulnerable','Summon guards','Mirror images','Berserk','Phase shift'][move]))
+ cue('rage',160,510,.42,.09,'triangle')
+ if(move===0){e.immune=t+1.65}
+ if(move===1)for(let j=0;j<6+2*hard&&foes.length<420;j++){
+  const a=angle+j*tau/(6+2*hard)
+  const guard=enemy(j%3+1,p.x+300*Math.cos(a),p.y+300*Math.sin(a))
+  guard.h=guard.max*=1.6;effect(guard,'ring',55,'#fc964d')
+ }
+ if(move===2)for(let j=0;j<2+(hard===2);j++){
+  const a=angle+j*tau/(hard===2?3:2)
+  e.echoes.push({x:p.x+265*Math.cos(a),y:p.y+265*Math.sin(a),look:-Math.sign(Math.cos(a))||1,until:t+4.3,at:t+.3+j*.44})
+ }
+ if(move===3)e.frenzy=t+3.6
+ if(move===4){
+  zones.push({type:'void',x:p.x+155*Math.cos(angle),y:p.y+155*Math.sin(angle),r:100,wind:.82,start:t,life:.28,blink:true})
+  e.pending=t+.9;e.blinkAt=t+4;e.cd=Math.max(e.cd,1.3)
+ }
+}
+function pursuit(e,d,speed,dt){
+ const run=Math.hypot(p.vx,p.vy)
+ const chase=Math.min(1,Math.max(0,(d-140)/220))
+ if(e.frenzy>t)e.cd-=dt*.65
+ const pace=Math.max(speed,125+stage*1.4+Math.min(realm,2)*15)
+ return Math.min(d/Math.max(dt,.00001),pace*(e.frenzy>t?1.65:1)+chase*(Math.max(90,run+115-pace)))
+}
+function drawTricks(e){
+ if(e.immune>t||e.frenzy>t){
+  const col=e.immune>t?'#ffdf63':'#ff413d'
+  circle(e.x,e.y,105,col+'33',28);circle(e.x,e.y,112,col,4)
+  g.save();g.translate(e.x,e.y);seal(114,col,t*2);g.restore()
+ }
+ for(const copy of e.echoes||[]){
+  g.save();g.globalAlpha=.58;actor(copy,true);g.restore()
+  circle(copy.x,copy.y,90,'#c07dff',3)
+ }
+}
+function afflict(z){
+ const kind=z.curse||({fire:'burn',root:'root',slow:'slow',shock:'break'})[z.type]
+ if(kind==='burn'){if(!(p.burn>t))p.burnTick=t+.9;p.burn=t+3}
+ if(kind==='break')p.fracture=t+4
+ if(kind==='slow')p.chill=t+1.85
+ if(kind==='root'&&!(p.rootLock>t)){p.stop=t+.5;p.status='root';p.rootLock=t+3}
+}
+function burnTick(){
+ if(p.burn>t&&t>=p.burnTick){
+  p.burnTick=t+.9
+  if(p.ward>t||p.h<=0)return
+  const amount=Math.max(1,Math.round(p.max*.018))
+  p.h-=amount;showHit(p,amount,false);effect(p,'ring',48,'#ff6930')
+ }
+}
+function trickHUD(){
+ const tags=[]
+ for(const [until,zh,en] of [[p.burn,'灼燒','Burn'],[p.fracture,'破甲','Armor break'],[boss.immune,'無敵','Immune'],[boss.frenzy,'暴走','Berserk']])
+  if(until>t)tags.push(tr(zh,en)+' '+Math.ceil(until-t)+'s')
+ if(tags.length){rect(441,157,398,28,'#260c13de');label(tags.join('  ·  '),640,178,17,'#ffd777')}
+}
+// Mix intercepts, delayed retargets and lateral traps without changing a marked impact point.
+function ambush(e){
+ const kind=['root','fire','slow','shock'][Math.floor(R()*4)]
+ const a=Math.atan2(p.vy,p.vx)+(R()<.5?-1:1)*(.8+R()*.65)
+ const x=p.x,y=p.y,lead=.26+.44*R()
+ for(let j=0;j<(stage<3&&!realm?2:3);j++){
+  const side=j===1?1:-1
+  zones.push({type:kind,r:j?81:101,start:t+.25+j*(.37+.22*R()),wind:.74+R()*.26,life:.27,
+   x:x+side*190*Math.cos(a),y:y+side*190*Math.sin(a),aim:j!==1,lead,ult:true})
+ }
+ if(R()<.3)e.frenzy=t+2.7
 }
 
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -2283,7 +2394,9 @@ function actor(unit,isBoss,who=hero){
 }
 
 // Hinged feather blades behind fully ascended generals.
+
 function regalia(ctx,i,x,y,size,time,strike=0){
+ if(i===11)return phoenixMantle(ctx,x,y,size,time,strike,growth[i].plus===12)
  if(growth[i].plus!==12)return
  ctx.save();ctx.translate(x,y);ctx.scale(size/126,size/126)
  const color=hues[i]
@@ -2687,6 +2800,7 @@ function mythArt(f,q,hero=f.who){
  }else{
   g.rotate(q*2)
   const n=asc?16:9
+  for(let j=0;j<n;j++){const a=tau*j/n-q*3;g.save();g.translate(Math.cos(a)*r*q*.84,Math.sin(a)*r*q*.84);g.rotate(a);bloom(g,5+7*Math.sin(q*Math.PI));g.restore()}
   for(let j=0;j<n;j++){
    g.rotate(tau/n)
    g.beginPath();g.ellipse(r*q*.76,0,r*.32,r*(.04+.08*q),q*.62,0,tau)
@@ -2696,6 +2810,7 @@ function mythArt(f,q,hero=f.who){
  }
 }
 function mythUlt(v,second){
+ if(hero===11&&v>0){g.save();g.globalAlpha*=.72;phoenixMantle(g,0,0,second?540:390,v*3,v,true);g.restore()}
  if(v<=0)return
  const count=hero===9?13:hero===10?5:8
  for(let j=0;j<count;j++){
@@ -2712,6 +2827,43 @@ function mythUlt(v,second){
   mythArt({who:hero,r:[104,525,168][hero-9]*(second?1.36:1),color:j%2&&second?'#ffd476':hues[hero]},q)
   g.restore()
  }
+}
+
+// Phoenix feathers, pearl drops and orbiting plum blossoms for Xiao Qiao.
+function phoenixMantle(ctx,x,y,size,time,hit,ascended){
+ ctx.save();ctx.translate(x,y);ctx.scale(size/126,size/126)
+ const pulse=Math.sin(time*3),scale=ascended?1:.81
+ ctx.scale(scale,scale)
+ const silk=ctx.createLinearGradient(0,-85,0,40)
+ silk.addColorStop(0,'#fff3a6');silk.addColorStop(.35,'#ff78b4');silk.addColorStop(.78,'#bb2179');silk.addColorStop(1,'#6f1b85')
+ ctx.strokeStyle='#ffe9a9';ctx.lineWidth=1.25
+ for(const side of [-1,1]){
+  ctx.save();ctx.scale(side,1);ctx.rotate(.075*pulse-hit*.21)
+  for(let j=0;j<(ascended?7:5);j++){
+   ctx.save();ctx.rotate(j*.24-.22)
+   const w=88-j*4+hit*18
+   ctx.fillStyle=silk
+   ctx.beginPath();ctx.moveTo(10,9);ctx.bezierCurveTo(62,-10,w-12,-65,w,-83)
+   ctx.bezierCurveTo(w+5,-45,w+1,-20,10,9);ctx.fill();ctx.stroke()
+   ctx.fillStyle=j%2?'#63f6e9':'#ffed72'
+   ctx.beginPath();ctx.ellipse(w-6,-53,3,9,.38,0,tau);ctx.fill();ctx.stroke()
+   ctx.restore()
+  }
+  ctx.restore()
+ }
+ for(let j=0;j<10;j++){
+  const a=time*.67+j*tau/10
+  ctx.save();ctx.translate(91*Math.cos(a),63*Math.sin(a)-8);ctx.rotate(a)
+  bloom(ctx,3+j%3);ctx.restore()
+ }
+ ctx.restore()
+}
+function bloom(ctx,r){
+ ctx.save();ctx.fillStyle='#ffa6da'
+ for(let i=0;i<5;i++){
+  ctx.rotate(tau/5);ctx.beginPath();ctx.ellipse(0,-r,r*.62,r,0,0,tau);ctx.fill()
+ }
+ ctx.fillStyle='#fff59b';ctx.beginPath();ctx.arc(0,0,r*.64,0,tau);ctx.fill();ctx.restore()
 }
 
 const nightColors=['#ff7598','#ffda73','#73eeff','#ffac62','#ffa3ea']
@@ -3378,17 +3530,18 @@ function restoreGrowth(data){
  qiaoUnlocked=data?.qiaoUnlocked===true||growth[9].plus===12&&growth[10].plus===12
  hero=generals[data?.hero]&&!heroLock(data.hero)?data.hero:0
 }
-function generalStats({level,plus,awake=0}){
+function generalStats(record,i=growth.indexOf(record)){
+ const {level,plus,awake=0}=record,base=i===11?2:1
  const n=level-1+plus*2,bonus=combatBonus(rank)
  return {
  regen:bonus.regen+n*.02+awake*.006,
  dodge:Math.min(.4,bonus.dodge+n*.0005+awake*.00015),
- accuracy:Math.min(1,[.94,.84,.76][Math.min(realm,2)]+bonus.accuracy+n*.00035+awake*.00012),
- def:+(bonus.def+n+awake*2).toFixed(2),crit:Math.min(1,.05+n*.001+bonus.crit+awake*.0004),resist:Math.min(1,n*.001+bonus.resist+awake*.0005),
- hp:awake*5+100+rankHP(rank)+Math.round(6*itemLevel(0))+2*n,
- damage:(1+.05*itemLevel(3))*(1+rankDamage(rank)/100)*(1+.008*n+awake*.01),
- move:(1+.02*itemLevel(2))*(1+rank*.0001+n*.001+awake*.0002),
- haste:(1+.03*itemLevel(4))*(1+rank*.0002+n*.002+awake*.0006),
+ accuracy:Math.min(1,base*[.94,.84,.76][Math.min(realm,2)]+bonus.accuracy+n*.00035+awake*.00012),
+ def:+(bonus.def+n+awake*2).toFixed(2),crit:Math.min(1,.05*base+n*.001+bonus.crit+awake*.0004),resist:Math.min(1,n*.001+bonus.resist+awake*.0005),
+ hp:awake*5+100*base+rankHP(rank)+Math.round(6*itemLevel(0))+2*n,
+ damage:(base+.05*itemLevel(3))*(1+rankDamage(rank)/100)*(1+.008*n+awake*.01),
+ move:(base+.02*itemLevel(2))*(1+rank*.0001+n*.001+awake*.0002),
+ haste:(base+.03*itemLevel(4))*(1+rank*.0002+n*.002+awake*.0006),
  awake,stars:Math.floor(plus/3)
  }
 }
@@ -3417,7 +3570,7 @@ function invest(i){
 }
 function academy(i=hero,flash=''){
  const {level,plus,awake=0}=growth[i],{ascend,awaken,cost,stock,next}=growthStep(i)
- const s=generalStats(growth[i]),after=generalStats(next),lock=heroLock(i),done=awake===999
+ const s=generalStats(growth[i],i),after=generalStats(next,i),lock=heroLock(i),done=awake===999
  const row=(label,field,unit=100)=>{const fmt=x=>field==='regen'?+x[field].toFixed(3):unit===1?x[field]:(x[field]*unit).toFixed(awaken?2:1)+'%'
  return '<div>'+label+'<strong>'+fmt(s)+(done?'':' → '+fmt(after))+'</strong></div>'}
  const star=ascend&&next.plus%3===0
@@ -3592,7 +3745,8 @@ if(aura){
  }
 }
 for(let z of zones){if(z.mob){paintMobMove(z);continue}if(z.type){paintSpell(z);continue}circle(z.x,z.y,(z.r+(z.inner||0))/2,'#ff471e55',z.r-(z.inner||0));circle(z.x,z.y,z.r,'#ff8634',4);circle(z.x,z.y,Math.max(z.inner||0,z.r*Math.min(1,z.left)),'#ffdc9b')}
-for(let e of foes){if(e.hidden>t)continue;if(e!==boss&&e.k!==2&&(Math.abs(e.x-p.x)>700||Math.abs(e.y-p.y)>430))continue;if(e===boss)bossAura(e);if(e.k==2&&e.cd>3.4&&e.ax!=null){g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+e.ax*190,e.y+e.ay*190);g.strokeStyle='#ff8439aa';g.lineWidth=9;g.stroke()}
+for(let e of foes){if(e.hidden>t)continue;if(e!==boss&&e.k!==2&&(Math.abs(e.x-p.x)>700||Math.abs(e.y-p.y)>430))continue;if(e===boss){bossAura(e);drawTricks(e)}
+if(e.elite)circle(e.x,e.y,39,"#ffc941",2);if(e.k==2&&e.cd>3.4&&e.ax!=null){g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+e.ax*190,e.y+e.ay*190);g.strokeStyle='#ff8439aa';g.lineWidth=9;g.stroke()}
 if(e.frozen>t)circle(e.x,e.y,39,"#95f7ff",6)
 if(e.hit>0)circle(e.x,e.y,34,'#ffdeb4',3)
 if(e===boss)actor(e,true);else sprite(e.k,e.x,e.y+Math.sin(t*10+e.x*.02)*3,[0,60,90,84,216][e.k]||80,p.x>e.x?1:-1)}
@@ -3644,7 +3798,7 @@ rect(144,39,186,8,'#204c48');rect(144,39,186*Math.min(1,p.xp/need()),8,'#49fdd4'
 label(names[stage],460,40,21)
 label('靈玉 '+p.xp+' / 100',684,40,26,'#7affd7')
 label('斬妖 '+kills+(boss?'':' / 300')+'　◆　攻擊 +'+4*Math.min(15,Math.floor(kills/25))+'%',1000,39,21)
-if(boss){bossBar();if(realm&&boss.nextMusou!=null)bossMusouHUD()}
+if(boss){bossBar();trickHUD();if(realm&&boss.nextMusou!=null)bossMusouHUD()}
 if(boss&&boss.showUlt>t)ultimateTitle();else if(boss&&t>=until){rect(481,100,318,31,'#100d19dc');label((boss.h<boss.max/2?tr('狂暴 · ','Rage · '):'')+roster[stage][2],640,123,20,'#ffd390')}
 if(p.stop>t||p.chill>t){
  const status=p.stop>t?({ice:tr('冰凍','Frozen'),root:tr('纏繞','Rooted'),stun:tr('暈眩','Stunned')})[p.status]:tr('緩速','Slowed')
