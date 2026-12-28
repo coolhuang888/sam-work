@@ -273,7 +273,6 @@ function readSave(){
  previewWins=[0,1,2].map(i=>testRoster?(data[9]?.previewWins?.[i]&fullMap):0)
  restoreGrowth(data[9])
  claimedGifts=new Set(Array.isArray(data[10])?data[10]:[])
- rank=Math.min(rank,1000)
  pills=Number.isSafeInteger(data[8])&&data[8]>=0?data[8]:0
  stage=frontier()
 
@@ -586,7 +585,7 @@ function stockInfo(kind){
  pill:[tr('修行丹','Training pills'),tr('提升全武將共用的修行等級','Train all generals together'),tr('通關必得，戰敗時隨機掉落。每日禮包也能領取。','Every win and daily gift. Possible on defeat.')],
  level:[tr('升級丹','Level pills'),tr('提升單一武將等級，最高 120 級','Level one general up to Lv.120'),tr('每場戰鬥結算、每日禮包。難度越高，戰鬥獎勵越多。','Every battle and daily gift. Higher difficulty pays more.')],
  break:[tr('突破丹','Ascension pills'),tr('武將每 10 級突破一次，最高 +12','Ascend every 10 levels up to +12'),tr('每 5 關通關必得，普通 1 顆、惡夢 2 顆、地獄一層 3 顆，之後每層加 1。其他關卡隨機掉落。登入第 5、10、15、20、25 天各領 2 顆，第 30 天領 6 顆。','Clearing every fifth stage grants 1 on Normal, 2 on Nightmare, 3 on Hell 1, then +1 per layer. Random elsewhere. Two every fifth login, six on day 30.')],
- awake:[tr('覺醒丹','Awakening pills'),tr('用於 120 級、突破 +12 的武將，最高覺醒 +999','Awaken a Lv.120 +12 general up to +999'),tr('惡夢與地獄難度通關必得，戰敗有機會掉落。','Guaranteed on Nightmare and Hell wins, possible on defeat.')]
+ awake:[tr('覺醒丹','Awakening pills'),tr('用於 120 級、突破 +12 的武將，覺醒無上限','Awaken a Lv.120 +12 general without a level cap'),tr('惡夢與地獄難度通關必得，戰敗有機會掉落。','Guaranteed on Nightmare and Hell wins, possible on defeat.')]
  }[kind]
  popup(`<h2>${name}</h2><p>${use}</p><strong>${tr('取得來源','Sources')}</strong><p>${source}</p>`)
 }
@@ -670,39 +669,38 @@ let pills=0
 const pillArt='<circle cx="18" cy="18" r="15" fill="#8b1328" stroke="#ffd981" stroke-width="2"/><circle cx="17" cy="16" r="12" fill="#ef3e36"/><circle cx="14" cy="13" r="8" fill="#ff7950"/><path d="M5 21Q19 27 31 12Q22 32 5 21" fill="#ffdb68"/><ellipse cx="12" cy="10" rx="4" ry="2.6" fill="#fff2c2"/>'
 function practiceCost(n){return 5+n}
 function practice(count){
- if(mode!=='train'||![1,10].includes(count)||rank+count>1000)return
+ if(mode!=='train'||![1,10].includes(count))return
  const cost=practiceCost(rank)*count+count*(count-1)/2
  if(pills<cost)return
  pills-=cost;rank+=count;save()
  cue('train',240,940,.5,.1);train()
 }
 function train(){
- const max=rank>=1000
  const stats=n=>tr('生命 +','HP +')+rankHP(n)+'　◆　'+tr('傷害 +','Damage +')+rankDamage(n)+'%　'+tr('移速','Move')+' +'+(n/100).toFixed(2)+'%　'+tr('攻速','Rate')+' +'+(n/50).toFixed(2)+'%<br>'+Object.entries(combatBonus(n,false)).map(([k,v])=>bonusText(k,v)).join('　')
  const option=n=>{
    const cost=n*practiceCost(rank)+n*(n-1)/2
-   return rank+n>1000?'':`<div><button onclick="practice(${n})" ${pills<cost?'disabled':''}>${tr('修行','Train')} ×${n}</button><b>${resource('pill',pills,cost)}</b></div>`
+   return `<div><button onclick="practice(${n})" ${pills<cost?'disabled':''}>${tr('修行','Train')} ×${n}</button><b>${resource('pill',pills,cost)}</b></div>`
  }
  screen('train',`<div class="dojo">
  <small>${tr('全武將共享　◆　永久提升','Permanent · All generals')}</small>
  <h1>${tr('武將修行','Training')}</h1>
- <div class="rankLv">Lv. ${rank} <span>/ 1000</span></div>
+ <div class="rankLv">Lv. ${rank} <span>/ ∞</span></div>
  <p>${stats(rank)}</p>
- ${max?'':`<div class="nextRank">${tr('下一級','Next')}　${stats(rank+1)}</div>`}
+ <div class="nextRank">${tr('下一級','Next')}　${stats(rank+1)}</div>
  <div class="stock">${tr('修行丹','Training pills')}　${resource('pill',pills,null,'info')}</div>
- <article>${max?tr('修行圓滿','Max level'):option(1)+option(10)}</article>
+ <article>${option(1)+option(10)}</article>
  <p>${tr('各關隨機掉落，戰敗也有機會獲得。每日登入可領取。','Random battle drops, including defeats. Also available daily.')}</p>
  ${stored?'':tr('存檔失敗','Save failed')}
  <button onclick="menu()">返回</button></div>`)
 }
 
 function canGrow(i){
- if(heroLock(i)||growth[i].awake>=999)return false
+ if(heroLock(i))return false
  const {stock,cost}=growthStep(i)
  return stock>=cost
 }
 const canForge=()=>gear.some((_,i)=>price(i).ok)
-const canTrain=()=>rank<1000&&pills>=practiceCost(rank)
+const canTrain=()=>pills>=practiceCost(rank)
 const readyDot=ready=>ready?'data-upgrade-ready':'' 
 
 let hero=0
@@ -753,11 +751,38 @@ const rankHP=n=>5*Math.min(5,n)+Math.floor(Math.max(0,n-5)/5)
 const rankDamage=n=>(30*Math.min(5,n)+Math.max(0,n-5))/10
 // Consecutive floors share a curve, including the transition from 30 to 1.
 const hellDepth=i=>realm-1+i/30
-const suggested=i=>realm>=2?Math.ceil(186+42*Math.log2(hellDepth(i))):realm===1?(i<5?108:i<10?120:i<20?138:150):
+const suggested=i=>realm>=2?hellGoal(realm-1).gear*6:realm===1?(i<5?108:i<10?120:i<20?138:150):
  (i===0?0:i<10?12+2*i:i<20?30+Math.round(5.3*(i-9)):83+Math.round(4.5*(i-19)))
 function effective(n,q){return Math.min(n,5)+Math.max(0,n-5)*.32+q*.5}
 const itemLevel=i=>effective(gear[i],grades[i])
 const strength=n=>n>180?86.8+50*Math.log1p((n-180)/125):n<=18?n:n<=58?18+(n-18)/2:38+(n-58)*.4
+// Fixed end-of-layer benchmarks. No time gate or scaling to the current save.
+// Based on ten daily clears, six evenly upgraded gold items and one main general.
+function hellGoal(layer){
+ const milestones=[[30,640,200],[42,785,277],[56,1029,410],[73,1417,616],[87,1782,808]]
+ const extra=Math.max(0,layer-5)
+ const [gear,training,awake]=milestones[Math.min(5,layer)-1]
+ return {gear:gear+Math.round(87*((1+extra*.225)**(2/3)-1)),training:training+350*extra,awake:awake+182*extra}
+}
+function hellCurve(layer){
+ const {gear:g,training:n,awake:a}=hellGoal(layer)
+ const item=effective(g,5),score=(strength(g*6)-strength(180))*.72
+ const offense=(1+.05*item)/(1+.05*effective(30,5))*(1+rankDamage(n)/100)/(1+rankDamage(640)/100)*(2.144+a*.01)/4.144
+ const hp=(386+rankHP(n)+6*item+5*a)/1623
+ const armor=(300+143+n*.15+7.5*item+2*a)/1055.25
+ return {attack:1.065**score*offense,defense:1.055**score*hp*armor}
+}
+function hellEncounter(stats,i){
+ const layer=realm-1,u=i/29,goal=hellCurve(layer)
+ const prev=layer>1?hellCurve(layer-1):null
+ const blend=(lo,hi)=>lo*(hi/lo)**u
+ const hp=blend(prev?prev.attack*(goal.attack/prev.attack)**.06:.65,goal.attack)
+ const incoming=blend(prev?prev.defense*(goal.defense/prev.defense)**.06:.62,goal.defense)
+ stats.health=1.428*1.065**58*350*hp
+ stats.bossHP=3*1.672*1.065**58*100*hp
+ stats.incoming=740*incoming
+ return stats
+}
 function encounter(i,total){
  // Keep Normal intact. Above six red pieces, shift some emphasis toward hero growth.
  const base=strength(total),score=base-(realm?Math.max(0,base-strength(120))*.28:0)+grades.reduce((a,b)=>a+b,0)*.18
@@ -772,14 +797,35 @@ function encounter(i,total){
  if(!realm)return stats
  const u=i/29,d=hellDepth(i),night=realm===1
  // Anchor enemy stats to Normal 30 independently of the player's loadout.
- stats.health=1.428*1.065**58*(night?6*30**u:215*d**1.55)
- stats.bossHP=3*1.672*1.065**58*(night?10*2.6**u:36*d**1.65)
- stats.incoming=night?96*2.5**u:345*d**1.45
  stats.pace=night?31+4*u:36+5*(1-1/d)
+ if(!night)return hellEncounter(stats,i)
+ stats.health=1.428*1.065**58*6*30**u
+ stats.bossHP=3*1.672*1.065**58*10*2.6**u
+ stats.incoming=96*2.5**u
  return stats
+}
+// Interpolate the layer's training gap. Extra investment in one stat can offset another.
+function hellPressure(i,layer){
+ const goal=hellGoal(layer),prev=layer===1?{gear:25,training:480,awake:75}:hellGoal(layer-1)
+ const progress=.4*(gearPoints()/6-prev.gear)/(goal.gear-prev.gear)
+  +.4*(growth[hero].awake-prev.awake)/(goal.awake-prev.awake)
+  +.2*(rank-prev.training)/(goal.training-prev.training)
+ return Math.max(0,Math.min(1,(i+1)/30-progress))
+}
+function hellInfo(){
+ const h=hellGoal(realm-1),gap=hellPressure(stage,realm-1)
+ popup(`<h2>${realmName(realm)} · ${tr('通關建議','Clear targets')}</h2>
+ <p>${tr('金裝均級','Average gear')} ${(gearPoints()/6).toFixed(1)} / ${h.gear}　${tr('修行','Training')} ${rank} / ${h.training}</p>
+ <p>${tr('主將覺醒','Awakening')} ${growth[hero].awake} / ${h.awake}</p>
+ <p>${tr('越接近第 30 關，需求越高。三項養成可互補。','Targets rise toward stage 30. Extra levels in one stat offset others.')}</p>
+ <p>${tr('本關傷害倍率','Stage damage')} ×${(1/(1+10*gap*gap)).toFixed(2)}　${tr('承傷倍率','Damage taken')} ×${(1+.65*gap*gap).toFixed(2)}</p>`)
 }
 function gearHint(){
  const n=gearPoints(),goal=suggested(stage)
+ if(realm>=2){
+  const h=hellGoal(realm-1)
+  return '<button style="font:inherit;letter-spacing:0;padding:.2cqw .5cqw;margin:0" onclick="hellInfo()">'+tr('本層建議 金裝','Target Gold')+' Lv.'+h.gear+' · '+tr('修行','Train')+' '+h.training+' · '+tr('覺醒','Aw.')+' '+h.awake+' ⓘ</button>'
+ }
  return `<span class="hint ${n<goal?'low':''}">${tr('裝備總級','Gear total')} ${n}　/　${tr('建議','Target')} ${goal}</span>`
 }
 let scaling
@@ -1283,7 +1329,13 @@ function selectStage(page){
 }
 function start(){
 if(stage>stageLimit()||stage<0||!checkRun())return
-scaling=encounter(stage,gearPoints());skills[0]=arts[hero];revived=false;rerolled=false;bonus=0;selected=[]
+scaling=encounter(stage,gearPoints())
+if(realm>=2){
+ const gap=hellPressure(stage,realm-1)
+ scaling.power/=1+10*gap*gap
+ scaling.incoming*=1+.65*gap*gap
+}
+skills[0]=arts[hero];revived=false;rerolled=false;bonus=0;selected=[]
 unlock()
 partner()
 preloadParty()
@@ -4135,7 +4187,7 @@ function restoreGrowth(data){
  breakPills=safe(data?.breakPills)
  growth=generals.map((_,i)=>{
   const old=data?.growth?.[i],level=Math.min(120,safe(old?.level)||1)
-  return {level,awake:level===120&&old?.plus===12?Math.min(999,safe(old.awake)):0,plus:Math.min(Math.floor(level/10),safe(old?.plus))}
+  return {level,awake:level===120&&old?.plus===12?safe(old.awake):0,plus:Math.min(Math.floor(level/10),safe(old?.plus))}
  })
  qiaoUnlocked=data?.qiaoUnlocked===true||growth[9].plus===12&&growth[10].plus===12
  hero=generals[data?.hero]&&!heroLock(data.hero)?data.hero:0
@@ -4166,7 +4218,7 @@ function growthStep(i){
  next:{awake:0,level:level+Number(!ascend),plus:plus+Number(ascend)}}
 }
 function invest(i){
- if(mode!=='growth'||heroLock(i)||growth[i].awake>=999)return
+ if(mode!=='growth'||heroLock(i))return
  const {ascend,awaken,cost,stock,next}=growthStep(i)
  if(stock<cost)return
  if(awaken)awakePills-=cost
@@ -4183,9 +4235,9 @@ function invest(i){
 }
 function academy(i=hero,flash=''){
  const {level,plus,awake=0}=growth[i],{ascend,awaken,cost,stock,next}=growthStep(i)
- const s=generalStats(growth[i],i),after=generalStats(next,i),lock=heroLock(i),done=awake===999
+ const s=generalStats(growth[i],i),after=generalStats(next,i),lock=heroLock(i)
  const row=(label,field,unit=100)=>{const fmt=x=>field==='regen'?+x[field].toFixed(3):unit===1?x[field]:(x[field]*unit).toFixed(awaken?2:1)+'%'
- return '<div>'+label+'<strong>'+fmt(s)+(done?'':' → '+fmt(after))+'</strong></div>'}
+ return '<div>'+label+'<strong>'+fmt(s)+(' → '+fmt(after))+'</strong></div>'}
  const star=ascend&&next.plus%3===0
  screen('growth',`<div class="academy" style="--glow:${hues[i]}">
  <header><button onclick="academy(${(i+generals.length-1)%generals.length})">◀</button>
@@ -4201,10 +4253,10 @@ function academy(i=hero,flash=''){
  <p>${tr('主技與無雙傷害','Skill & Musou')} +${15*s.stars}% ${star?'→ +'+15*(s.stars+1)+'%':''}</p>
  <small>${realm&&plus===12&&i<8?tr('惡夢以上・生命、防禦與傷害提升','Nightmare+ · HP, DEF & DMG up'):tr('突破 +3、6、9、12 強化技能','Skill at +3 / 6 / 9 / 12')}</small>
  </div></div>
- <div class="elixirs">${resource('level',levelPills,!awaken&&!ascend?cost:null,'info')}　${resource('break',breakPills,ascend?cost:null,'info')}　${resource('awake',awakePills,awaken&&!done?cost:null,'info')}</div>
- <div>${awaken?tr('無雙二式已解鎖 · 惡夢以上掉落覺醒丹','Musou II · Nightmare+ drops'):tr('戰鬥結算、每日登入取得','Battle rewards & daily gifts')}　◆　${done?tr('圓滿','Max'):awaken?awake+' / 999':tr('等級 ','Lv. ')+10*(plus+1)+tr(' 可突破至 +',' → +')+(plus+1)}</div>
+ <div class="elixirs">${resource('level',levelPills,!awaken&&!ascend?cost:null,'info')}　${resource('break',breakPills,ascend?cost:null,'info')}　${resource('awake',awakePills,awaken?cost:null,'info')}</div>
+ <div>${awaken?tr('無雙二式已解鎖 · 惡夢以上掉落覺醒丹','Musou II · Nightmare+ drops'):tr('戰鬥結算、每日登入取得','Battle rewards & daily gifts')}　◆　${awaken?awake+' / ∞':tr('等級 ','Lv. ')+10*(plus+1)+tr(' 可突破至 +',' → +')+(plus+1)}</div>
  <button onclick="menu()">返回</button>
- <button id="invest" onclick="invest(${i})" ${lock||done||stock<cost?'disabled':''}>${lock||(done?tr('已滿級','Max'):awaken?tr('覺醒','Awaken'):ascend?tr('突破','Ascend'):tr('升級','Level up'))}</button>
+ <button id="invest" onclick="invest(${i})" ${lock||stock<cost?'disabled':''}>${lock||(awaken?tr('覺醒','Awaken'):ascend?tr('突破','Ascend'):tr('升級','Level up'))}</button>
  ${lock?'':`<button onclick="hero=${i};save();menu()">${tr('選用出陣','Select')}</button>`}
  </div>`)
  const title=$(".generalTitle")
@@ -4218,12 +4270,12 @@ function growthGuide(){
  const full=plus===12
  const entries=[
  ['gear','裝備強化','Gear','初始開放 · 第 10、20、30 關取得水晶','Open · Crystals at stages 10, 20, 30',tr('總級 ','Total ')+gearPoints()],
- ['train','全軍修行','Training','初始開放 · 消耗修行丹','Open · Use training pills',rank+' / 1000'],
+ ['train','全軍修行','Training','初始開放 · 消耗修行丹','Open · Use training pills',rank+' / ∞'],
  ['level','武將升級','Level up','武將入隊後 · 消耗升級丹','Recruit a general · Use level pills',level+' / 120'],
  ['break','武將突破','Ascension','每 10 級突破一次 · 消耗突破丹','Every 10 levels · Ascension pills',level>=10?'+'+plus+' / +12':''],
  ['skill','技能強化','Skill boost','突破 +3、+6、+9、+12','Ascend to +3, +6, +9, +12',plus>=3?Math.floor(plus/3)+' / 4':''],
  ['wings','神翼與無雙二式','Wings & Musou II','突破 +12 · 兩式交替施放','Ascend to +12 · Alternating finishers',full?'✓':''],
- ['awake','武將覺醒','Awakening','120 級且突破 +12 · 惡夢以上掉丹','Lv.120 and +12 · Nightmare+ drops',full?awake+' / 999':''],
+ ['awake','武將覺醒','Awakening','120 級且突破 +12 · 惡夢以上掉丹','Lv.120 and +12 · Nightmare+ drops',full?awake+' / ∞':''],
  ['ally','副將共鳴','Resonance','通關普通第 30 關 · 援戰 10 秒','Clear Normal 30 · Support for 10s',highestRealm?generals[partner()]:'']
  ]
  const paths={
