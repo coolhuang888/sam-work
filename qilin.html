@@ -1126,31 +1126,82 @@ function introFrame(now){
    g.font='bold '+size+'px KaiTi,serif';g.lineWidth=5;g.strokeStyle='#1f0b08'
    g.strokeText(txt,640,y,1100);g.fillStyle=col;g.fillText(txt,640,y,1100);g.restore()
  }
+ function lightning(x,y,X,Y,color,seed){
+  g.save();g.beginPath();g.moveTo(x,y)
+  for(let j=1;j<=18;j++){
+   const q=j/18,k=Math.sin(q*Math.PI)*Math.sin(j*71+seed*17+Math.floor(s*16))*34
+   g.lineTo(x+(X-x)*q+k,y+(Y-y)*q-k*.65)
+  }
+  for(const [c,w] of [[color+'55',19],[color,6],['#fffbe4',2]]){
+   g.strokeStyle=c;g.lineWidth=w;g.stroke()
+  }
+  g.restore()
+ }
+ function panel(i,x,w,u,j){
+  const c=hues[i],side=j%2?1:-1,h=clamp(u),rush=ease(h*3.2)
+  g.save();g.translate(x,0)
+  g.beginPath();g.moveTo(j?55:-55,50);g.lineTo(w+55,50);g.lineTo(j===3?w+55:w-55,670);g.lineTo(-55,670);g.closePath();g.clip()
+  rect(-60,50,w+120,620,'#031019')
+  const light=g.createRadialGradient(w/2,293,0,w/2,293,355)
+  light.addColorStop(0,c);light.addColorStop(.55,c+'63');light.addColorStop(1,'#030e19')
+  rect(-60,50,w+120,620,light)
+  g.save();g.translate(w/2,295);seal(162,c,side*s);g.restore()
+  for(let k=0;k<12;k++){
+   const y=(k*71+h*500)%670
+   rect(-55,y,180,2,c+'66')
+  }
+  const cx=w/2+side*(1-rush)*240,cy=317+side*(h-.5)*42
+  regalia(g,i,cx,cy,270,s,h,true)
+  figure(h>.45?strikes[i]:heroes[i],cx,cy,330+h*72,-side,side*(1-rush)*.35)
+  const fade=g.createLinearGradient(0,398,0,593)
+  fade.addColorStop(0,'#04122000');fade.addColorStop(1,'#041220')
+  rect(-60,398,w+120,270,fade)
+  g.save();g.translate(w/2-665,0)
+  g.textAlign='center';g.fillStyle='#ffe6a6';g.font='bold 31px serif'
+  g.fillText(translate(generals[i]),640,533,w-42)
+  rect(585,548,110,2,c);g.restore()
+  if(j)g.strokeStyle='#ffdf89';else g.strokeStyle='transparent';g.lineWidth=5;g.beginPath();g.moveTo(55,50);g.lineTo(-55,670);g.stroke()
+  g.restore()
+ }
  g.save()
  const pan=s*12
  g.drawImage(fort,-pan,-30,1390,782)
  rect(0,0,1280,720,act===0?'#30021a99':'#03151670')
  if(act===0){
    g.save();g.translate(640,350);seal(230+40*s,'#ffa341',s*.8);g.restore()
+   for(let k=0;k<6;k++)lightning(640,320,k*275-36,k%2?710:0,'#ff724e',k)
+   g.save();g.translate(640,340);g.rotate(-s*1.4)
+   for(let k=0;k<6;k++){g.rotate(tau/6);arcBlade(380-96*ease(s),.24,26,'#ff5929')}
+   g.restore()
    for(const [i,x,dir] of [[2,248,1],[3,1032,-1],[0,640,-1]]){
      const a=ease((s-(i?.05:.38))/.83)
      figure(guardians[i],x,330-570*(1-a)+Math.sin(s*5+i)*9,(i?350:455)+s*22,dir)
    }
    title(tr('三十神獸　破印而出','Thirty beasts break the seal'),613,48)
  }else if(act===1){
-   for(const [j,i] of [1,2,4,5,3,0,6,7,8,9,10,11].entries()){
-     const a=ease((s-2-j*.106)/.64),dir=j%2?-1:1
-     const x=116+j%6*209+(j<6?0:10)-dir*600*(1-a)
-     figure(heroes[i],x,(j<6?201:421)+Math.sin(s*5+j)*5,j<6?223:253,dir)
+   const cut=(s-2)*3/2.3,group=Math.min(2,Math.floor(cut)),u=cut-group
+   const cast=[[1,2,3,0],[4,5,6,7],[8,9,10,11]][group]
+   cast.forEach((i,j)=>panel(i,j*320,320,u+.075-j*.04,j))
+   if(u<.28){
+    g.save();g.translate(ease(u/.28)*1700-180,360);g.rotate(.18)
+    rect(-90,-500,110,1000,'#ffcf7466');rect(-6,-500,16,1000,'#fff4cb');g.restore()
    }
    title(tr('亂世十二將　共鎮妖邪','Twelve generals rise to meet them'),613,48)
  }else if(act===2){
    const u=s-4.3,k=ease((u-.64)/.64),hit=clamp((u-1.06)/.82)
    for(let j=0;j<60;j++)rect((j*123+u*920)%1500-200,68+j*10,40+j*2,2,'#ffdc9555')
    const x=245-45*Math.sin(clamp(u/.64)*Math.PI)+230*k-95*hit
+   regalia(g,0,x,335-70*Math.sin(k*Math.PI),305,s,k,true)
+   if(u>.26)for(let j=0;j<4;j++)lightning(x,338,x+350*Math.cos(s*4+j*1.57),330+280*Math.sin(s*4+j*1.57),'#4dffd3',j)
+   g.save();g.translate(1280-x,345);seal(210,'#ff753b',-s*2);g.restore()
    figure(u<.64?heroes[0]:strikes[0],x,363-70*Math.sin(k*Math.PI),u<.64?380:510,1,-.14+.23*k)
    figure(u<.58?guardians[0]:charges[0],1280-x,344-115*Math.sin(k*Math.PI),460,-1,.15*hit)
+   if(k>0){
+    g.save();g.translate(x,345);g.rotate(-2+k*1.8)
+    arcBlade(270+120*k,.76,58,'#27fbc6');arcBlade(299+120*k,.62,11,'#ffe699');g.restore()
+   }
    if(hit>0){
+     for(let j=0;j<7;j++)lightning(640,356,640+790*hit*Math.cos(j*2.4),356+670*hit*Math.sin(j*2.4),j%2?'#ff8257':'#4affcf',j)
      g.save();g.translate(640,360);g.globalCompositeOperation='lighter'
      for(let j=0;j<42;j++){g.rotate(2.4);rect(420*hit*hit,0,110*(1-hit)+8,3+j%7,j%2?'#ffad32':'#70ffec')}
      circle(0,0,hit*570,'#fff1b3',16*(1-hit)+1);g.restore()
@@ -1159,6 +1210,12 @@ function introFrame(now){
  }else{
    rect(0,0,1280,720,'#04161ccb')
    g.save();g.translate(640,358);seal(238,'#c89146',s*.42);g.restore()
+   const reveal=ease((s-6.25)*1.8)
+   regalia(g,0,640,356,495*reveal,s,1,true)
+   for(const side of [-1,1]){
+    g.save();g.translate(640,350);g.scale(side,1);g.rotate(-.2)
+    rect(0,-12,620*reveal,3,'#ffcc66');g.restore()
+   }
    rect(0,245,1280,225,'#06191bd9')
    title(tr('麟火鎮妖錄','Three Kingdoms Beast Survivors'),378,english?65:102+20*ease(s-6.25))
    title(tr('三 國　 ◆　 三 十 境 征 戰','THE THIRTY REALMS'),443,30,'#8cffdc')
@@ -2664,7 +2721,7 @@ function castMain(a,r,m,unit=p,who=hero){
  }
  return
  }
- let target,range=who===1?570:who===0?370:who===2?620+20*a:510
+ let target,range=who===1?570:who===0?475:who===2?620+20*a:510
  for(const e of foes){if(e.hidden>t||e.h<=0)continue;let d=D(e,unit);if(d<range){range=d;target=e}}
  if(!target)return
  const angle=Math.atan2(target.y-unit.y,target.x-unit.x)
@@ -2696,13 +2753,13 @@ function castMain(a,r,m,unit=p,who=hero){
  sweep(7600,1200,.19,.22)
  let from=unit
  const hit=new Set()
- for(let i=0;target&&i<4+a+(realm&&unit.stats.stars===4?4:0);i++){
+ for(let i=0;target&&i<7+2*a+(realm&&unit.stats.stars===4?5:0);i++){
    const next=target
    hit.add(next)
    effect(from,'chain',D(from,next),shade,.29,Math.atan2(next.y-from.y,next.x-from.x))
-   damage(next,power*(i===0?1:.84),unit.stats)
+   damage(next,power*(next===boss?(i===0?1:.84):i===0?1.24:1.1),unit.stats)
    from=next;target=null
-   let reach=r+55
+   let reach=r+95
    for(const e of foes){
      if(hit.has(e)||e.h<=0||e.hidden>t)continue
      const d=D(from,e)
@@ -3039,8 +3096,7 @@ const insignia=[
  'M-8 9L-4 -9L-3 3ZM-2 10L2 -11L3 4ZM4 8L8 -8L8 2Z'
 ].map(d=>new Path2D(d))
 const mantleInk=['#065349','#194a9a','#ac2213','#5d1390','#ce2212','#a34a09','#2764b6','#431173','#c17622','#9a4611','#950e32']
-function regalia(ctx,i,x,y,size,time,strike=0){
- const full=growth[i].plus===12
+function regalia(ctx,i,x,y,size,time,strike=0,full=growth[i].plus===12){
  if(i===11)return phoenixMantle(ctx,x,y,size,time,strike,full)
  const c=hues[i],scale=size/126*(full?1:.79)
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale)
@@ -3763,7 +3819,8 @@ function advanceUlt(dt){
      if(hero===10&&e===boss)damage(e,power*.35)
      if((hero===2||hero===3)&&e===boss)warriorImpact(u)
      const extra=hero===3?(d<300?1.55:1.12):hero===2&&e===boss?1.32:hero===5&&e===boss?1.4:1
-     damage(e,power*extra*warriorCrowdScale(e))
+     const thunder=hero===0&&e!==boss?(realm&&p.stats.stars===4?1.09:1.2):1
+     damage(e,power*extra*warriorCrowdScale(e)*thunder)
    }
    if(hero===11)recoverHP(.035*p.max)
    if(hero===7)recoverHP(p.max*.045)
@@ -3958,7 +4015,9 @@ function prepareSecond(u){
    case 10:hit(.7,.35);hit(1.15,.45);hit(1.6,e===boss?1.25:.68);break
    case 11:for(let j=0;j<10;j++)hit(.5+j*.12,.105);hit(1.78,.48);break
    case 0: // Two crossing slashes travel in opposite directions.
-    hit(.85+(x+y*.55)/2450,.42);hit(1.42-(x-y*.55)/2450,.58);break
+    hit(.85+(x+y*.55)/2450,.42);hit(1.42-(x-y*.55)/2450,.58)
+    if(e!==boss)hit(1.84,realm?.49:.73)
+    break
    case 1:
     for(let i=0;i<7;i++){
      const a=i*tau/7
@@ -4000,6 +4059,7 @@ function strikeSecond(u){
    }
   }
   if((hero===2||hero===3)&&e===boss)warriorImpact(u)
+  if(hero===0&&at===1.84)cue("thunderFinish",940,48,.36,.12,"triangle",.3)
   damage(e,amount*warriorCrowdScale(e))
   cue('secondImpact',170+hero*53,48,.25,.13,'triangle',.12)
  }
@@ -4042,7 +4102,19 @@ function drawSecond(u){
    }
    rect(-9,-700,18,1400,c);rect(-2,-700,4,1400,'white');g.restore()
   }
-  burst(0,0,1.35,530,gold);break
+  burst(0,0,1.35,530,gold)
+  if(s>1.66){
+   const flash=Math.sin(Math.PI*progress(1.66,.34))
+   g.save();g.globalAlpha*=flash
+   for(let j=0;j<9;j++){
+    const x=(j-4)*151
+    g.beginPath();g.moveTo(x,-380)
+    for(let k=1;k<=14;k++)g.lineTo(x+38*Math.sin(k*53+j*7+Math.floor(s*32)),k*54-380)
+    g.strokeStyle=c;g.lineWidth=13;g.stroke();g.strokeStyle='white';g.lineWidth=4;g.stroke()
+   }
+   g.restore()
+  }
+  break
  case 1:
   g.translate(x,y)
   for(let i=0;i<7;i++){
