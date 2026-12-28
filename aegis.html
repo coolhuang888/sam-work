@@ -1298,7 +1298,7 @@ let herald=warCN
 overture.volume=.48
 let callEnd=0
 function hush(){cancelDivine();herald.pause();callEnd=0}
-for(const voice of [warCN,warEN])voice.ontimeupdate=()=>{if(voice===herald&&herald.currentTime>=callEnd)hush()}
+for(const voice of [warCN,warEN])voice.ontimeupdate=()=>{if(callEnd>0&&voice===herald&&herald.currentTime>=callEnd){voice.pause();callEnd=0}}
 function speakLine(i){
  if(!started||muted||document.hidden||platformMuted||busy)return
  hush();herald=english?warEN:warCN
