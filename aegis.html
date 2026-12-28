@@ -383,6 +383,27 @@ main section:is([data-view=pause],[data-view=down],[data-view=end],[data-view=pl
 main section:is([data-view=pause],[data-view=down],[data-view=end],[data-view=players])>h1{background:var(--gilt) bottom/100% 1px no-repeat;padding:.8cqw 3cqw}
 main dialog{max-height:94dvh;overflow:auto}
 main dialog,main dialog *{touch-action:pan-y}
+/* Reserve both navigation bars independently of stage name wrapping. */
+main section[data-view=select]{
+ display:grid;grid-template-columns:100%;grid-template-rows:4.6cqw 4.4cqw minmax(0,1fr) 4.4cqw;
+ padding:1.2cqw 2.5cqw;gap:.55cqw;justify-items:center;align-items:stretch;
+}
+main [data-view=select]>:is(small,article){display:flex;align-items:center;justify-content:center;gap:.72cqw;font-size:1.42cqw;letter-spacing:0;white-space:nowrap}
+main [data-view=select]>:is(small,article) button,main [data-view=select]>button{
+ margin:0;padding:0 1.8cqw;height:100%;line-height:1.15;font-size:1.55cqw;min-width:4cqw
+}
+main [data-view=select]>button{min-width:14cqw}
+main [data-view=select]>.grid{width:100%;min-height:0;grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:.68cqw}
+main [data-view=select] .grid button{
+ min-height:0;min-width:0;margin:0;padding:.65cqw .28cqw .42cqw;line-height:1.18;
+ font-size:1.38cqw;letter-spacing:0;overflow-wrap:anywhere;clip-path:none;
+}
+main [data-view=select] .grid canvas{width:9cqw;height:9cqw;margin:0 auto .38cqw}
+main [data-view=select] .grid b{font-size:1.31cqw;line-height:1.18;margin-top:.24cqw;letter-spacing:0}
+main [data-view=select] .grid .sealLock{top:30%;transform:translateY(-50%)}
+main [data-view=select] .grid .pending{top:43%;line-height:1.15}
+main [data-view=select]:lang(en) .grid button{font-size:1.19cqw}
+main [data-view=select]:lang(en) .grid b{font-size:1.14cqw}
 
 </style>
 <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
