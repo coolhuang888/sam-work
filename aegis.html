@@ -383,24 +383,9 @@ main section:is([data-view=pause],[data-view=down],[data-view=end],[data-view=pl
 main section:is([data-view=pause],[data-view=down],[data-view=end],[data-view=players])>h1{background:var(--gilt) bottom/100% 1px no-repeat;padding:.8cqw 3cqw}
 main dialog{max-height:94dvh;overflow:auto}
 main dialog,main dialog *{touch-action:pan-y}
-#turnDevice{display:none}
-@media(orientation:portrait){
- body{overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#263451,#090e19 72%)}
- body main,body main dialog[open],body main dialog::backdrop{display:none!important}
- #turnDevice{position:fixed;inset:5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border-block:1px solid #c6a56b66;text-align:center;color:#ffdfaa;font:bold clamp(18px,5vw,32px) var(--serif)}
- #turnDevice:before{content:"";width:80px;height:40px;border:3px solid var(--brass);border-radius:9px;box-shadow:inset -7px 0 #c6a56b;animation:turnPhone 2.4s ease-in-out infinite}
- #turnDevice:after{content:"請將裝置轉為橫向"}
- #turnDevice:lang(en):after{content:"Rotate your device to landscape"}
- body:has(section[data-view=play]) #turnDevice span:after{content:"戰鬥仍在進行";font-size:.72em;color:#f2c18f}
- body:has(section[data-view=play]) #turnDevice:lang(en) span:after{content:"Battle continues"}
- #turnDevice span{order:2}
- #turnDevice span:empty{line-height:1.3}
-}
-@keyframes turnPhone{0%,15%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
-@media(prefers-reduced-motion:reduce){#turnDevice:before{animation:none}}
 
 </style>
-<div id="turnDevice" role="status"><span></span></div><main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
+<main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),ui=$('section'),pause=$('#pause'),bg=document.createElement('canvas')
 
@@ -1279,7 +1264,7 @@ function speakLine(i){
 function mixOpening(){
  if(muted||busy||platformMuted||document.hidden||mode==='home')hush()
  for(const track of [overture,oracle]){
- if(mode!=='intro'||!wide.matches||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
+ if(mode!=='intro'||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
  if(track.paused&&openingTime<11.9){track.currentTime=openingTime;track.play().catch(()=>{})}
  }
 }
@@ -1649,11 +1634,10 @@ function end(win){
  if(win)recordWin();save();eventSound(win?'victory':'defeat')
 screen('end',`<small>${names[stage]}　 ◆　 ${beasts[stage]}</small><h1>${win?(stage===29&&realm<highestRealm&&mapWins()===fullMap?realmName(realm+1)+tr(' 已開啟',' unlocked'):'討伐成功'):'英雄力竭'}</h1><p>擊殺 ${kills}　 ·　 ${tr('本局神晶升級 '+(p.lv-1)+' 次','Aether upgrades: '+(p.lv-1))}</p>${lootLine(prize)}${stored?'':tr('存檔失敗','Save failed')}${unlockNotice(first)}${!win&&gearPoints()<suggested(stage)?`<p>${gearHint()}　${tr('可重刷前面關卡取得鍛造卷軸','Replay earlier stages for plans')}</p>`:''}${win?adButton('double' ,'本局鍛造卷軸加倍','Double plans'):''}<article><button class="forgeLink" ${readyDot(canForge())} onclick="forge()">${systemIcon('gear')}裝備強化</button><button onclick="menu()">${tr('回首頁','Home')}</button>${runButton(true)}${win&&stage<stageLimit()?'<button onclick="stage++;menu(true)">下一關 →</button>':win&&stage===29&&realm<realmLimit()?'<button onclick="realm++;stage=0;menu(true)">下一境 →</button>':''}</article>`)}
 function toggle(){cue('pause',mode==='play'?490:310,mode==='play'?260:720,.23,.09);if(mode=='play')screen('pause',`<small>${names[stage]}</small><h1>暫停</h1><article><button onclick="menu()">放棄本局</button><button onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button><button onclick="toggle()">繼續</button></article>`);else if(mode=='pause')screen('play')}
-const wide=matchMedia('(orientation: landscape)')
-wide.addEventListener?.('change',()=>{stick=null;keys={};if(mode==='intro')mixOpening()})
-pause.onclick=toggle;onblur=()=>{if(mode==='play'&&document.hidden)toggle()}
+pause.onclick=toggle;
+onblur=()=>{if(mode==='play'&&document.hidden)toggle()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')toggle()})
-onkeydown=e=>{if(!wide.matches||busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online','videoGift','settings'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
+onkeydown=e=>{if(busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online','videoGift','settings'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
  if(k==='escape')menu()
  if(k==='arrowleft')$('#prevHero').click()
  if(k==='arrowright')$('#nextHero').click()
@@ -4772,7 +4756,7 @@ p.s.slice(0,6).forEach((n,i)=>{
 drawHits()
 if(p.scene)drawEntrance()
 }
-let homePaint=0;function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='intro'){if(wide.matches)introFrame(now);else openingLast=0;requestAnimationFrame(frame);return}if(mode=='play')tick(dt);if(mode==='play'||mode!==painted||mode==='home'&&now-homePaint>50){draw();painted=mode;homePaint=now}requestAnimationFrame(frame)}
+let homePaint=0;function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='intro'){introFrame(now);requestAnimationFrame(frame);return}if(mode=='play')tick(dt);if(mode==='play'||mode!==painted||mode==='home'&&now-homePaint>50){draw();painted=mode;homePaint=now}requestAnimationFrame(frame)}
 bg.width=1280
 bg.height=720
 const ctx=bg.getContext('2d')
