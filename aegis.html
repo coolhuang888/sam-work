@@ -404,6 +404,12 @@ main [data-view=select] .grid .sealLock{top:30%;transform:translateY(-50%)}
 main [data-view=select] .grid .pending{top:43%;line-height:1.15}
 main [data-view=select]:lang(en) .grid button{font-size:1.19cqw}
 main [data-view=select]:lang(en) .grid b{font-size:1.14cqw}
+/* Keep the two independent actions inside one trial row. */
+main .command-panel .trial-row{display:grid;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+main .command-panel .trial-row:has(>button+button){grid-template-rows:minmax(0,1fr) 2.65cqw}
+main .command-panel .trial-row button.quest-link:has(+button){font-size:1.64cqw;line-height:1.1;padding-block:0;row-gap:0}
+main .command-panel .trial-row .quest-link+button{min-height:0;height:100%;font-size:1.31cqw!important;line-height:1.1!important;text-align:center;padding:0!important;white-space:nowrap;background:#10192b;color:#ffda94;border:0;border-bottom:1px solid #98784b;box-shadow:none}
+main .command-panel .trial-row .quest-link+button:hover{background:#372330}
 
 </style>
 <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
@@ -1487,7 +1493,7 @@ function openFrontier(){
 }
 function menu(keepStage=false){
  if(!keepStage&&mode==='end'){realm=Math.max(realm,highestRealm);stage=frontier()}
-screen('home',`<header class="gameBrand"><span>AEGIS</span><small>MYTHFALL</small><i></i></header>${profile()}<div class="homeFunds">${homeStock()}</div>${formation()}<div class="command-panel"><div class="chapter-line"><span>${realmName(realm)}</span> <span>${tr('三十試煉','THIRTY TRIALS')}</span></div><h1>${tr('神盾：神獸末劫','Aegis: Mythfall')}</h1><button id="changeHero" onclick="rosterScreen()"><span class="eyebrow">${tr('戰士','CHAMPION')} ›</span>${generals[hero]} <b>Lv.${growth[hero].level} +${growth[hero].plus} · ${traits[hero]}</b><small>${tr(finishers[hero],finishEN[hero])}</small></button><button class="quest-link" onclick="openFrontier()"><span class="eyebrow">${tr('試煉目標','TRIAL')} ›</span>${names[stage]} <b>${beasts[stage]} · ${gearHint()}</b></button><article class="systems"><button ${readyDot(generals.some((_,i)=>canGrow(i)))} onclick="academy()">${tr('英雄養成','Growth')}</button><button ${readyDot(canForge())} onclick="forge()">${systemIcon('gear')}${tr('裝備','Gear')}</button><button ${readyDot(canTrain())} onclick="train()">${systemIcon('train')}${tr('祝福','Blessing')} +${rank}</button></article>${runButton()}<p class="battle-objective">${tr('每 100 顆神晶升級 · 擊殺 300 隻魔物召喚神獸','100 aether shards per level · 300 kills summon the beast')}</p></div><footer>${tr('拖曳或 WASD 移動 · 自動攻擊 · Esc 暫停','Drag or use WASD to move · Auto-attack · Esc to pause')}</footer>`)
+screen('home',`<header class="gameBrand"><span>AEGIS</span><small>MYTHFALL</small><i></i></header>${profile()}<div class="homeFunds">${homeStock()}</div>${formation()}<div class="command-panel"><div class="chapter-line"><span>${realmName(realm)}</span> <span>${tr('三十試煉','THIRTY TRIALS')}</span></div><h1>${tr('神盾：神獸末劫','Aegis: Mythfall')}</h1><button id="changeHero" onclick="rosterScreen()"><span class="eyebrow">${tr('戰士','CHAMPION')} ›</span>${generals[hero]} <b>Lv.${growth[hero].level} +${growth[hero].plus} · ${traits[hero]}</b><small>${tr(finishers[hero],finishEN[hero])}</small></button><div class="trial-row"><button class="quest-link" onclick="openFrontier()"><span class="eyebrow">${tr('試煉目標','TRIAL')} ›</span>${names[stage]} <b>${beasts[stage]}${realm>=2?"":" · "+gearHint()}</b></button>${realm>=2?gearHint():""}</div><article class="systems"><button ${readyDot(generals.some((_,i)=>canGrow(i)))} onclick="academy()">${tr('英雄養成','Growth')}</button><button ${readyDot(canForge())} onclick="forge()">${systemIcon('gear')}${tr('裝備','Gear')}</button><button ${readyDot(canTrain())} onclick="train()">${systemIcon('train')}${tr('祝福','Blessing')} +${rank}</button></article>${runButton()}<p class="battle-objective">${tr('每 100 顆神晶升級 · 擊殺 300 隻魔物召喚神獸','100 aether shards per level · 300 kills summon the beast')}</p></div><footer>${tr('拖曳或 WASD 移動 · 自動攻擊 · Esc 暫停','Drag or use WASD to move · Auto-attack · Esc to pause')}</footer>`)
 }
 function frontier(){
  let next=0
