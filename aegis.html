@@ -720,14 +720,18 @@ function localize(){
  while(nodes.nextNode())nodes.currentNode.data=translate(nodes.currentNode.data)
 }
 
-const coinArt= `<circle cx="18" cy="19" r="16" fill="#ac5612" stroke="#683604"/>
- <circle cx="18" cy="16.5" r="15" fill="#ffbd24" stroke="#fff093" stroke-width="2"/>
- <circle cx="18" cy="16.5" r="11.4" fill="#f79815" stroke="#bb6011" stroke-width="1.6"/>
- <path d="M7 17Q8 6 18 6L24 8 11 23Z" fill="#ffde59"/>
- <rect x="12" y="10.5" width="12" height="12" rx="1" fill="#126153" stroke="#fff398" stroke-width="2.6"/>
- <path d="M13 21V12H23" stroke="#784011" stroke-width="2" fill="none"/>
- <path d="M7 2L8 7 14 8 8 9 7 15 6 9 1 8 6 7Z" fill="#fff"/>`
-
+function relic(k){
+const icons={
+gold:['#ba7522','M9 26Q14 23 12 19L10 15Q10 7 20 7L26 12 20 11 25 16 22 17 22 22 18 22 21 27Z'],
+gem:['#6544b5','M18 3L26 15 18 32 10 15Z M18 9V26L22 15Z'],
+pill:['#12687a','M6 14L18 6 30 14ZM8 16H12V25H8ZM16 16H20V25H16ZM24 16H28V25H24ZM6 26H30V29H6Z'],
+level:['#167449','M18 30L16 19 7 15 4 8 15 11 18 15 21 11 32 8 29 15 20 19ZM6 17L14 20 15 25 10 23ZM30 17L22 20 21 25 26 23Z'],
+break:['#bc451f','M6 9H30L25 16H11ZM15 17H21V25H26V29H10V25H15ZM17 3H21L18 8H15Z'],
+awake:['#981d42','M18 4Q17 10 10 18A9 9 0 1 0 26 18ZM18 14L22 22 18 26 14 22Z']}
+const [c,d]=icons[k]||['#235064',['M8 22V16Q18 1 28 16V22L21 27V16L18 21 15 16V27Z','M7 12L13 8 18 13 23 8 29 12 25 18 24 28H12L11 18Z','M10 8H21V19L29 23V27H9Z','M8 26L21 9 28 7 25 15 12 28ZM9 17L19 27 16 30 6 20Z','M18 10A9 9 0 1 0 18 28A9 9 0 1 0 18 10M18 14A5 5 0 1 0 18 24A5 5 0 1 0 18 14M12 9L18 4 24 9 18 14Z','M7 7L18 15 29 7 21 17 26 23 18 30 10 23 15 17Z'][k]||'M10 8H26V28H10Z']
+return `<g stroke-linejoin="round"><path fill="#161722" stroke="#a7743b" stroke-width="2" d="M18 1L32 8V25L18 35 4 25V8Z"/><path fill="${c}" stroke="#fed894" d="M18 3L30 9V24L18 32 6 24V9Z"/><path fill="#130b20" opacity=".42" d="M6 24L30 9V24L18 32Z"/><path fill-rule="evenodd" fill="#ffdf95" stroke="#fff0bc" stroke-width=".65" d="${d}"/><path fill="white" d="M7 5L8 9 12 10 8 11 7 15 6 11 2 10 6 9Z"/></g>`
+}
+const coinArt=relic('gold')
 const items=[
  ['獅冕戰盔','生命上限',6,'','M7 37L10 19 24 9 38 19 41 37 30 32 24 38 18 32ZM11 26L24 21 37 26M24 9V22M17 9L24 3 31 9'],
  ['聖盾鎧甲','防禦',7.5,'','M4 18L10 8 17 6 24 14 31 6 38 8 44 18 37 23 34 20 37 40 24 37 11 40 14 20 11 23ZM14 20L24 26 34 20M14 28L24 34 34 28'],
@@ -796,11 +800,7 @@ function grant({bundle,gold,gems,dose=0,levels=0,breaks=0,awake=0}){
  coins+=gold;crystals+=gems
  bundle.forEach((n,i)=>plans[i]+=n)
 }
-const elixirArt={
- level:'<path fill="#18bb96" stroke="#d2ffea" stroke-width="2" d="M18 2 33 18H26V33H10V18H3Z"/><path fill="#084c51" d="M13 18 18 12 23 18V23L18 18 13 23Z"/>',
- break:'<path fill="#2077d9" stroke="#b9eeff" stroke-width="2" d="M18 2 32 9 30 25 18 34 6 25 4 9Z"/><path fill="#fffaba" d="M20 4 9 21H17L14 31 27 14H19Z"/>',
- awake:'<path fill="#ff941b" stroke="#ffec97" stroke-width="2" d="M18 2 22 12 33 7 28 19 34 28 23 27 18 34 13 27 2 28 8 19 3 7 14 12Z"/><path fill="#fffbd5" d="M18 9 24 19 18 27 12 19Z"/>'
-}
+const elixirArt={level:relic('level'),break:relic('break'),awake:relic('awake')}
 function homeStock(){
  return Object.entries({gold:coins,gem:crystals,pill:pills,level:levelPills,break:breakPills,awake:awakePills}).map(([key,value])=>resource(key,value,null,true)).join('')
 }
@@ -819,9 +819,7 @@ function stockInfo(kind){
 function resource(kind,n,need,home=false){
  const special=kind==='awake'||kind==='level'||kind==='break',pill=special||kind==='pill',gem=kind==='gem',gold=kind==='gold'
  const label=kind==='awake'?tr('神血徽章','Awaken'):special?(kind==='level'?tr('英雄徽章','Level'):tr('淬鍊徽章','Ascension')):pill?tr('聖殿徽章','Training pills'):gem?tr('聖石','Crystal'):gold?tr('德拉克馬','Gold'):planName(kind)
- const symbol=special?elixirArt[kind]:pill?pillArt:gold?coinArt:gem?
- '<path d="M2 13L9 5H27L34 13 18 33Z" fill="#c667ec" stroke="#fff2fc" stroke-width="2"/><path fill="#883ad4" d="M2 13H34L18 33Z"/><path fill="#ffb4f7" d="M11 13L18 5 25 13 18 33Z"/><path fill="none" stroke="#fff" d="M2 13H34M9 5L11 13 18 33 25 13 27 5"/><path fill="white" d="M26 0L28 6 34 8 28 9 26 16 24 9 18 8 24 6Z"/>':
- `<path d="M6 3H33L28 32H3Z" fill="#ffdf99" stroke="#ac6025" stroke-width="2"/><path d="M4 4H32M2 31H29" stroke="#efa544" stroke-width="4"/><path transform="translate(5 5) scale(.51)" d="${items[kind][4]}" fill="#394661" fill-rule="evenodd" stroke="#582e18" stroke-width="2"/>`
+ const symbol=relic(kind)
  const title=label+' '+n+(need==null?'':' / '+need)
  const body=`<svg aria-hidden="true" viewBox="0 0 36 36">${symbol}</svg>${home?'':special?label:gold||gem||pill?'':label+' '}<span class="${need==null?'':n<need?'short':'enough'}">${n}</span>${need==null?'':'/'+need}`
  if(home===true)return `<button class="money" title="${title}" onclick="stockInfo('${kind}')">${body.replace('</svg>','</svg><em>'+label+'</em>')}</button>`
@@ -893,7 +891,7 @@ function forge(i=3){
 }
 
 let pills=0
-const pillArt='<circle cx="18" cy="18" r="15" fill="#8b1328" stroke="#ffd981" stroke-width="2"/><circle cx="17" cy="16" r="12" fill="#ef3e36"/><circle cx="14" cy="13" r="8" fill="#ff7950"/><path d="M5 21Q19 27 31 12Q22 32 5 21" fill="#ffdb68"/><ellipse cx="12" cy="10" rx="4" ry="2.6" fill="#fff2c2"/>'
+const pillArt=relic('pill')
 function practiceCost(n){return 5+n}
 function practice(count){
  if(mode!=='train'||![1,10].includes(count))return
@@ -1060,7 +1058,7 @@ const hpTable=[0,46,71,145,1840,0,55,173,86,78,155,68,117,191,136]
 let pageNo=0
 const accent=()=>['#eeeeeb','#54bba5','#ec532a','#23b6ce'][stage]||'hsl('+stage*137%360+' 64% 60%)'
 const mapTint=['#02131644','#350f5977','#660d0690','#00495866'],sprites=[],tau=Math.PI*2,R=Math.random,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-const score=new Audio('aegis/iron-oath.mp3')
+const score=new Audio('aegis/score60.mp3')
 score.loop=true
 let musicOn=true,started=false
 
@@ -1153,7 +1151,7 @@ const recordings={}
 const entryLines=Array.from({length:30},(_,i)=>[beasts[i]+'降臨！','The beast descends!'])
 function sample(){return Promise.resolve(null)}
 function stopSignal(){signal=null}
-function stopCall(){activeCall=null;callPriority=0}
+function stopCall(){hush();activeCall=null;callPriority=0}
 function generalCall(i,second){return 'moves'+(2*i+Number(!!second))}
 function preloadParty(){}
 function mix(){
@@ -1167,169 +1165,97 @@ function mix(){
 function musicLevel(){}
 function eventSound(id){
  if(!started||!ac||busy||muted||document.hidden||platformMuted)return
- const sounds={deploy:'blade',victory:'shatter',defeat:'wound',boss:'entrance'}
+ if(id==='deploy'||id==='victory'||id==='defeat')speakLine({deploy:0,victory:4,defeat:5}[id]);const sounds={deploy:'blade',victory:'shatter',defeat:'wound',boss:'entrance'}
  battleSound(sounds[id]||'warning',.5,id==='victory'?1.24:.8)
 }
 function playCall(slot,priority=1){
  if(!ac||muted||busy||platformMuted||document.hidden)return
- battleSound(priority>=3?'entrance':'warning',1.25,priority>=3?.8:1.08,'herald')
+ if(priority>=3)speakLine(typeof slot==='string'&&slot.startsWith('moves')?2+Number(slot.slice(5))%2:1);battleSound(priority>=3?'entrance':'warning',1.25,priority>=3?.8:1.08,'herald')
 }
 
-// Cinematic time is independent of the simulation and never advances combat.
-let openingTime=0,openingLast=0,beat=-1
-const overture=new Audio()
-overture.volume=.68
-const openingCast=[[2,0,3],[6,11,7]]
-const openingLength=10,groupTime=2.2,duelStart=2+openingCast.length*groupTime,logoStart=duelStart+1.95
-const openingRate=8/openingLength
-overture.defaultPlaybackRate=overture.playbackRate=openingRate
-overture.preservesPitch=true
+let openingTime=0,openingLast=0
+const overture=new Audio('aegis/score12.mp3'), oracle=new Audio('aegis/oracle.mp3'), herald=new Audio('aegis/warrior.mp3')
+overture.volume=.48
+let callEnd=0
+function hush(){herald.pause();callEnd=0}
+herald.ontimeupdate=()=>{if(herald.currentTime>=callEnd)hush()}
+function speakLine(i){
+ if(!started||muted||document.hidden||platformMuted||busy)return
+ herald.currentTime=[0,2,4,6,8,10][i];callEnd=2*i+1.95
+ herald.play().catch(()=>{})
+}
 function mixOpening(){
- if(mode!=='intro'||!musicOn||platformMuted||busy||document.hidden){
-  overture.pause()
-  return
+ if(muted||busy||platformMuted||document.hidden||mode==='home')hush()
+ for(const track of [overture,oracle]){
+ if(mode!=='intro'||!started||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
+ if(track.paused&&openingTime<11.9){track.currentTime=openingTime;track.play().catch(()=>{})}
  }
- if(!overture.src||!overture.paused||overture.ended)return
- overture.currentTime=openingTime*openingRate
- overture.play().catch(()=>{})
 }
 function opening(){
- openingTime=openingLast=0;beat=-1;overture.currentTime=0
-
- screen('intro',`<button id="skip" onclick="skipIntro()">${tr('跳過','Skip')} ▸▸</button>`)
+ openingTime=openingLast=0
+ screen('intro','<button id="skip" onclick="skipIntro()">'+tr('跳過','Skip')+' ▸▸</button>')
  ui.style.background='transparent'
 }
-function skipIntro(){
- if(mode!=='intro')return
- gong.pause();menu()
-}
+function skipIntro(){if(mode==='intro'){oracle.pause();overture.pause();menu()}}
 function introFrame(now){
- if(!overture.paused&&overture.currentTime>0)openingTime=overture.currentTime/openingRate
- else if(openingLast&&!document.hidden)openingTime+=Math.min(.15,(now-openingLast)/1000)
+ if(started&&!document.hidden&&openingLast)openingTime+=Math.min(.15,(now-openingLast)/1000)
  openingLast=now
  const s=openingTime
- if(s>=openingLength){skipIntro();return}
- const clamp=x=>Math.min(1,Math.max(0,x))
- const ease=x=>1-(1-clamp(x))**3
- const act=s<2?0:s<duelStart?1:s<logoStart?2:3
- if(beat!==act){
-   beat=act
-   if(started&&!muted&&!platformMuted){
-    if(act===0||act===3){battleSound('entrance',1.2,.7)}
-    else sweep(act===1?440:2700,act===1?2800:90,.65,.3)
-   }
+ if(s>=12){skipIntro();return}
+ const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>.5-.5*Math.cos(Math.PI*sat(x))
+ const gate=ease((s-3.3)/3.7),reveal=ease((s-7.2)/1.1)
+ g.save();rect(0,0,1280,720,'#060913')
+ g.globalAlpha=.24+.6*gate
+ const z=1+.18*gate
+ g.drawImage(fort,640-640*z,360-360*z,1280*z,720*z)
+ g.globalAlpha=1
+ const y=274-94*gate,r=105-46*gate
+ const glow=g.createRadialGradient(640,y,0,640,y,415)
+ glow.addColorStop(0,'#fff9cf');glow.addColorStop(.32,'#ff8139ad');glow.addColorStop(1,'#ad160000')
+ rect(0,0,1280,720,glow)
+ function disc(x,y,r,c){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill()}
+ disc(640,y,r,'#fff3c5');disc(640-96*(1-ease(s/3)),y,r-3,'#140f19')
+ for(let j=0;j<90;j++){
+ const a=j*2.4+s*.035
+ g.save();g.translate(640,y);g.rotate(a);rect(r+9,0,7+24*Math.sin(j*17)**2,.9,'#ffe2a691');g.restore()
  }
- function figure(im,x,y,w,dir=1,rot=0){
-   const h=w*im.height/im.width
-   g.save();g.translate(x,y);g.scale(dir,1);g.rotate(rot)
-   g.shadowColor='#000a';g.shadowBlur=16;g.shadowOffsetY=9
-   g.drawImage(im,-w/2,-h/2,w,h);g.restore()
+ for(const side of [-1,1]){
+ g.save();g.translate(640+side*(212+gate*490),0);g.scale(side,1)
+ const door=new Path2D('M-212 0H500V720H-66V305Q-66 155 -212 32Z')
+ g.fillStyle='#0b101aed';g.fill(door);g.lineWidth=5;g.strokeStyle='#b48952';g.stroke(door)
+ for(let j=0;j<5;j++){
+ g.translate(17,0);g.lineWidth=1;g.strokeStyle='#725138';g.stroke(door)
  }
- function title(txt,y,size,col='#ffdf99'){
-   g.save();g.shadowColor='#120800';g.shadowBlur=10;g.textAlign='center'
-   g.font='bold '+size+'px Georgia,serif';g.lineWidth=5;g.strokeStyle='#1f0b08'
-   g.strokeText(txt,640,y,1100);g.fillStyle=col;g.fillText(txt,640,y,1100);g.restore()
- }
- function lightning(x,y,X,Y,color,seed){
-  g.save();g.beginPath();g.moveTo(x,y)
-  for(let j=1;j<=18;j++){
-   const q=j/18,k=Math.sin(q*Math.PI)*Math.sin(j*71+seed*17+Math.floor(s*8))*34
-   g.lineTo(x+(X-x)*q+k,y+(Y-y)*q-k*.65)
-  }
-  for(const [c,w] of [[color+'55',19],[color,6],['#fffbe4',2]]){
-   g.strokeStyle=c;g.lineWidth=w;g.stroke()
-  }
-  g.restore()
- }
- function panel(i,x,w,u,j,lastPanel){
-  const c=hues[i],side=j===2?1:-1,h=clamp(u)
-  g.save();g.translate(x,0)
-  g.beginPath();g.moveTo(j?55:-55,50);g.lineTo(w+55,50);g.lineTo(lastPanel?w+55:w-55,670);g.lineTo(-55,670);g.closePath();g.clip()
-  rect(-60,50,w+120,620,'#031019')
-  const light=g.createRadialGradient(w/2,293,0,w/2,293,355)
-  light.addColorStop(0,c);light.addColorStop(.55,c+'63');light.addColorStop(1,'#030e19')
-  rect(-60,50,w+120,620,light)
-  g.save();g.translate(w/2,295);seal(162,c,side*s);g.restore()
-  const cx=w/2-8+side*14*(h-.5),cy=308+5*Math.sin(s*2+i)
-  regalia(g,i,cx,cy,275+16*h,s*.72,.62,true)
-  figure(strikes[i],cx,cy,351+32*h,-side)
-  for(let k=0;k<9;k++){
-   const v=(h*.56+k*.618)%1
-   g.save();g.translate(w*(.1+.8*((k*31)%13)/13),515-v*432)
-   g.globalAlpha*=Math.sin(v*Math.PI)*.86
-   crystal(0,0,4+k%4,c);g.restore()
-  }
-  const fade=g.createLinearGradient(0,398,0,593)
-  fade.addColorStop(0,'#04122000');fade.addColorStop(1,'#041220')
-  rect(-60,398,w+120,270,fade)
-  g.save();g.translate(w/2-665,0)
-  g.textAlign='center';g.fillStyle='#ffe6a6';g.font='bold 31px serif'
-  g.fillText(translate(generals[i]),640,562,w-42)
-  rect(585,581,110,2,c);g.restore()
-  if(j)g.strokeStyle='#ffdf89';else g.strokeStyle='transparent';g.lineWidth=5;g.beginPath();g.moveTo(55,50);g.lineTo(-55,670);g.stroke()
-  g.restore()
- }
- g.save()
- const pan=s*9
- g.drawImage(fort,-pan,-30,1390,782)
- rect(0,0,1280,720,act===0?'#30021a99':'#03151670')
- if(act===0){
-   g.save();g.translate(640,350);seal(230+40*s,'#ffa341',s*.8);g.restore()
-   for(let k=0;k<6;k++)lightning(640,320,k*275-36,k%2?710:0,'#ff724e',k)
-   g.save();g.translate(640,340);g.rotate(-s*1.4)
-   for(let k=0;k<6;k++){g.rotate(tau/6);arcBlade(380-96*ease(s),.24,26,'#ff5929')}
-   g.restore()
-   for(const [i,x,dir] of [[2,248,1],[3,1032,-1],[0,640,-1]]){
-     const a=ease((s-(i?.05:.38))/.83)
-     figure(guardians[i],x,330-570*(1-a)+Math.sin(s*5+i)*9,(i?350:455)+s*22,dir)
-   }
-   title(tr('三十神獸　破印而出','Thirty beasts break the seal'),613,48)
- }else if(act===1){
-   const cut=(s-2)/groupTime,group=Math.min(openingCast.length-1,Math.floor(cut))
-   const cast=openingCast[group],w=1280/cast.length
-   cast.forEach((i,j)=>panel(i,j*w,w,cut-group,j,j===cast.length-1))
- }else if(act===2){
-   const u=s-duelStart,k=ease((u-.64)/.64),hit=clamp((u-1.06)/.82)
-   for(let j=0;j<32;j++)rect((j*123+u*920)%1500-200,68+j*10,40+j*2,2,'#ffdc9555')
-   const x=245-45*Math.sin(clamp(u/.64)*Math.PI)+230*k-95*hit
-   regalia(g,0,x,335-70*Math.sin(k*Math.PI),305,s,k,true)
-   if(u>.26)for(let j=0;j<4;j++)lightning(x,338,x+350*Math.cos(s*4+j*1.57),330+280*Math.sin(s*4+j*1.57),'#4dffd3',j)
-   g.save();g.translate(1280-x,345);seal(210,'#ff753b',-s*2);g.restore()
-   figure(strikes[0],x,363-70*Math.sin(k*Math.PI),405+105*k,1,-.14+.23*k)
-   figure(charges[0],1280-x,344-115*Math.sin(k*Math.PI),460,-1,.15*hit)
-   if(k>0){
-    g.save();g.translate(x,345);g.rotate(-2+k*1.8)
-    arcBlade(270+120*k,.76,58,'#27fbc6');arcBlade(299+120*k,.62,11,'#ffe699');g.restore()
-   }
-   if(hit>0){
-     for(let j=0;j<7;j++)lightning(640,356,640+790*hit*Math.cos(j*2.4),356+670*hit*Math.sin(j*2.4),j%2?'#ff8257':'#4affcf',j)
-     g.save();g.translate(640,360);g.globalCompositeOperation='lighter'
-     for(let j=0;j<42;j++){g.rotate(2.4);rect(420*hit*hit,0,110*(1-hit)+8,3+j%7,j%2?'#ffad32':'#70ffec')}
-     circle(0,0,hit*570,'#fff1b3',16*(1-hit)+1);g.restore()
-     rect(0,0,1280,720,'rgba(255,245,186,'+.82*(1-hit)**4+')')
-   }
- }else{
-   rect(0,0,1280,720,'#04161ccb')
-   g.save();g.translate(640,358);seal(238,'#c89146',s*.42);g.restore()
-   const reveal=ease((s-logoStart)*1.8)
-   regalia(g,0,640,356,495*reveal,s,1,true)
-   for(const side of [-1,1]){
-    g.save();g.translate(640,350);g.scale(side,1);g.rotate(-.2)
-    rect(0,-12,620*reveal,3,'#ffcc66');g.restore()
-   }
-   rect(0,245,1280,225,'#06191bd9')
-   title(tr('神盾：神獸末劫','Aegis: Mythfall'),378,english?65:102+20*ease(s-logoStart))
-   title(tr('奧 林 帕 斯　 ◆　 三 十 試 煉','THE THIRTY REALMS'),443,30,'#8cffdc')
- }
- for(let i=0;i<42;i++)rect((i*193+s*63)%1280,720-(i*43+s*(42+i%34))%720,2+i%3,3+i%5,'#ffcd79bb')
- const transition=Math.min(...[2,2+groupTime,duelStart,logoStart].map(at=>Math.abs(s-at)))
- if(transition<.24){
-  g.save();g.globalAlpha*=.5+.5*Math.cos(Math.PI*transition/.24)
-  rect(0,0,1280,720,'#031015');g.restore()
- }
- rect(0,0,1280,58,'#020d11');rect(0,662,1280,58,'#020d11')
- rect(0,660,1280*s/openingLength,3,'#ffcf7a')
+ for(let j=0;j<6;j++){
+ g.save();g.translate(60+j*55,0)
+ rect(0,0,25,720,'#151c26');rect(0,0,2,720,'#604833')
+ for(let k=0;k<6;k++){g.save();g.translate(12,k*137+40);g.scale(.42,1);g.rotate(.785);g.strokeStyle='#896640';g.strokeRect(-25,-25,50,50);g.restore()}
  g.restore()
+ }
+ g.restore()
+ }
+ g.globalAlpha=.82*reveal;rect(0,0,1280,720,'#040813');g.globalAlpha=1
+ for(let i=0;i<165;i++){
+ const x=(i*347+42*Math.sin(i+s*.65))%1280,h=720-((i*71+s*(17+i%61))%720)
+ g.globalAlpha=.35+.32*Math.sin(i+s*2);rect(x,h,1+i%3,2+i%6,'#ffd18c')
+ }
+ g.globalAlpha=1
+ if(s>3&&s<7.3){
+ g.save();g.translate(640,360);g.shadowColor='#fff';g.shadowBlur=20
+ for(let j=0;j<9;j++){g.rotate(2.4);g.beginPath();g.moveTo(0,0);for(let i=1;i<24*sat((s-3)/2);i++)g.lineTo(i*31,Math.sin(i*21+j)*20);g.strokeStyle='#c9efff';g.lineWidth=2*(1-gate)+.2;g.stroke()}
+ g.restore()
+ }
+ function label(str,h,size,color){g.fillStyle=color;g.textAlign='center';g.font='bold '+size+'px Georgia,serif';g.shadowColor='#000';g.shadowBlur=9;g.fillText(str,640,h,1080)}
+ g.globalAlpha=1-reveal
+ label(!started?tr('點擊播放序章','Tap to play'):s<3.8?tr('鐘聲響起，群星隕落。','The bells toll. The stars fall.'):tr('深淵之門，再度開啟。','The abyss opens once more.'),604,31,'#fff1cb')
+ g.globalAlpha=reveal;g.save();g.translate(640,262);g.scale(.68+reveal*.32,.68+reveal*.32)
+ for(let i=0;i<36;i++){g.rotate(tau/36);rect(122,0,i%3?13:44,2,'#d3a154')}
+ circle(0,0,114,'#f9dc9e',2);circle(0,0,106,'#875929',4)
+ const shield=new Path2D('M0 -90L78 -55Q75 55 0 99Q-75 55 -78 -55Z')
+ g.fillStyle='#123845';g.fill(shield);g.strokeStyle='#ffd891';g.lineWidth=6;g.stroke(shield)
+ g.fillStyle='#ffdc99';g.fill(new Path2D('M0 -76L14 -14 62 0 14 12 0 76 -14 12 -62 0 -14 -14Z'))
+ g.restore();label(tr('神盾：神獸末劫','AEGIS'),502,72,'#ffe2a1');label('M Y T H F A L L',557,26,'#e3c596')
+ g.shadowBlur=0;if(Math.abs(s-7.65)<.33){g.globalAlpha=sat(1-Math.abs(s-7.65)*3);rect(0,0,1280,720,'#fff7d9')}g.restore()
 }
 
 function musicSwitch(btn){
@@ -4791,11 +4717,7 @@ function icon(index,paint){
  }
  paint(path);sprites[index]=im
 }
-icon(5,d=>{
- d('M50 4L83 49 50 96 17 49Z','#c38c31','#ffe5a0')
- d('M50 6L49 59 18 48Z','#ffebae','#fff')
- d('M50 60L81 49 50 93Z','#734014','#e9b754')
-})
+icon(5,d=>{d('M50 0L83 41 50 100 17 41Z','#0c495e','#fcd784');d('M50 9L68 40 50 90 32 40Z','#57f1e4','#cefffa');d('M50 10L50 90 68 40Z','#258fbc')})
 Promise.all([fort.decode(),realmsArt.decode(),...sheets.map(x=>x.decode())]).then(()=>{prepareArt();boot()})
 
 </script></html>
