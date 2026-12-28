@@ -2641,7 +2641,7 @@ function castMain(a,r,m,unit=p,who=hero){
  if(who===3){
  const finisher=unit.halberdHits===2
  const reach=r+25+5*a+(finisher?82:0)
- if(!foes.some(e=>e.h>0&&!(e.hidden>t)&&D(e,unit)<reach))return
+ if(!foes.some(e=>e.h>0&&!(e.hidden>t)&&D(e,unit)<(e===boss?reach:reach-22)))return
  unit.halberdHits=finisher?0:(unit.halberdHits||0)+1
  unit.swing=t;unit.look=unit.face
  unit.cd[0]=delay*.86
@@ -2654,8 +2654,8 @@ function castMain(a,r,m,unit=p,who=hero){
  }
  for(const e of foes){
   const d=D(e,unit)
-  if(d>=reach||e.h<=0||e.hidden>t)continue
-  damage(e,power*(finisher?1.75:1.17)*(d<145?1.18:1),unit.stats)
+  if(d>=(e===boss?reach:reach-22)||e.h<=0||e.hidden>t)continue
+  damage(e,power*(finisher?1.75:1.17)*(d<145?1.18:1)*(e===boss?1:.65),unit.stats)
   if(finisher&&e!==boss&&d>145&&e.h>0){
    const pull=(d-145)/d
    e.x+=(unit.x-e.x)*pull;e.y+=(unit.y-e.y)*pull
@@ -2728,7 +2728,7 @@ function castMain(a,r,m,unit=p,who=hero){
  const width=(e.k===4?94:54)+a*5+(kills>=20?18:0)
  if(Math.max(along,across)<length&&Math.min(along,across)<width){
   const center=Math.max(along,across)<width
-  damage(e,power*(center?1.78:e===boss?1.56:1.29),unit.stats)
+  damage(e,power*(center?1.78:e===boss?1.56:1.29)*(e===boss?1:along<across?.44:.68),unit.stats)
  }
  }
  }
@@ -3734,6 +3734,9 @@ function warriorImpact(u){
  boss.exposed=t+2
  effect(boss,'ring',148,hues[hero],.42)
 }
+function warriorCrowdScale(e){
+ return e===boss?1:hero===2?.84:hero===3?.82:1
+}
 function advanceUlt(dt){
  const u=p.ult
  u.age+=dt
@@ -3760,7 +3763,7 @@ function advanceUlt(dt){
      if(hero===10&&e===boss)damage(e,power*.35)
      if((hero===2||hero===3)&&e===boss)warriorImpact(u)
      const extra=hero===3?(d<300?1.55:1.12):hero===2&&e===boss?1.32:hero===5&&e===boss?1.4:1
-     damage(e,power*extra)
+     damage(e,power*extra*warriorCrowdScale(e))
    }
    if(hero===11)recoverHP(.035*p.max)
    if(hero===7)recoverHP(p.max*.045)
@@ -3997,7 +4000,7 @@ function strikeSecond(u){
    }
   }
   if((hero===2||hero===3)&&e===boss)warriorImpact(u)
-  damage(e,amount)
+  damage(e,amount*warriorCrowdScale(e))
   cue('secondImpact',170+hero*53,48,.25,.13,'triangle',.12)
  }
  if(hero===11&&u.age>=1.78&&!u.bloom){u.bloom=true;recoverHP(p.max*.5);zones=[]}
