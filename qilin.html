@@ -234,6 +234,15 @@ aside .rewardLink b{display:block;font: bold 1.45cqw/1.16 monospace;color:#8ff5d
 .onlineBox button:enabled{background:linear-gradient(#ad4526,#712718)}
 .onlineBox .dailyVideo{background:#544023}
 .adpanel{z-index:50}
+/* Keep the action rows above the generals and their tap targets. */
+aside{grid-template-columns:repeat(3,15.5cqw);column-gap:.55cqw;pointer-events:none}
+aside button{pointer-events:auto;margin:.22cqw 0}
+aside .audioBar button,aside .accountRow button{padding:.52cqw 1cqw}
+aside #daily{padding:.35cqw .55cqw}
+aside .audioBar,aside .accountRow{grid-column:1/-1}
+aside #daily{grid-column:1}
+aside #growthGuide{grid-column:2}
+aside #giftCode{grid-column:3}
 </style>
 <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
 <script>
