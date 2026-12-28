@@ -383,98 +383,24 @@ main section:is([data-view=pause],[data-view=down],[data-view=end],[data-view=pl
 main section:is([data-view=pause],[data-view=down],[data-view=end],[data-view=players])>h1{background:var(--gilt) bottom/100% 1px no-repeat;padding:.8cqw 3cqw}
 main dialog{max-height:94dvh;overflow:auto}
 main dialog,main dialog *{touch-action:pan-y}
+#turnDevice{display:none}
 @media(orientation:portrait){
- body:has(section[data-view]:not(:is([data-view=intro],[data-view=play]))){align-items:start}
- main:has(section[data-view]:not(:is([data-view=intro],[data-view=play]))){height:100dvh;aspect-ratio:auto}
- main:has(section[data-view]:not(:is([data-view=intro],[data-view=play])))>canvas{height:56.25cqw;top:0;mask-image:linear-gradient(black 75%,transparent)}
- main:has(.aegis-home)>canvas{width:154cqw;height:86.625cqw;left:10%;top:1%}
- main section[data-view]:not(:is([data-view=intro],[data-view=play])){overflow-y:auto;justify-content:safe center;font-size:3.4cqw;gap:2cqw;padding:4cqw 0}
- main section[data-view]:not(:is([data-view=intro],[data-view=play])) :not(#rail,#rail *),section[data-view]:not(:is([data-view=intro],[data-view=play])){touch-action:pan-y}
- main section.aegis-home[data-view]{display:block;padding:0;background:linear-gradient(transparent 21cqw,#060b1800 45cqw,#0a101f 77cqw)!important}
- main .gameBrand{top:4cqw;left:5%;padding-left:7cqw}
- main .gameBrand span{font-size:6cqw}.gameBrand small{font-size:2.8cqw}
- .gameBrand:before{width:5.5cqw;height:6.3cqw;font-size:4cqw}
- main .aegis-home .homeFunds{max-width:none;top:13cqw;left:2%;right:2%;display:grid;grid-template-columns:repeat(6,1fr)}
- main .aegis-home .homeFunds button.money{font-size:2.5cqw;display:flex;flex-direction:column;gap:.2cqw;padding:.6cqw 0}
- .homeFunds em{font-size:2.35cqw}.homeFunds svg{width:4.4cqw;height:4.4cqw}
- main .aegis-home .fieldSlot:is(.lead,.partner),main .aegis-home .fieldSlot.lead:not(:has(+.partner)){top:57cqw;bottom:auto;left:3%;width:46%;height:8cqw}
- main .aegis-home .fieldSlot.partner{left:51%}
- main .aegis-home .fieldSlot.lead:not(:has(+.partner)){left:27%}
- main .aegis-home .fieldSlot span{font-size:3cqw}
- main .aegis-home aside.homeActions{top:67cqw;bottom:auto;left:2%;width:96%;gap:.7cqw}
- main .aegis-home .homeActions button[id]{max-width:none;height:16cqw;font-size:2.5cqw;gap:.6cqw}
- main .aegis-home .homeActions button[id] svg,main .aegis-home .systems button svg{width:5cqw;height:5cqw}
- main .aegis-home .homeActions button[id] b{font-size:2.1cqw}
- main .aegis-home .command-panel{position:relative;inset:auto;margin:85cqw auto 4cqw;width:96%;height:101cqw;gap:1.3cqw;padding:3cqw 4cqw}
- main .command-panel .chapter-line{font-size:2.9cqw}
- main .command-panel h1{font-size:5.9cqw}
- main .command-panel h1:before{width:5.5cqw;height:6.5cqw;font-size:4cqw}
- main .command-panel :is(#changeHero,.quest-link){font-size:4.2cqw;padding:0 1cqw}
- main .command-panel :is(#changeHero,.quest-link) :is(b,small,span.eyebrow){font-size:2.9cqw}
- main .command-panel .systems button{font-size:3cqw}
- main .command-panel #go{font-size:5cqw}
- main .battle-objective{font-size:2.5cqw}
- main .aegis-home footer{position:static;width:100%;font-size:2.7cqw;padding:0 2cqw 4cqw}
- main .aegis-home .quickPick{inset:27cqw 3% auto;max-height:95cqw;overflow:auto}
- main .aegis-home .quickPick button{font-size:3.3cqw}
- main .month{padding:3cqw;flex:none}
- main .month header strong,.guide>strong{font-size:4.5cqw}
- main .month header span,main .rules{font-size:2.45cqw}
- main .monthMain{display:block}
- main .giftBanner{width:100%;height:22cqw;display:grid;grid-template-columns:1fr 22cqw 1fr;padding:0;font-size:3cqw}
- .giftBanner .meter{display:none}.giftBanner button{font-size:2.7cqw;white-space:normal}
- main .month .days{grid-template-columns:repeat(3,1fr)}
- main .month .days .day{height:11cqw;font-size:3.1cqw}
- main .days .day .money,main .receipt .money{font-size:2.6cqw}
- main .days .day svg,main .receipt svg{width:4cqw;height:4cqw}
- main .month .receipt{height:auto;padding:2cqw 1cqw;font-size:3cqw}
- main .receipt .loot{max-width:54cqw}
- main dialog{max-width:96vw;font-size:3.8cqw;padding:4cqw}
- main dialog:has(.guide){padding:3cqw}
- main .guide .milestones{grid-template-columns:85cqw}
- main .guide .milestone{height:15cqw;font-size:3.5cqw;gap:2cqw}
- main .guide .milestone svg{width:10cqw}
- main .guide .milestone :is(b,span){font-size:2.8cqw}
- main .onlineBox,main .dojo,main .academy{width:94cqw;font-size:3.8cqw;padding:3cqw}
- main .onlineBox>div{grid-template-columns:20cqw 1fr 21cqw;font-size:3cqw;padding:2cqw .5cqw}
- main .onlineBox :is(button,small),main .onlineBox>div span{font-size:3cqw}
- main .onlineBox button{padding:2cqw}
- main .growthBody{flex-direction:column}.academy .figure,.academy .numbers{width:100%;font-size:3.3cqw}
- .academy .figure canvas{width:35cqw;height:35cqw}
- .academy .numbers :is(small,b),.academy .elixirs,.academy button,.academy .generalTitle,.academy .money{font-size:3cqw}
- main .grid{grid-template-columns:repeat(2,45cqw);gap:1cqw}
- main .grid button{height:auto;font-size:3.5cqw;padding:2cqw .5cqw}
- main .grid button :is(b,.attempts,.req,.pillDrop){font-size:2.7cqw}
- main .grid button canvas{width:17cqw;height:17cqw}
- main .hall h1{font-size:6cqw}.hall .portrait{flex-basis:41cqw}
- main .hall .portrait :is(strong,small,span,em,b){font-size:3cqw!important}
- main .hall .portrait canvas{width:36cqw;height:36cqw}
- main .smith{font-size:3cqw;width:95%}
- main .smith .slot{width:45cqw;height:23cqw;font-size:3cqw}
- main .smith :is(.slot b,.slot em,.anvil,.anvil b,.boost b,.money){font-size:2.6cqw}
- main .smith .boost{position:static;width:auto;transform:none}
- main .smith .wallet{flex-wrap:wrap}
- main .arts{flex-direction:column;gap:2cqw}
- main .arts button.artCard{width:82cqw;height:auto;min-height:29cqw;display:grid;grid-template-columns:22cqw 1fr;padding:3cqw;clip-path:none}
- main .arts .artCard :is(strong,em,div,b,small){font-size:3cqw}
- main .arts .artCard svg{width:17cqw;height:17cqw;grid-row:span 3}
- main #giftForm input{width:62cqw}
- main #retry,main #skip{font-size:4cqw}
+ body{overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#263451,#090e19 72%)}
+ body main,body main dialog[open],body main dialog::backdrop{display:none!important}
+ #turnDevice{position:fixed;inset:5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border-block:1px solid #c6a56b66;text-align:center;color:#ffdfaa;font:bold clamp(18px,5vw,32px) var(--serif)}
+ #turnDevice:before{content:"";width:80px;height:40px;border:3px solid var(--brass);border-radius:9px;box-shadow:inset -7px 0 #c6a56b;animation:turnPhone 2.4s ease-in-out infinite}
+ #turnDevice:after{content:"請將裝置轉為橫向"}
+ #turnDevice:lang(en):after{content:"Rotate your device to landscape"}
+ body:has(section[data-view=play]) #turnDevice span:after{content:"戰鬥仍在進行";font-size:.72em;color:#f2c18f}
+ body:has(section[data-view=play]) #turnDevice:lang(en) span:after{content:"Battle continues"}
+ #turnDevice span{order:2}
+ #turnDevice span:empty{line-height:1.3}
 }
-@media(orientation:portrait){
- main section.aegis-home[data-view=home]{padding:0}
- main section[data-view]>*{flex-shrink:0}
- main .month .day>div{font-size:2.6cqw}
- main .month .day>div .money{padding:0}
- main .month .day>div>svg{width:3cqw}
- main .aegis-home .homeActions button[id]{min-width:0}
- main .hall .lineup{margin:4cqw 0}
- main .command-panel .systems button{white-space:normal}
- main .command-panel .chapter-line{font-size:2.55cqw}
-}
+@keyframes turnPhone{0%,15%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){#turnDevice:before{animation:none}}
 
 </style>
-<main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
+<div id="turnDevice" role="status"><span></span></div><main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),ui=$('section'),pause=$('#pause'),bg=document.createElement('canvas')
 
@@ -1353,7 +1279,7 @@ function speakLine(i){
 function mixOpening(){
  if(muted||busy||platformMuted||document.hidden||mode==='home')hush()
  for(const track of [overture,oracle]){
- if(mode!=='intro'||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
+ if(mode!=='intro'||!wide.matches||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
  if(track.paused&&openingTime<11.9){track.currentTime=openingTime;track.play().catch(()=>{})}
  }
 }
@@ -1723,8 +1649,11 @@ function end(win){
  if(win)recordWin();save();eventSound(win?'victory':'defeat')
 screen('end',`<small>${names[stage]}　 ◆　 ${beasts[stage]}</small><h1>${win?(stage===29&&realm<highestRealm&&mapWins()===fullMap?realmName(realm+1)+tr(' 已開啟',' unlocked'):'討伐成功'):'英雄力竭'}</h1><p>擊殺 ${kills}　 ·　 ${tr('本局神晶升級 '+(p.lv-1)+' 次','Aether upgrades: '+(p.lv-1))}</p>${lootLine(prize)}${stored?'':tr('存檔失敗','Save failed')}${unlockNotice(first)}${!win&&gearPoints()<suggested(stage)?`<p>${gearHint()}　${tr('可重刷前面關卡取得鍛造卷軸','Replay earlier stages for plans')}</p>`:''}${win?adButton('double' ,'本局鍛造卷軸加倍','Double plans'):''}<article><button class="forgeLink" ${readyDot(canForge())} onclick="forge()">${systemIcon('gear')}裝備強化</button><button onclick="menu()">${tr('回首頁','Home')}</button>${runButton(true)}${win&&stage<stageLimit()?'<button onclick="stage++;menu(true)">下一關 →</button>':win&&stage===29&&realm<realmLimit()?'<button onclick="realm++;stage=0;menu(true)">下一境 →</button>':''}</article>`)}
 function toggle(){cue('pause',mode==='play'?490:310,mode==='play'?260:720,.23,.09);if(mode=='play')screen('pause',`<small>${names[stage]}</small><h1>暫停</h1><article><button onclick="menu()">放棄本局</button><button onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button><button onclick="toggle()">繼續</button></article>`);else if(mode=='pause')screen('play')}
-pause.onclick=toggle;onblur=()=>{if(mode=='play')toggle()}
-onkeydown=e=>{if(busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online','videoGift','settings'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
+const wide=matchMedia('(orientation: landscape)')
+wide.addEventListener?.('change',()=>{stick=null;keys={};if(mode==='intro')mixOpening()})
+pause.onclick=toggle;onblur=()=>{if(mode==='play'&&document.hidden)toggle()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')toggle()})
+onkeydown=e=>{if(!wide.matches||busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online','videoGift','settings'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
  if(k==='escape')menu()
  if(k==='arrowleft')$('#prevHero').click()
  if(k==='arrowright')$('#nextHero').click()
@@ -4843,7 +4772,7 @@ p.s.slice(0,6).forEach((n,i)=>{
 drawHits()
 if(p.scene)drawEntrance()
 }
-let homePaint=0;function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='intro'){introFrame(now);requestAnimationFrame(frame);return}if(mode=='play')tick(dt);if(mode==='play'||mode!==painted||mode==='home'&&now-homePaint>50){draw();painted=mode;homePaint=now}requestAnimationFrame(frame)}
+let homePaint=0;function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='intro'){if(wide.matches)introFrame(now);else openingLast=0;requestAnimationFrame(frame);return}if(mode=='play')tick(dt);if(mode==='play'||mode!==painted||mode==='home'&&now-homePaint>50){draw();painted=mode;homePaint=now}requestAnimationFrame(frame)}
 bg.width=1280
 bg.height=720
 const ctx=bg.getContext('2d')
