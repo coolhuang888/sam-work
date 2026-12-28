@@ -433,6 +433,7 @@ const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),ui=$('se
 let painted='',mode='load',stage=0,p,foes,gems,fx,zones,kills,t,spawn,boss,keys={},stick,coins=0,rank=0,cleared=0,ac,muted=false,last=0,toast='',until=0
 let gear=Array(6).fill(0),stored=true
 const edition='github'
+const testCodes=true
 let sdk=null,storeAPI,account=null,day='',english=!['preview','github'].includes(edition),platformMuted=false
 let busy=false,adsOff=['basic','github'].includes(edition),revived=false,rerolled=false,selected=[],bonus=0
 const today=()=>{
@@ -476,7 +477,7 @@ function readSave(){
  if(!Array.isArray(data)||![0,1,2].every(i=>Number.isSafeInteger(data[i])&&data[i]>=0))throw Error('save')
  mergeRuns(data[11])
  ;[coins,rank,cleared]=data
- testRoster=edition==='preview'&&data[9]?.testRoster===true
+ testRoster=testCodes&&data[9]?.testRoster===true
  previewWins=[0,1,2].map(i=>testRoster?(data[9]?.previewWins?.[i]&fullMap):0)
  restoreGrowth(data[9])
  claimedGifts=new Set(Array.isArray(data[10])?data[10]:[])
@@ -629,7 +630,7 @@ function giftDialog(){
    jingle();menu()
    return
   }
-  if(code&&edition==='preview'&&code===''){
+  if(code&&testCodes&&code==='VIIP000'){
    const previous=testRoster,priorGrowth=growth
    growth=growth.map(g=>({...g,level:120,plus:12}))
    testRoster=true
@@ -646,7 +647,7 @@ function giftDialog(){
    menu();jingle()
    return
   }
-  if(code&&edition==='preview'&&code===''){
+  if(code&&testCodes&&code==='VIIP888'){
    input.blur()
    if(!window.confirm(tr('將全部英雄、裝備和祝福調至 Lv.1，裝備回到灰色，突破與覺醒歸零。保留所有關卡進度、已解鎖內容和現有資源，不返還已消耗的素材。確定重置？','Reset generals, gear and training to Lv.1, gray gear and zero ascension and awakening? Stages, unlocks and inventory remain. Spent materials are not refunded.')))return
    const old={growth,gear,grades,rank}
@@ -665,7 +666,7 @@ function giftDialog(){
    menu();jingle()
    return
   }
-  if(!code||edition!=='preview'||code!==''){
+  if(!code||!testCodes||code!=='VIIP999'){
    out.style.color=''
    out.textContent=tr('禮包碼無效，請確認後再試。','Invalid code. Please try again.')
    return
