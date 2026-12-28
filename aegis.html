@@ -410,6 +410,20 @@ main .command-panel .trial-row:has(>button+button){grid-template-rows:minmax(0,1
 main .command-panel .trial-row button.quest-link:has(+button){font-size:1.64cqw;line-height:1.1;padding-block:0;row-gap:0}
 main .command-panel .trial-row .quest-link+button{min-height:0;height:100%;font-size:1.31cqw!important;line-height:1.1!important;text-align:center;padding:0!important;white-space:nowrap;background:#10192b;color:#ffda94;border:0;border-bottom:1px solid #98784b;box-shadow:none}
 main .command-panel .trial-row .quest-link+button:hover{background:#372330}
+/* The number occupies its own line, entirely below the arched edge. */
+main section[data-view=level]{gap:.55cqw;justify-content:center;padding:1cqw 0}
+main [data-view=level]>small{font-size:1.36cqw;line-height:1.4;letter-spacing:.1em}
+main [data-view=level]>h1{margin:0;font-size:3.65cqw;line-height:1.2}
+main [data-view=level] .arts{margin:.25cqw 0;gap:2.2cqw}
+main [data-view=level] .arts button.artCard{height:33cqw;width:24cqw;display:grid;grid-template-rows:3.15cqw 3.5cqw 11.8cqw 2.6cqw minmax(0,1fr) 2cqw;place-items:center;padding:1.25cqw .75cqw .8cqw;gap:.25cqw;clip-path:polygon(0 5%,50% 0,100% 5%,100% 100%,0 100%)}
+main [data-view=level] .artCard i{position:static;display:grid;place-items:center;box-sizing:border-box;width:3.15cqw;height:3.15cqw;font:700 1.95cqw/1 Georgia,serif;border:1px solid #ffde95;border-radius:50%;color:#fff3d3;background:radial-gradient(#a53747,#55101f);box-shadow:0 0 0 .13cqw #361523,0 .2cqw .5cqw #0009}
+main [data-view=level] .artCard strong{line-height:1.12;font-size:1.92cqw}
+main [data-view=level] .artCard svg{width:10.8cqw;height:10.8cqw;margin:0}
+main [data-view=level] .artCard span{font-size:1.46cqw;margin:0;line-height:1.2}
+main [data-view=level] .artCard:lang(en) strong{font-size:1.5cqw}
+main [data-view=level] .artCard:lang(en) span{font-size:1.3cqw}
+main [data-view=level] .arts~p{margin:0;line-height:1.35}
+main [data-view=level] .arts~.reward{margin:0;height:4.4cqw;padding:0 2.5cqw;font-size:1.6cqw}
 
 </style>
 <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
@@ -1278,13 +1292,15 @@ function playCall(slot,priority=1){
 }
 
 let openingTime=0,openingLast=0
-const overture=new Audio('aegis/score12.mp3'), oracle=new Audio('aegis/oracle.mp3'), herald=new Audio('aegis/warrior.mp3')
+const overture=new Audio('aegis/score12.mp3'), oracle=new Audio('aegis/oracleEN.mp3'), warCN=new Audio('aegis/warrior.mp3'),warEN=new Audio('aegis/warriorEN.mp3')
+let herald=warCN
 overture.volume=.48
 let callEnd=0
 function hush(){herald.pause();callEnd=0}
-herald.ontimeupdate=()=>{if(herald.currentTime>=callEnd)hush()}
+for(const voice of [warCN,warEN])voice.ontimeupdate=()=>{if(voice===herald&&herald.currentTime>=callEnd)hush()}
 function speakLine(i){
  if(!started||muted||document.hidden||platformMuted||busy)return
+ hush();herald=english?warEN:warCN
  herald.currentTime=[0,2,4,6,8,10][i];callEnd=2*i+1.95
  herald.play().catch(()=>{})
 }
@@ -1380,9 +1396,9 @@ function scenery(){
  if(!realmsArt.naturalWidth)return
  const type=terrain[stage],sw=Math.floor(realmsArt.width/2),sh=Math.floor(realmsArt.height/3)
  field.width=1280;field.height=720
- const b=field.getContext('2d')
+ const b=field.getContext('2d');b.imageSmoothingQuality='high'
  b.drawImage(realmsArt,(type%2)*sw,Math.floor(type/2)*sh,sw,sh,0,0,1280,720)
- b.fillStyle='#09070428';b.fillRect(0,0,1280,720)
+ const ground=b.getImageData(0,0,1280,720);clarify(ground.data,1280,720,.85);b.putImageData(ground,0,0);b.fillStyle='#09070420';b.fillRect(0,0,1280,720)
  previous=stage
 }
 function wind(type){
@@ -2760,8 +2776,8 @@ function aegisSeal(r,c,phase){
 }
 
 // All original artwork for Aegis, in even-cell atlases.
-const sheets=['aegis/olympian_order.webp','aegis/dread_host.webp','aegis/beast_codex.webp','aegis/olympian_strikes.webp','aegis/beast_fury.webp'].map(loadArt)
-let heroes,monsters,guardians
+const sheets=['aegis/mortal.webp','aegis/dread_host.webp','aegis/beast_codex.webp','aegis/volley.webp','aegis/beast_fury.webp'].map(loadArt)
+sheets.push(loadArt('aegis/divine.webp'),loadArt('aegis/celestial.webp'));let heroes,monsters,guardians
 function atlasFrames(img,rows,cols){
  const w=img.width/cols,h=img.height/rows
  return Array.from({length:rows*cols},(_,i)=>{
@@ -2772,15 +2788,72 @@ function atlasFrames(img,rows,cols){
   const data=ctx.getImageData(0,0,cell.width,cell.height),d=data.data
   // Remove translucent studio haze from the new sprites. The silhouette remains antialiased.
   for(let j=3;j<d.length;j+=4)d[j]=Math.min(255,Math.max(0,(d[j]-30)*1.14))
-  ctx.putImageData(data,0,0)
+  clarify(d,cell.width,cell.height,.68);ctx.putImageData(data,0,0)
   return cell
  })
 }
-function prepareArt(){
- heroes=atlasFrames(sheets[0],3,4)
+// Physics, hit testing and pointer input stay in logical 1280x720 units.
+let pixelScale=1
+function fitPixels(){
+ const physical=(c.clientWidth||1280)*(window.devicePixelRatio||1)
+ const scale=Math.max(1,Math.min(2,Math.ceil(physical/320)/4))
+ if(scale!==pixelScale){
+  pixelScale=scale;c.width=1280*scale;c.height=720*scale
+  g.setTransform(scale,0,0,scale,0,0)
+  battleSprites.clear();painted='';previous=-1
+ }
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+}
+function portraitContext(canvas){
+ canvas.width=canvas.height=480
+ const pen=canvas.getContext('2d')
+ pen.scale(1.5,1.5);pen.imageSmoothingQuality='high'
+ return pen
+}
+// Bounded local contrast, leaving translucent edges alone.
+function clarify(data,w,h,strength){
+ const src=data.slice(),row=w*4
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*row+x*4
+  if(Math.min(src[i+3],src[i-1],src[i+7],src[i-row+3],src[i+row+3])<245)continue
+  for(let j=i;j<i+3;j++){
+   const delta=src[j]-(src[j-4]+src[j+4]+src[j-row]+src[j+row])*.25
+   data[j]+=Math.max(-16,Math.min(16,delta*strength))
+  }
+ }
+}
+function wardrobe(base,ascended){
+ const frames=[]
+ base.forEach((im,i)=>Object.defineProperty(frames,i,{enumerable:true,get:()=>growth?.[i]?.plus===12?ascended[i]:im}))
+ return frames
+}
+function weaponMotion(i,u,w,color){
+ g.save();g.translate(0,-w*.4);g.scale(w/150,w/150)
+ g.globalAlpha*=Math.sin(Math.PI*u)
+ g.globalCompositeOperation='lighter';g.shadowColor=color;g.shadowBlur=9
+ g.strokeStyle=color;g.lineWidth=2;g.beginPath()
+ const k=1-(1-u)**3
+ if([2,3,4,10].includes(i)){
+  const a=-1.6+k*2.6
+  for(const r of [67,73]){g.moveTo(r*Math.cos(a),r*Math.sin(a));g.arc(0,0,r,a-1.25,a,true)}
+ }else if(i===0||i===11){
+  g.translate(56,-23);g.rotate(u*3)
+  g.arc(0,0,10+k*18,0,tau)
+  for(let j=0;j<8;j++){g.rotate(tau/8);g.moveTo(17,0);g.lineTo(32,0)}
+ }else{
+  const bow=i===5||i===8
+  g.translate(40+k*(bow?92:42),-6)
+  g.moveTo(-57,0);g.lineTo(0,0);g.lineTo(-12,-5);g.moveTo(0,0);g.lineTo(-12,5)
+  if(!bow){g.moveTo(-36,-5);g.lineTo(0,0);g.lineTo(-36,5)}
+ }
+ g.stroke();g.shadowBlur=0;g.strokeStyle='#fff4c9';g.lineWidth=.9;g.stroke();g.restore()
+}
+
+function prepareArt(){fitPixels();window.addEventListener('resize',fitPixels);
+ heroes=wardrobe(atlasFrames(sheets[0],3,4),atlasFrames(sheets[5],3,4))
  monsters=atlasFrames(sheets[1],3,4)
  guardians=atlasFrames(sheets[2],5,6)
- strikes=atlasFrames(sheets[3],3,4)
+ strikes=wardrobe(atlasFrames(sheets[3],3,4),atlasFrames(sheets[6],3,4))
  charges=atlasFrames(sheets[4],5,6)
 }
 // Bake repeated enemy and jade draws at their actual battle size, including the shadow.
@@ -2793,9 +2866,9 @@ function battleSprite(im,w,face,jade,kind){
  if(variants.has(key))return variants.get(key)
  const tile=document.createElement('canvas'),h=Math.ceil(w*im.height/im.width)
  const pad=rank?Math.ceil(w*.24):0
- tile.width=w+2*pad;tile.height=h+2*pad
+ tile.width=(w+2*pad)*2;tile.height=(h+2*pad)*2
  const ctx=tile.getContext('2d')
- ctx.translate(tile.width/2,tile.height/2);ctx.scale(face,1)
+ ctx.translate(tile.width/2,tile.height/2);ctx.scale(face*2,2)
  if(!jade){
   ctx.fillStyle='#0b080680';ctx.beginPath();ctx.ellipse(0,h*.38,w*.35,h*.085,0,0,tau);ctx.fill()
  }
@@ -2813,7 +2886,7 @@ function sprite(i,x,y,w,face=1,who=hero){
  const im=i===0?heroes[who]:i===4?beastArt(stage):i===5?sprites[5]:monsters[i<4?i-1:i-3]
  if(i!==0&&i!==4&&w<=96){
   const tile=battleSprite(im,w,face,i===5,i)
-  g.drawImage(tile,Math.round(x-tile.width/2),Math.round(y-tile.height/2))
+  g.drawImage(tile,x-tile.width/4,y-tile.height/4,tile.width/2,tile.height/2)
   return
  }
  const h=w*im.height/im.width
@@ -3183,7 +3256,7 @@ function actor(unit,isBoss,who=hero){
  const width=isBoss?216:unit===p?126:102
  const idle=isBoss?beastArt(stage):heroes[who]
  const image=attack?(isBoss?beastArt(stage,true):strikes[who]):idle
- const w=width*(attack?(isBoss?1.13:[1.38,1.41,1.4,1.4,1.32,1.3,1.41,1.4,1.3,1.25,1.44,1.32][who]):1)
+ const w=width*(attack?(isBoss?1.13:1.06+.12*hit):1)
  const h=w*image.height/image.width
  const feet=isBoss?87:42
  const jump=isBoss?(float?14+8*Math.sin(4*t)+prep*26:0)+(dash?9:hit*(float?11:23)):
@@ -3206,7 +3279,7 @@ function actor(unit,isBoss,who=hero){
  if(!isBoss)regalia(g,who,dx,dy-48,width,t,hit)
  g.translate(dx,dy);g.rotate(angle)
  if(prep>.05||hit>.2){g.shadowColor=color;g.shadowBlur=4+11*Math.max(prep,hit)}
- g.drawImage(image,-w/2,-anchor*h,w,h)
+ g.drawImage(image,-w/2,-anchor*h,w,h);if(!isBoss&&attack)weaponMotion(who,u,w,color)
  if(prep>.12){
    g.translate(w*.29,-h*.39);g.rotate(t*6);g.shadowBlur=5
    for(let i=0;i<7;i++){g.rotate(tau/7);rect(4+(1-prep)*width*.24,0,3+prep*9,2,color)}
@@ -4366,7 +4439,7 @@ function rosterScreen(support=false){
  rail.scrollLeft=Math.max(0,chosen-1)*step()
  $('.track div').style.width=100*rail.clientWidth/rail.scrollWidth+'%'
  update()
- const views=cards.map(el=>el.querySelector('canvas').getContext('2d'))
+ const views=cards.map(el=>portraitContext(el.querySelector('canvas')))
  let then=-100
  function animate(now){
    if(mode!=='roster'||!rail.isConnected)return
@@ -4591,7 +4664,7 @@ function quickPick(support){
 }
 
 function animateGeneral(canvas,i,flash){
- const ctx=canvas.getContext('2d'),color=hues[i],asc=growth[i].plus===12
+ const ctx=portraitContext(canvas),color=hues[i],asc=growth[i].plus===12
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let start=performance.now(),lastFrame=-100,cast=flash?start:start+1600
  canvas.onclick=()=>{cast=performance.now();if(reduced)paint(cast)}
@@ -4657,7 +4730,7 @@ for(let x=Math.floor((cx+offset)/tile)*tile-offset;x<cx+1280;x+=tile)
  for(let y=Math.floor(cy/720)*720;y<cy+720;y+=720){
  const flipX=battle&&(x+offset)%(2*tile)!==0,flipY=battle&&y%1440!==0
  g.save();g.translate(x+(flipX?tile:0),y+(flipY?720:0));g.scale(flipX?-1:1,flipY?-1:1)
- g.drawImage(battle?field:fort,0,0,tile+.5,720.5);g.restore()
+ g.drawImage(battle?field:fort,0,0,tile,720);g.restore()
  }
 g.restore()
 if(battle)weather(t,cx,cy);else wind(0)
