@@ -180,11 +180,7 @@ aside .accountRow{display:flex;align-items:center;gap:.45cqw}
 .homeFunds .money{display:grid;grid-template-columns:auto auto;gap:0 .4cqw;padding:.28cqw .65cqw;text-align:left;line-height:1.15;font-size:1.45cqw;color:#fff3cf;background:linear-gradient(#153536,#041419)}
 .homeFunds svg{grid-row:span 2;width:2.9cqw;height:2.9cqw}
 .homeFunds em{font:normal 1.16cqw sans-serif;color:#ffda94}
-#daily{display:flex;align-items:center;gap:.6cqw;background:linear-gradient(120deg,#263e3c,#152625);padding:.5cqw 1.2cqw}
-#daily.ready{background:linear-gradient(125deg,#b33722,#681517);border-color:#ffe087}
-#daily svg,.giftBanner svg{width:4.6cqw;filter:drop-shadow(0 0 .4cqw #ffb22977)}
-#daily b{margin:.1cqw;color:#ffeca8}
-@media(prefers-reduced-motion:no-preference){#daily.ready svg{animation:treasure 2.6s infinite}}
+.giftBanner svg{width:4.6cqw;filter:drop-shadow(0 0 .4cqw #ffb22977)}
 @keyframes treasure{50%{transform:translateY(-.35cqw);filter:drop-shadow(0 0 .8cqw gold)}}
 .month{padding:.5cqw 1.4cqw 1cqw;background:linear-gradient(120deg,#103538f5,#02191dfc);border:.4cqw double #bd9854;border-radius:1cqw}
 .monthMain{display:flex;gap:1cqw;margin:.6cqw 0 1cqw}
@@ -206,10 +202,7 @@ aside .accountRow{display:flex;align-items:center;gap:.45cqw}
 section .slot{padding:.25cqw 1.2cqw;line-height:1.13}
 .slot b{margin:.04cqw 0}.slot b.extra,.anvil b.extra{color:#86efda;font-size:1.38cqw}
 .anvil{font-size:1.72cqw}
-#growthGuide{background:linear-gradient(#93602b,#5b2918)}dialog:has(.guide){padding:1.2cqw 2cqw}.guide>strong{font-size:2.6cqw}.milestones{display:grid;grid-template-columns:repeat(2,40cqw);gap:.7cqw;margin:1cqw 0}.milestone{display:flex;align-items:center;text-align:left;border:1px solid #af905b;background:#04191b;padding:1cqw;gap:1cqw;height:8.5cqw;font-size:1.68cqw}.milestone svg{width:5cqw}.milestone div{flex:1}.milestone span{float:right;color:#85f5ce;font-size:1.4cqw}.milestone b{font-size:1.31cqw}.future svg{filter:grayscale(1)}.future span{color:#d1cbbc}
-aside .sideLink,aside #daily{width:15.5cqw;justify-content:center}
-aside .sideLink{display:flex;align-items:center;gap:.9cqw;padding:.5cqw}
-.sideLink svg{width:3.5cqw}
+dialog:has(.guide){padding:1.2cqw 2cqw}.guide>strong{font-size:2.6cqw}.milestones{display:grid;grid-template-columns:repeat(2,40cqw);gap:.7cqw;margin:1cqw 0}.milestone{display:flex;align-items:center;text-align:left;border:1px solid #af905b;background:#04191b;padding:1cqw;gap:1cqw;height:8.5cqw;font-size:1.68cqw}.milestone svg{width:5cqw}.milestone div{flex:1}.milestone span{float:right;color:#85f5ce;font-size:1.4cqw}.milestone b{font-size:1.31cqw}.future svg{filter:grayscale(1)}.future span{color:#d1cbbc}
 #giftForm input{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:manipulation;font-size:max(16px,2cqw);padding:.7cqw;width:32cqw;background:#031718;color:#ffdf96;border:1px solid #b58e51;text-align:center;letter-spacing:.13em}
 #giftForm output{display:block;color:#ffad94;min-height:2.5cqw}
 button[data-upgrade-ready],#upgrade:enabled,#invest:enabled,.dojo article div>button:enabled{position:relative}
@@ -218,14 +211,6 @@ button[data-upgrade-ready],#upgrade:enabled,#invest:enabled,.dojo article div>bu
  width:clamp(6px,1.02cqw,14px);aspect-ratio:1;border-radius:50%;border:1px solid #ffcf72;
  background:radial-gradient(circle at 34% 25%,#ffb692,#ff231b 42%,#ac0007 90%);box-shadow:0 0 .45cqw #ff322899,0 1px 2px #340202
 }
-aside .rewardLink{line-height:1.15;font-size:1.55cqw;gap:.45cqw;padding:.28cqw;min-height:4.9cqw}
-aside .rewardLink svg{width:4.15cqw;filter:drop-shadow(0 0 .32cqw #ffc76365)}
-aside .rewardLink b{display:block;font: bold 1.45cqw/1.16 monospace;color:#8ff5da;letter-spacing:.02cqw}
-#adLink{background:linear-gradient(#773723,#38191b)}
-#adCount{color:#ffe3a4}
-#growthGuide{font-size:1.6cqw}
-#onlineLink{position:relative;background:linear-gradient(#285856,#0a292b)}
-#onlineLink.collectNow:after{content:'';position:absolute;right:-.3cqw;top:-.3cqw;width:1.1cqw;height:1.1cqw;background:#fa3220;border:1px solid gold;border-radius:50%}
 .onlineBox{width:75cqw;background:linear-gradient(140deg,#164443,#061e22);padding:1.4cqw 2cqw;border:double .35cqw #ce9e51;color:#ffe5a2;font-size:2cqw}
 .onlineBox small{display:block;letter-spacing:0;font-size:1.28cqw;color:#9be6d9;margin:.65cqw}
 .onlineBox>div{display:grid;grid-template-columns:11cqw 1fr 14cqw;align-items:center;background:#051e22b8;padding:.35cqw;margin:.35cqw 0;font-size:1.48cqw}
@@ -234,15 +219,31 @@ aside .rewardLink b{display:block;font: bold 1.45cqw/1.16 monospace;color:#8ff5d
 .onlineBox button:enabled{background:linear-gradient(#ad4526,#712718)}
 .onlineBox .dailyVideo{background:#544023}
 .adpanel{z-index:50}
-/* Keep the action rows above the generals and their tap targets. */
-aside{grid-template-columns:repeat(3,15.5cqw);column-gap:.55cqw;pointer-events:none}
-aside button{pointer-events:auto;margin:.22cqw 0}
-aside .audioBar button,aside .accountRow button{padding:.52cqw 1cqw}
-aside #daily{padding:.35cqw .55cqw}
-aside .audioBar,aside .accountRow{grid-column:1/-1}
-aside #daily{grid-column:1}
-aside #growthGuide{grid-column:2}
-aside #giftCode{grid-column:3}
+/* Two compact rows above the support portrait. */
+aside.homeActions{top:1.1%;right:1%;grid-template-columns:repeat(3,8.8cqw);gap:.45cqw .2cqw;justify-items:center;pointer-events:none}
+.homeActions button[id],.systems button{
+ pointer-events:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ width:8.8cqw;min-width:0;gap:.15cqw;padding:0;margin:0;border:0;background:none;box-shadow:none;
+ color:#fff0c2;font-size:1.46cqw;line-height:1.2;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000,1px 1px 1px #170c00,-1px -1px 1px #170c00}
+.homeActions button[id] svg,.systems button svg{
+ box-sizing:border-box;width:5.35cqw;height:5.35cqw;padding:.85cqw;border-radius:50%;
+ border:.16cqw solid #ffda84;background:radial-gradient(circle at 45% 25%,var(--gem,#25746f),#062327 75%);
+ box-shadow:inset 0 0 0 .2cqw #40250c,inset 0 0 0 .28cqw #c2924e,0 .16cqw .55cqw #000b;
+ filter:none;transition:transform .15s}
+.homeActions #daily,.homeActions #adLink{--gem:#ba4731}
+.homeActions #growthGuide,.systems button:first-child{--gem:#966329}
+.homeActions #giftCode{--gem:#815783}
+.homeActions #settingsLink{--gem:#41698c}
+.homeActions button[id]:active svg,.systems button:active svg{transform:scale(.91)}
+.homeActions button[id] b{display:block;margin:0;font:bold 1.24cqw/1.16 monospace;color:#ffeba7}
+.homeActions #onlineLink b{color:#a1ffeb}
+.homeActions #daily.ready:after,.homeActions #onlineLink.collectNow:after{content:'';position:absolute;right:1.65cqw;top:.1cqw;width:1.05cqw;height:1.05cqw;background:#ff3525;border:1px solid gold;border-radius:50%}
+.systems{display:flex;align-items:start;justify-content:center;gap:2.3cqw;margin:.4cqw auto}
+.systems button{font-size:1.54cqw;width:10cqw}
+.settingsBox{width:42cqw}
+.settingsBox>div{display:flex;justify-content:center;gap:1cqw;padding:1cqw;margin:1cqw 0}
+.settingsBox>div span{font-size:1.7cqw}
+.settingsBox button{min-width:10cqw}
 </style>
 <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
 <script>
@@ -351,11 +352,15 @@ async function login(btn){
  btn.disabled=true
  try{await sdk.user.showAuthPrompt();location.reload()}catch{btn.disabled=false}
 }
-function profile(){
+function openSettings(){
  const status=!stored?tr('存檔失敗','Save failed'):!sdk?tr('本機存檔','Local save'):account?tr('帳號存檔','Account save'):tr('遊客存檔','Guest save')
  const auth=sdk?.user.isUserAccountAvailable&&!account?'<button onclick="login(this)">CrazyGames '+tr('登入','Login')+'</button>':''
- return `<aside><div class="audioBar"><button id=music onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button id=sound onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button></div><div class="accountRow">${androidClient?'<button onclick="choosePlayer()">'+(playerSlot==='guest'?tr('訪客','Guest'):'Google')+' ▾</button>':'<span>'+status+'</span>'}${auth}<button onclick="english=!english;document.documentElement.lang=english?'en':'zh-Hant';save();menu()">${english?'繁中':'English'}</button></div><button id=daily class="${day<today()?'ready':''}" onclick="calendar()">${chest()}<div>${tr('每日禮包','Daily gifts')}<b>${day>=today()?tr('今日已領 ✓','Claimed ✓'):tr('可領取','Claim now')}</b></div></button>${rewardLinks()}<button id="growthGuide"  class="sideLink" onclick="growthGuide()"><svg viewBox="0 0 40 40"><path fill="#ffdc83" d="M4 30 2 10 13 17 20 3 27 17 38 10 36 30ZM4 33H36V36H4Z"/><path fill="#248e87" d="M20 14 25 21 20 28 15 21Z"/></svg>${tr('武將強化','Upgrades')}</button>
- <button id="giftCode" class="sideLink" onclick="giftDialog()"><svg viewBox="0 0 40 40"><path fill="#b53b32" stroke="#ffdc83" stroke-width="2" d="M3 8H37V16Q29 20 37 24V32H3V24Q11 20 3 16Z"/><path fill="#ffdf92" d="M20 11 23 17 30 18 25 23 26 29 20 26 14 29 15 23 10 18 17 17Z"/></svg>${tr('禮包碼','Gift code')}</button></aside>`
+ screen('settings',`<div class="onlineBox settingsBox"><strong>${tr('設定','Settings')}</strong><div class="audioBar"><button id=music onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button id=sound onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button></div><div class="accountRow">${androidClient?'<button onclick="choosePlayer()">'+(playerSlot==='guest'?tr('訪客','Guest'):'Google')+' ▾</button>':'<span>'+status+'</span>'}${auth}<button onclick="english=!english;document.documentElement.lang=english?'en':'zh-Hant';save();openSettings()">${english?'繁中':'English'}</button></div><button onclick="menu()">${tr('返回','Back')}</button></div>`)
+}
+function profile(){
+ return `<aside class="homeActions"><button id=daily class="${day<today()?'ready':''}" onclick="calendar()">${chest()}<div>${tr('每日禮包','Daily gifts')}<b>${day>=today()?tr('今日已領 ✓','Claimed ✓'):tr('可領取','Claim now')}</b></div></button>${rewardLinks()}<button id="growthGuide"  class="sideLink" onclick="growthGuide()"><svg viewBox="0 0 40 40"><path fill="#ffdc83" d="M4 30 2 10 13 17 20 3 27 17 38 10 36 30ZM4 33H36V36H4Z"/><path fill="#248e87" d="M20 14 25 21 20 28 15 21Z"/></svg>${tr('武將強化','Upgrades')}</button>
+ <button id="giftCode" class="sideLink" onclick="giftDialog()"><svg viewBox="0 0 40 40"><path fill="#b53b32" stroke="#ffdc83" stroke-width="2" d="M3 8H37V16Q29 20 37 24V32H3V24Q11 20 3 16Z"/><path fill="#ffdf92" d="M20 11 23 17 30 18 25 23 26 29 20 26 14 29 15 23 10 18 17 17Z"/></svg>${tr('禮包碼','Gift code')}</button>
+ <button id="settingsLink" onclick="openSettings()"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#ffe0a0">${Array.from({length:8},(_,i)=>`<rect x="20" y="2" width="8" height="12" rx="2" transform="rotate(${45*i} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="17"/></g><circle cx="24" cy="24" r="10" fill="#123646"/><circle cx="24" cy="24" r="6" fill="#75e8dc"/></svg>${tr('設定','Settings')}</button></aside>`
 }
 function adButton(kind,zh,en){
  if(adsOff)return ''
@@ -600,10 +605,10 @@ function videoPanel(note=''){
  if(busy)return
  if(dailyState.date!==today())resetDaily()
  const enabled=mobileClient||!adsOff
- screen('videoGift',`<div class="onlineBox"><strong>${tr('每日廣告獎勵','Daily ad rewards')}</strong>
+ screen('videoGift',`<div class="onlineBox"><strong>${tr('免費禮包','Free gifts')}</strong>
  <small>${tr('今日剩餘次數 · 每日 00:00 重置','Remaining today · resets at midnight')}</small>
  <div class="dailyVideo"><b>${adBalance()}</b><span>${awardText(videoGift)}</span><button onclick="watch('daily',this)" ${!enabled||dailyState.ads>=20?'disabled':''}>${!enabled?tr('暫無廣告','No ads'):dailyState.ads>=20?tr('已領完','All claimed'):edition==='preview'?tr('測試廣告','Test ad'):tr('看廣告領取','Watch ad')}</button></div>
- <small>${note||(!enabled?tr('此版本沒有廣告供應，仍可領取在線獎勵','No ad provider on this build. Playtime rewards available.'):tr('每日最多完成 20 次廣告獎勵','Up to 20 completed reward ads daily'))}</small>
+ <small>${note||(!enabled?tr('此版本沒有廣告供應，仍可領取在線獎勵','No ad provider on this build. Playtime rewards available.'):tr('完整觀看廣告後領取，每日最多 20 次','Up to 20 completed reward ads daily'))}</small>
  <button onclick="if(!busy)menu()">${tr('返回','Back')}</button></div>`)
 }
 function adBalance(){return english?'('+(20-dailyState.ads)+'/20)':'（'+(20-dailyState.ads)+'/20）'}
@@ -620,7 +625,7 @@ function rewardLinks(){
  <button id="adLink" class="sideLink rewardLink" onclick="videoPanel()">
  <svg viewBox="0 0 52 52" aria-hidden="true"><path fill="#ad3224" stroke="#ffdf83" stroke-width="3" d="M4 12H48V20Q38 26 48 32V40H4V32Q14 26 4 20Z"/>
  <path fill="#fff1af" d="M20 17V35L35 26Z"/><path fill="#ffe593" d="M39 2L41 8L47 10L41 12L39 18L37 12L31 10L37 8Z"/></svg>
- <div>${tr('看廣告','Watch ad')}<b id="adCount">${adBalance()}</b></div></button>`
+ <div>${tr('免費禮包','Free gifts')}<b id="adCount">${adBalance()}</b></div></button>`
 }
 
 const translations={
@@ -1692,7 +1697,7 @@ function end(win){
 screen('end',`<small>${names[stage]}　 ◆　 ${beasts[stage]}</small><h1>${win?(stage===29&&realm<highestRealm&&mapWins()===fullMap?realmName(realm+1)+tr(' 已開啟',' unlocked'):'封印成功'):'武將力竭'}</h1><p>斬妖 ${kills}　 ·　 ${tr('本局靈玉升級 '+(p.lv-1)+' 次','Jade upgrades: '+(p.lv-1))}</p>${lootLine(prize)}${stored?'':tr('存檔失敗','Save failed')}${unlockNotice(first)}${!win&&gearPoints()<suggested(stage)?`<p>${gearHint()}　${tr('可重刷前面關卡取得圖紙','Replay earlier stages for plans')}</p>`:''}${win?adButton('double' ,'本局圖紙加倍','Double plans'):''}<article><button class="forgeLink" ${readyDot(canForge())} onclick="forge()">${systemIcon('gear')}裝備強化</button><button onclick="menu()">${tr('回首頁','Home')}</button>${runButton(true)}${win&&stage<stageLimit()?'<button onclick="stage++;menu(true)">下一關 →</button>':win&&stage===29&&realm<realmLimit()?'<button onclick="realm++;stage=0;menu(true)">下一境 →</button>':''}</article>`)}
 function toggle(){cue('pause',mode==='play'?490:310,mode==='play'?260:720,.23,.09);if(mode=='play')screen('pause',`<small>${names[stage]}</small><h1>暫停</h1><article><button onclick="menu()">放棄本局</button><button onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button><button onclick="toggle()">繼續</button></article>`);else if(mode=='pause')screen('play')}
 pause.onclick=toggle;onblur=()=>{if(mode=='play')toggle()}
-onkeydown=e=>{if(busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online','videoGift'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
+onkeydown=e=>{if(busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online','videoGift','settings'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
  if(k==='escape')menu()
  if(k==='arrowleft')$('#prevHero').click()
  if(k==='arrowright')$('#nextHero').click()
@@ -4734,7 +4739,7 @@ function animateGeneral(canvas,i,flash){
 function draw(){
 scenery()
 if(mode==='forge'){g.drawImage(fort,0,0,1280,720);sprite(0,640,355,354,1);return}
-const battle=!['home','train','select','roster','calendar','growth','online','videoGift','players'].includes(mode)
+const battle=!['home','train','select','roster','calendar','growth','online','videoGift','settings','players'].includes(mode)
 const cx=battle?p.x-640:0,cy=battle?p.y-360:0
 g.save()
 g.translate(-cx,-cy)
