@@ -1575,6 +1575,7 @@ const l=p.s[2],m=marks()
 for(let i=1;i<p.cd.length;i++)p.cd[i]-=dt*(p.rush>t?1.6:1)
 attackWith(p,hero,dt)
 support(dt)
+moveArts(dt)
 if(hero===1||deputy===1)moveWinds(dt)
 if(hero===4||deputy===4)burnFields()
 if(hero===5||deputy===5)moveArrows(dt)
@@ -3436,17 +3437,25 @@ function castMyth(target,a,power,delay,angle,unit=p,who=hero){
    damage(e,power*(asc?2.65:2),unit.stats)
   }
  }else if(who===10){
-  const radius=505+a*22
+  const reach=505+a*22
+  const prey=boss&&boss.h>0&&!(boss.hidden>t)&&D(unit,boss)<reach?boss:target
+  const dir=Math.atan2(prey.y-unit.y,prey.x-unit.x)
   sweep(3300,80,.36,.24)
-  effect(unit,'myth',radius,asc?color:'#60bdff',.46,angle)
-  for(const e of foes)if(D(e,unit)<radius&&(asc||Math.cos(Math.atan2(e.y-unit.y,e.x-unit.x)-angle)>.05))
-   damage(e,power*(asc?2.9:2.2)*(e===boss?1.35:1),unit.stats)
+  effect(unit,'wolfRun',reach,asc?color:'#60bdff',.72,dir)
+  Object.assign(fx.at(-1),{owner:unit,startX:unit.x,startY:unit.y,leg:0,seen:new Set(),
+   width:105+a*10+(asc?36:0),power:power*(asc?1.92:1.52)})
  }else{
   cue('butterfly',660,1860,.32,.08,'triangle')
-  const radius=230+a*22+(asc?90:0)
-  effect(target,'myth',radius,color,.6,angle)
-  for(const e of foes)if(D(e,target)<radius)damage(e,power*(asc?3.35:2.55),unit.stats)
-  recoverHP(p.max*(a+1)*(asc?.003:.0015))
+  const swarm=foes.filter(e=>e.h>0&&!(e.hidden>t)&&D(e,unit)<640)
+   .sort((x,y)=>(y===boss)-(x===boss)||D(x,unit)-D(y,unit)).slice(0,4+a+(asc?2:0))
+  if(!swarm.length)return
+  const hits=new Set()
+  for(let j=0;j<swarm.length;j++){
+   const prey=swarm[j]
+   effect(unit,'petal',138+12*a+(asc?42:0),color,1.05,angle)
+   Object.assign(fx.at(-1),{prey,hits,power:power*(asc?3.35:2.55),bend:(j%2?1:-1)*.55,
+    heal:j===0?p.max*(a+1)*(asc?.003:.0015):0})
+  }
  }
 }
 function mythArt(f,q,hero=f.who){
@@ -3535,6 +3544,73 @@ function bloom(ctx,r){
  ctx.fillStyle='#fff59b';ctx.beginPath();ctx.arc(0,0,r*.64,0,tau);ctx.fill();ctx.restore()
 }
 
+function moveArts(dt){
+ for(const f of fx){
+  if(f.type==='frostWall'){
+   const c=Math.cos(f.angle),s=Math.sin(f.angle),final=f.left<=dt
+   for(const e of foes){
+    if(e.h<=0||e.hidden>t)continue
+    const x=e.x-f.x,y=e.y-f.y
+    if(Math.abs(x*s-y*c)>f.r||Math.abs(x*c+y*s)>f.width+(final?f.shatter:0))continue
+    if(final){damage(e,f.power*.72,f.source);continue}
+    if(f.seen.has(e))continue
+    f.seen.add(e)
+    if(e===boss)e.slow=t+.36
+    else if(!(e.thaw>t)){e.frozen=t+.65;e.thaw=t+1.5}
+    damage(e,f.power*1.12,f.source)
+   }
+  }else if(f.type==='wolfRun'){
+   const u=Math.min(1,1-(f.left-dt)/f.life)
+   if(u>=.5&&!f.leg){f.leg=1;f.seen.clear()}
+   const q=Math.min(1,u*2),back=Math.max(0,u*2-1)
+   f.x=f.startX+(f.owner.x-f.startX)*back+Math.cos(f.angle)*f.r*(q-back)
+   f.y=f.startY+(f.owner.y-f.startY)*back+Math.sin(f.angle)*f.r*(q-back)
+   for(const e of foes){
+    if(e.h<=0||e.hidden>t||f.seen.has(e)||D(f,e)>f.width)continue
+    f.seen.add(e);damage(e,f.power*(e===boss?1.35:1),f.source)
+   }
+  }else if(f.type==='petal'){
+   const e=f.prey,d=D(f,e),step=dt*1060
+   if(d<=step+18||f.left<=dt){
+    f.left=0
+    if(f.heal){effect(f,'myth',f.r,f.color,.36);fx.at(-1).who=11}
+    else effect(f,'ring',f.r,f.color,.25)
+    for(const other of foes){
+     if(other.h<=0||other.hidden>t||f.hits.has(other)||D(other,f)>f.r)continue
+     f.hits.add(other);damage(other,f.power,f.source)
+    }
+    if(f.heal)recoverHP(f.heal)
+   }else{
+    f.angle=Math.atan2(e.y-f.y,e.x-f.x)+f.bend*Math.min(1,d/240)
+    f.x+=step*Math.cos(f.angle);f.y+=step*Math.sin(f.angle)
+   }
+  }
+ }
+}
+function movingArt(f,q){
+ g.globalAlpha=.92
+ if(f.type==='frostWall'){
+  const w=f.width+f.shatter*Math.max(0,q*5-4)
+  rect(-w,-f.r,w*2,f.r*2,'#58dfff20')
+  for(const side of [-1,1])rect(side*w-1,-f.r,2,f.r*2,'#b8ffff')
+  for(let j=-5;j<=5;j++)crystal(0,j*f.r/5,(32+10*Math.cos(j+q*8))*(1+q),f.color)
+ }else if(f.type==='wolfRun'){
+  if(f.leg)g.rotate(Math.PI)
+  for(let j=-1;j<=1;j++){
+   g.beginPath();g.moveTo(-182,42*j);g.quadraticCurveTo(45,90*j,66,16*j)
+   g.strokeStyle=f.color;g.lineWidth=14;g.stroke();g.strokeStyle='#fff7ca';g.lineWidth=3;g.stroke()
+  }
+  g.rotate(-1.15);arcBlade(f.width,.73,32,f.color)
+ }else{
+  for(const side of [-1,1]){
+   g.save();g.scale(1,side*(.68+.31*Math.cos(q*45)))
+   g.fillStyle='#ff78c9';g.strokeStyle='#ffed96';g.lineWidth=2
+   g.beginPath();g.ellipse(0,15,21,10,.68,0,tau);g.fill();g.stroke();g.restore()
+  }
+  bloom(g,5)
+ }
+}
+
 const nightColors=['#ff7598','#ffda73','#73eeff','#ffac62','#ffa3ea']
 function nightDetails(i,n){
  return [
@@ -3586,18 +3662,23 @@ function castLegend(target,a,power,delay,unit=p,who=hero){
  unit.cd[0]=delay
  cue('legend',who===7?190:1280,who===6?2600:74,.36,.08,'triangle')
  if(who===6){
-   const radius=150+14*a
-   effect(target,'legend',radius,color,.55)
-   for(const e of foes)if(D(e,target)<radius){
-     if(e===boss)e.slow=t+.36
-     else if(!(e.thaw>t)){e.frozen=t+.65;e.thaw=t+1.5}
-     damage(e,power*1.29,unit.stats)
-   }
+   const angle=Math.atan2(target.y-unit.y,target.x-unit.x)
+   effect(target,'frostWall',220+20*a,color,.86,angle)
+   Object.assign(fx.at(-1),{power,seen:new Set(),width:88+a*6,shatter:65+a*6})
  }else if(who===7){
-   const pack=foes.filter(e=>e.h>0&&!(e.hidden>t)&&D(unit,e)<575).sort((x,y)=>D(unit,x)-D(unit,y)).slice(0,5+a)
+   const pack=foes.filter(e=>e.h>0&&!(e.hidden>t)&&D(unit,e)<575)
+    .sort((x,y)=>(y===boss)-(x===boss)||(y.souls||0)-(x.souls||0)||D(unit,x)-D(unit,y)).slice(0,5+a)
    for(const e of pack){
-     effect(unit,'legend',D(unit,e),color,.36,Math.atan2(e.y-unit.y,e.x-unit.x))
-     damage(e,power*1.52,unit.stats)
+    effect(unit,'legend',D(unit,e),color,.36,Math.atan2(e.y-unit.y,e.x-unit.x))
+    e.souls=(e.soulUntil>t?e.souls:0)+1;e.soulUntil=t+2.4
+    const burst=e.souls===3
+    if(burst)e.souls=0
+    damage(e,power*(burst?2.82:1.06),unit.stats)
+    if(burst){
+     const r=102+10*a
+     effect(e,'ring',r,color,.38)
+     for(const other of foes)if(other!==e&&other.h>0&&D(other,e)<r)damage(other,power*.29,unit.stats)
+    }
    }
    if(pack.length)recoverHP(1)
  }else{
@@ -4072,6 +4153,11 @@ function enlist(i,support=false){
  }else{if(i===deputy)deputy=hero;hero=i;partner()}
  save();cue('hero',190+i*61,78,.23,.1,'triangle');menu()
 }
+const attackTips=[
+ ['連鎖跳電','Chain lightning'],['捲敵前推','Moving vortex'],['十字貫穿','Crossfire'],['三擊聚怪','Third-hit pull'],
+ ['火場連燒','Burning field'],['扇射穿透','Piercing fan'],['冰牆凍裂','Ice wall'],['三印引爆','Triple curse'],
+ ['雙圈聖光','Twin halos'],['群雷緩速','Storm slow'],['狼影折返','Wolf return'],['追蝶回春','Homing bloom']
+]
 function rosterScreen(support=false){
  support=!!(support&&highestRealm)
  const chosen=support?partner():hero
@@ -4084,7 +4170,7 @@ function rosterScreen(support=false){
  const lock=support&&i===hero?tr("主將","Lead"):heroLock(i)
  return `<button ${readyDot(canGrow(i))} class="portrait" style="--a:${hues[i]}" aria-pressed="${chosen===i}" ${lock?'disabled':''} onclick="enlist(${i},${support})">
  <strong>${name}</strong><small>Lv.${growth[i].level} +${growth[i].plus}</small><canvas width="320" height="320"></canvas>
- <b>${traits[i]}</b><span>${tr('無雙','Musou')} · ${tr(finishers[i],finishEN[i])}${growth[i].plus===12?" · "+secondName(i):""}</span>
+ <b style="font-size:1.36cqw">${traits[i]} · ${tr(...attackTips[i])}</b><span>${tr('無雙','Musou')} · ${tr(finishers[i],finishEN[i])}${growth[i].plus===12?" · "+secondName(i):""}</span>
  <em>${lock?'<svg viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/></svg>'+lock:chosen===i?tr('◆ 出陣中','◆ Selected'):tr('選用','Select')}</em></button>`
  }).join('')}</div>
  <button aria-label="${tr('下一位','Next')}" id="nextHero">›</button></div>
@@ -4456,6 +4542,7 @@ if(aura){
 for(let z of zones){if(z.mob){paintMobMove(z);continue}if(z.type){paintSpell(z);continue}circle(z.x,z.y,(z.r+(z.inner||0))/2,'#ff471e55',z.r-(z.inner||0));circle(z.x,z.y,z.r,'#ff8634',4);circle(z.x,z.y,Math.max(z.inner||0,z.r*Math.min(1,z.left)),'#ffdc9b')}
 for(let e of foes){if(e.hidden>t)continue;if(e!==boss&&e.k!==2&&(Math.abs(e.x-p.x)>700||Math.abs(e.y-p.y)>430))continue;if(e===boss){bossAura(e);drawTricks(e)}
 if(e.elite)circle(e.x,e.y,39,"#ffc941",2);if(e.k==2&&e.cd>3.4&&e.ax!=null){g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+e.ax*190,e.y+e.ay*190);g.strokeStyle='#ff8439aa';g.lineWidth=9;g.stroke()}
+if(e.souls&&e.soulUntil>t)for(let j=0;j<e.souls;j++)spirit(e.x-9+j*18,e.y-(e===boss?112:47),9)
 if(e.frozen>t)circle(e.x,e.y,39,"#95f7ff",6)
 if(e.hit>0)circle(e.x,e.y,34,'#ffdeb4',3)
 if(e===boss){const size=giantScale(e);g.save();g.translate(e.x,e.y);g.scale(size,size);g.translate(-e.x,-e.y);actor(e,true);g.restore()}else sprite(e.k,e.x,e.y+Math.sin(t*10+e.x*.02)*3,[0,60,90,84,216][e.k]||80,p.x>e.x?1:-1)}
@@ -4469,7 +4556,8 @@ if(p.drain>t)circle(p.x,p.y,35+120*(p.drain-t),'#ff426b',4)
 passiveArt();circle(p.x,p.y,33,'#71ffe6aa');g.shadowColor='#66ffe5';g.shadowBlur=6;g.globalAlpha=p.ward<=t&&p.inv>0&&Math.sin(t*30)>0?.48:1;actor(p,false);g.globalAlpha=1;g.shadowBlur=0
 g.globalCompositeOperation='lighter'
 for(let f of fx){g.save();let q=1-f.left/f.life;g.translate(f.x,f.y);g.rotate(f.angle);g.globalAlpha=1-q;g.shadowColor=f.color;g.shadowBlur=0
-if(f.type==='myth')mythArt(f,q,f.who??hero)
+if(["frostWall","wolfRun","petal"].includes(f.type))movingArt(f,q)
+else if(f.type==="myth")mythArt(f,q,f.who??hero)
 else if(f.type==='crest'){
  for(let j=0;j<f.r;j++){
   g.rotate(.44+q*.7)
