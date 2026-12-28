@@ -218,6 +218,16 @@ button[data-upgrade-ready],#upgrade:enabled,#invest:enabled,.dojo article div>bu
  width:clamp(6px,1.02cqw,14px);aspect-ratio:1;border-radius:50%;border:1px solid #ffcf72;
  background:radial-gradient(circle at 34% 25%,#ffb692,#ff231b 42%,#ac0007 90%);box-shadow:0 0 .45cqw #ff322899,0 1px 2px #340202
 }
+#onlineLink{position:relative;background:linear-gradient(#285856,#0a292b)}
+#onlineLink.collectNow:after{content:'';position:absolute;right:-.3cqw;top:-.3cqw;width:1.1cqw;height:1.1cqw;background:#fa3220;border:1px solid gold;border-radius:50%}
+.onlineBox{width:75cqw;background:linear-gradient(140deg,#164443,#061e22);padding:1.4cqw 2cqw;border:double .35cqw #ce9e51;color:#ffe5a2;font-size:2cqw}
+.onlineBox small{display:block;letter-spacing:0;font-size:1.28cqw;color:#9be6d9;margin:.65cqw}
+.onlineBox>div{display:grid;grid-template-columns:11cqw 1fr 14cqw;align-items:center;background:#051e22b8;padding:.35cqw;margin:.35cqw 0;font-size:1.48cqw}
+.onlineBox>div span{color:#ffe7ba;font-size:1.37cqw}
+.onlineBox button{font-size:1.6cqw;padding:.8cqw 1cqw;margin:.2cqw}
+.onlineBox button:enabled{background:linear-gradient(#ad4526,#712718)}
+.onlineBox .dailyVideo{background:#544023}
+.adpanel{z-index:50}
 </style>
 <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
 <script>
@@ -290,7 +300,7 @@ function readSave(){
 function save(){
  try{
  mergeRuns(JSON.parse(storeAPI.getItem('qilinDemo')||'[]')[11])
- storeAPI.setItem('qilinDemo',JSON.stringify([coins,rank,cleared,{plans,grades,crystals},gear,day,{muted,music:musicOn,en:english},stamps,pills,{growth,levelPills,breakPills,hero,highestRealm,realmWins,deputy,awakePills,qiaoUnlocked,testRoster,previewWins},[...claimedGifts],runs]))
+ storeAPI.setItem('qilinDemo',JSON.stringify([coins,rank,cleared,{plans,grades,crystals},gear,day,{muted,music:musicOn,en:english},stamps,pills,{growth,levelPills,breakPills,hero,highestRealm,realmWins,deputy,awakePills,qiaoUnlocked,testRoster,previewWins},[...claimedGifts],runs,dailyState]))
  stored=true
  }catch{stored=false}
 }
@@ -301,7 +311,7 @@ function syncSound(){
 }
 async function boot(){
  try{
- if(['preview','github'].includes(edition))storeAPI=localStorage
+ if(['preview','github'].includes(edition))storeAPI=localProfile()
  else{
  sdk=window.CrazyGames.SDK
  await sdk.init()
@@ -314,7 +324,9 @@ async function boot(){
  sdk.user.addAuthListener(()=>location.reload())
  }
  }
- readSave();opening();requestAnimationFrame(frame)
+ readSave()
+ if(androidClient&&!playerSlot){choosePlayer();return}
+ initDaily(JSON.parse(storeAPI.getItem('qilinDemo')||'[]')[12]);opening();requestAnimationFrame(frame)
  }catch(err){
  console.error(err)
  ui.innerHTML=`<p>${tr('無法載入平台或存檔，請重新整理。','Platform or save unavailable. Please reload.')}</p><button onclick="location.reload()">${tr('重試','Retry')}</button>`
@@ -327,7 +339,7 @@ async function login(btn){
 function profile(){
  const status=!stored?tr('存檔失敗','Save failed'):!sdk?tr('本機存檔','Local save'):account?tr('帳號存檔','Account save'):tr('遊客存檔','Guest save')
  const auth=sdk?.user.isUserAccountAvailable&&!account?'<button onclick="login(this)">CrazyGames '+tr('登入','Login')+'</button>':''
- return `<aside><div class="audioBar"><button id=music onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button id=sound onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button></div><div class="accountRow"><span>${status}</span>${auth}<button onclick="english=!english;document.documentElement.lang=english?'en':'zh-Hant';save();menu()">${english?'繁中':'English'}</button></div><button id=daily class="${day<today()?'ready':''}" onclick="calendar()">${chest()}<div>${tr('每日禮包','Daily gifts')}<b>${day>=today()?tr('今日已領 ✓','Claimed ✓'):tr('可領取','Claim now')}</b></div></button><button id="growthGuide" class="sideLink" onclick="growthGuide()"><svg viewBox="0 0 40 40"><path fill="#ffdc83" d="M4 30 2 10 13 17 20 3 27 17 38 10 36 30ZM4 33H36V36H4Z"/><path fill="#248e87" d="M20 14 25 21 20 28 15 21Z"/></svg>${tr('養成','Guide')}</button>
+ return `<aside><div class="audioBar"><button id=music onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button id=sound onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button></div><div class="accountRow">${androidClient?'<button onclick="choosePlayer()">'+(playerSlot==='guest'?tr('訪客','Guest'):'Google')+' ▾</button>':'<span>'+status+'</span>'}${auth}<button onclick="english=!english;document.documentElement.lang=english?'en':'zh-Hant';save();menu()">${english?'繁中':'English'}</button></div><button id=daily class="${day<today()?'ready':''}" onclick="calendar()">${chest()}<div>${tr('每日禮包','Daily gifts')}<b>${day>=today()?tr('今日已領 ✓','Claimed ✓'):tr('可領取','Claim now')}</b></div></button><button id="onlineLink" class="sideLink" onclick="onlinePanel()"><svg viewBox="0 0 40 40" fill="none" stroke="#ffdb83" stroke-width="3"><circle cx="20" cy="20" r="16"/><path d="M20 8V21L29 26"/></svg>${tr('在線獎勵','Daily play')}</button><button id="growthGuide"  class="sideLink" onclick="growthGuide()"><svg viewBox="0 0 40 40"><path fill="#ffdc83" d="M4 30 2 10 13 17 20 3 27 17 38 10 36 30ZM4 33H36V36H4Z"/><path fill="#248e87" d="M20 14 25 21 20 28 15 21Z"/></svg>${tr('養成','Guide')}</button>
  <button id="giftCode" class="sideLink" onclick="giftDialog()"><svg viewBox="0 0 40 40"><path fill="#b53b32" stroke="#ffdc83" stroke-width="2" d="M3 8H37V16Q29 20 37 24V32H3V24Q11 20 3 16Z"/><path fill="#ffdf92" d="M20 11 23 17 30 18 25 23 26 29 20 26 14 29 15 23 10 18 17 17Z"/></svg>${tr('禮包碼','Gift code')}</button></aside>`
 }
 function adButton(kind,zh,en){
@@ -336,7 +348,9 @@ function adButton(kind,zh,en){
  return `<button class="reward" onclick="watch('${kind}',this)">▶ ${title} · ${tr(zh,en)}</button>`
 }
 function watch(kind,btn){
- if(busy||adsOff||!btn.isConnected||mode!==({revive:'down',double:'end',roll:'level'})[kind])return
+ const adDate=today()
+ if(kind==='daily'&&(dailyState.date!==adDate||dailyState.ads>=20))return
+ if(busy||(adsOff&&!mobileClient)||!btn.isConnected||mode!==({daily:'online',revive:'down',double:'end',roll:'level'})[kind])return
  busy=true;syncSound()
  const panel=document.createElement('div')
  panel.className='adpanel'
@@ -348,9 +362,11 @@ function watch(kind,btn){
  done=true;clearTimeout(timeout);panel.remove();busy=false;syncSound()
  if(!ok){
  if(error?.code==='adsDisabled')adsOff=true
+ if(kind==='daily')return onlinePanel(tr('未完成廣告，未扣次數','Ad incomplete. No attempt used.'))
  btn.disabled=true;btn.textContent=tr('廣告未完成，未發獎','Ad unavailable · No reward')
  return
  }
+ if(kind==='daily')return collectDaily(-1,adDate)
  if(kind==='revive'&&!revived){
  revived=true;p.hex=null;p.volley=null;p.nextHex=t+3;p.h=Math.ceil(p.max*.5);p.inv=3;zones=[];screen('play')
  }else if(kind==='double'&&Array.isArray(bonus)){
@@ -360,7 +376,7 @@ function watch(kind,btn){
  rerolled=true;offer()
  }
  }
- if(edition==='preview'){
+ if(mobileClient){MobileAds.revive(finish,()=>clearTimeout(timeout),()=>done)}else if(edition==='preview'){
  panel.innerHTML='<strong>'+tr('廣告測試 · 無收益','Simulated ad · No revenue')+'</strong><button>'+tr('取消','Cancel')+'</button>'
  panel.querySelector('button').onclick=()=>finish(false)
  setTimeout(()=>finish(true),1800)
@@ -462,6 +478,105 @@ function giftDialog(){
   form.querySelector('button').textContent=tr('再次兌換','Redeem again')
   menu()
  }
+}
+
+const androidClient=window.Capacitor?.getPlatform?.()==='android'
+const mobileClient=!!window.MobileAds
+const playerSlot=androidClient?localStorage.getItem('playerSlot'):''
+function localProfile(){
+ if(!playerSlot||playerSlot==='guest')return localStorage
+ return {getItem:k=>localStorage.getItem(playerSlot+':'+k),setItem:(k,v)=>localStorage.setItem(playerSlot+':'+k,v)}
+}
+function choosePlayer(message=''){
+ screen('players',`<h2>${tr('選擇登入方式','Choose a profile')}</h2>
+ <p>${message||tr('各帳號進度分開，僅存於這部裝置','Separate local saves on this device')}</p>
+ <div><button onclick="switchPlayer(false)">${tr('訪客登入','Guest')}</button>
+ <button onclick="switchPlayer(true)">Google ${tr('登入','Sign in')}</button></div>
+ ${playerSlot?'<button onclick="menu()">'+tr('返回','Back')+'</button>':''}`)
+}
+async function switchPlayer(google){
+ if(busy)return
+ busy=true
+ try{
+ const slot=google?'google-'+(await window.Capacitor.Plugins.PlayerLogin.signIn()).id:'guest'
+ localStorage.setItem('playerSlot',slot)
+ location.reload()
+ }catch(e){
+ busy=false
+ choosePlayer(e.code==='CONFIG'?tr('尚未設定 Google 登入，可先使用訪客','Google setup pending. Guest available.'):tr('未登入，請重試','Sign-in incomplete. Try again.'))
+ }
+}
+const playGifts=[[10,300,2,0,0],[30,600,4,2,0],[60,1000,6,4,1],[120,1800,10,8,2]]
+const videoGift=[0,200,1,1,0]
+let dailyState,clockAt,clockSave
+function resetDaily(){
+ dailyState={date:today(),ms:0,mask:0,ads:0}
+}
+function initDaily(data){
+ resetDaily()
+ if(data?.date===today()){
+ for(const [key,max] of Object.entries({ms:7200000,mask:15,ads:20}))
+ dailyState[key]=Math.min(max,Math.max(0,Math.floor(+data[key]||0)))
+ }
+ clockSave=clockAt=performance.now()
+ setInterval(updateDaily,1000)
+ for(const event of ['visibilitychange','pagehide','pageshow'])window.addEventListener(event,()=>{
+ clockAt=performance.now()
+ if(document.hidden||event==='pagehide')save()
+ },true)
+}
+function updateDaily(){
+ const now=performance.now(),changed=dailyState.date!==today()
+ if(changed)resetDaily()
+ else if(!document.hidden&&!busy)dailyState.ms=Math.min(7200000,dailyState.ms+Math.min(2000,Math.max(0,now-clockAt)))
+ clockAt=now
+ if(changed||now-clockSave>=30000){clockSave=now;save()}
+ const link=document.getElementById('onlineLink')
+ if(link)link.classList.toggle('collectNow',playGifts.some((g,i)=>dailyState.ms>=g[0]*60000&&!(dailyState.mask&(1<<i))))
+ if(mode==='online'&&!busy){
+ if(changed)return onlinePanel()
+ const timer=document.getElementById('timeCount')
+ if(timer)timer.textContent=onlineTime()
+ playGifts.forEach(([min],i)=>{
+ const btn=document.getElementById('timeGift'+i)
+ if(btn&&btn.disabled&&dailyState.ms>=min*60000&&!(dailyState.mask&(1<<i)))onlinePanel()
+ })
+ }
+}
+function onlineTime(){
+ const sec=Math.floor(dailyState.ms/1000)
+ return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function awardText([_,gold,train,levels,breaks]){
+ return [gold,train,levels,breaks].map((v,i)=>v?[tr('玉錢','Gold'),tr('修行丹','Training'),tr('升級丹','Level'),tr('突破丹','Break')][i]+' ×'+v:'').filter(Boolean).join(' · ')
+}
+function collectDaily(i,date=today()){
+ if(date!==today()||dailyState.date!==today()){updateDaily();return onlinePanel()}
+ const reward=i===-1?videoGift:playGifts[i]
+ if(i===-1){
+ if(dailyState.ads>=20)return
+ dailyState.ads++
+ }else{
+ if(!reward||busy||dailyState.ms<reward[0]*60000||dailyState.mask&(1<<i))return
+ dailyState.mask|=1<<i
+ }
+ coins+=reward[1];pills+=reward[2];levelPills+=reward[3];breakPills+=reward[4]
+ save()
+ onlinePanel(stored?'✓ '+awardText(reward):tr('存檔失敗','Save failed'))
+}
+function onlinePanel(note=''){
+ if(busy)return
+ if(dailyState.date!==today())resetDaily()
+ const enabled=mobileClient||!adsOff
+ screen('online',`<div class="onlineBox"><strong>${tr('每日在線獎勵','Daily playtime')}　<span id="timeCount">${onlineTime()}</span></strong>
+ <small>${tr('只計前景時間 · 每日 00:00 重置','Foreground time · resets at local midnight')}</small>
+ ${playGifts.map((g,i)=>{
+ const claimed=dailyState.mask&(1<<i),ready=dailyState.ms>=g[0]*60000
+ return `<div><b>${g[0]<60?g[0]+tr(' 分鐘',' min'):g[0]/60+tr(' 小時',' hr')}</b><span>${awardText(g)}</span><button id="timeGift${i}" onclick="collectDaily(${i})" ${claimed||!ready?'disabled':''}>${claimed?tr('已領 ✓','Claimed ✓'):ready?tr('領取','Claim'):tr('未達成','Locked')}</button></div>`
+ }).join('')}
+ <div class="dailyVideo"><b>▶ ${dailyState.ads}/20</b><span>${awardText(videoGift)}</span><button onclick="watch('daily',this)" ${!enabled||dailyState.ads>=20?'disabled':''}>${!enabled?tr('暫無廣告','No ads'):dailyState.ads>=20?tr('已領完','All claimed'):edition==='preview'?tr('測試廣告','Test ad'):tr('看廣告領取','Watch ad')}</button></div>
+ <small>${note||(!enabled?tr('此版本沒有廣告供應，仍可領取在線獎勵','No ad provider on this build. Playtime rewards available.'):tr('每日最多完成 20 次廣告獎勵','Up to 20 completed reward ads daily'))}</small>
+ <button onclick="if(!busy)menu()">${tr('返回','Back')}</button></div>`)
 }
 
 const translations={
@@ -1533,7 +1648,7 @@ function end(win){
 screen('end',`<small>${names[stage]}　 ◆　 ${beasts[stage]}</small><h1>${win?(stage===29&&realm<highestRealm&&mapWins()===fullMap?realmName(realm+1)+tr(' 已開啟',' unlocked'):'封印成功'):'武將力竭'}</h1><p>斬妖 ${kills}　 ·　 ${tr('本局靈玉升級 '+(p.lv-1)+' 次','Jade upgrades: '+(p.lv-1))}</p>${lootLine(prize)}${stored?'':tr('存檔失敗','Save failed')}${unlockNotice(first)}${!win&&gearPoints()<suggested(stage)?`<p>${gearHint()}　${tr('可重刷前面關卡取得圖紙','Replay earlier stages for plans')}</p>`:''}${win?adButton('double' ,'本局圖紙加倍','Double plans'):''}<article><button class="forgeLink" ${readyDot(canForge())} onclick="forge()">${systemIcon('gear')}裝備強化</button><button onclick="menu()">${tr('回首頁','Home')}</button>${runButton(true)}${win&&stage<stageLimit()?'<button onclick="stage++;menu(true)">下一關 →</button>':win&&stage===29&&realm<realmLimit()?'<button onclick="realm++;stage=0;menu(true)">下一境 →</button>':''}</article>`)}
 function toggle(){cue('pause',mode==='play'?490:310,mode==='play'?260:720,.23,.09);if(mode=='play')screen('pause',`<small>${names[stage]}</small><h1>暫停</h1><article><button onclick="menu()">放棄本局</button><button onclick="musicSwitch(this)">${musicOn?'樂曲開':'樂曲關'}</button><button onclick="soundSwitch(this)">${muted?'已靜音':'音效開'}</button><button onclick="toggle()">繼續</button></article>`);else if(mode=='pause')screen('play')}
 pause.onclick=toggle;onblur=()=>{if(mode=='play')toggle()}
-onkeydown=e=>{if(busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
+onkeydown=e=>{if(busy||e.target.closest?.("dialog"))return;let k=e.key.toLowerCase();if(['growth','calendar','online'].includes(mode)&&k==='escape'&&!document.querySelector('dialog')){menu();return}if(k==='escape'&&mode==='home')ui.querySelector('.quickPick')?.remove();if(mode==='roster'){
  if(k==='escape')menu()
  if(k==='arrowleft')$('#prevHero').click()
  if(k==='arrowright')$('#nextHero').click()
@@ -4575,7 +4690,7 @@ function animateGeneral(canvas,i,flash){
 function draw(){
 scenery()
 if(mode==='forge'){g.drawImage(fort,0,0,1280,720);sprite(0,640,355,354,1);return}
-const battle=!['home','train','select','roster','calendar','growth'].includes(mode)
+const battle=!['home','train','select','roster','calendar','growth','online','players'].includes(mode)
 const cx=battle?p.x-640:0,cy=battle?p.y-360:0
 g.save()
 g.translate(-cx,-cy)
