@@ -341,7 +341,7 @@ main .command-panel .systems button{height:100%;min-height:0;padding:.25cqw;back
 main .command-panel #go{min-height:0;padding:0;font-size:2.28cqw}
 main .battle-objective{line-height:1.3;margin:0;align-self:center}
 main .aegis-home .fieldSlot:is(.lead,.partner){left:3%;right:auto;bottom:20%;height:3.5cqw;width:21%;border:none;background:none;box-shadow:none;display:grid;place-items:center;padding:0}
-main .aegis-home .fieldSlot.partner{left:25%}
+main .aegis-home .fieldSlot.lead{left:25%}
 main .aegis-home .fieldSlot.lead:not(:has(+.partner)){left:13%;width:23%}
 main .fieldSlot span{background:linear-gradient(90deg,transparent,#0b1225ef 15% 85%,transparent);padding:.35cqw 1cqw;border:0;border-block:1px solid #dbb37199;box-shadow:none;border-radius:0}
 main .aegis-home aside.homeActions{display:flex;width:46%;justify-content:center;gap:.4cqw;bottom:4.7%;left:1.4%}
@@ -1288,7 +1288,7 @@ function eventSound(id){
 }
 function playCall(slot,priority=1){
  if(!ac||muted||busy||platformMuted||document.hidden)return
- if(priority>=3)speakLine(typeof slot==='string'&&slot.startsWith('moves')?2+Number(slot.slice(5))%2:1);battleSound(priority>=3?'entrance':'warning',1.25,priority>=3?.8:1.08,'herald')
+ if(String(slot).startsWith('aid'))hush();else if(priority>=3)speakLine(typeof slot==='string'&&slot.startsWith('moves')?2+Number(slot.slice(5))%2:1);battleSound(priority>=3?'entrance':'warning',1.25,priority>=3?.8:1.08,'herald')
 }
 
 let openingTime=0,openingLast=0
@@ -1528,7 +1528,7 @@ function apotheosis(s,second){
  g.restore()
 }
 
-const nave=loadArt('aegis/nave.webp')
+const arcade=loadArt('aegis/arcade.webp');const nave=loadArt('aegis/nave.webp')
 const fort=loadArt('aegis/storm_citadel.webp'),realmsArt=loadArt('aegis/gothic_realms.webp')
 const field=document.createElement('canvas')
 field.width=1280;field.height=720
@@ -2991,6 +2991,22 @@ function weaponMotion(i,u,w,color){
  }
  g.stroke();g.shadowBlur=0;g.strokeStyle='#fff4c9';g.lineWidth=.9;g.stroke();g.restore()
 }
+// Composite the high-detail hero side once at the actual canvas resolution.
+let courtView
+function paintCourt(){
+ if(!courtView||courtView.width!==c.width){
+  courtView=document.createElement('canvas')
+  courtView.width=c.width;courtView.height=c.height
+  const b=courtView.getContext('2d'),w=c.width,h=c.height
+  b.imageSmoothingQuality='high'
+  b.drawImage(arcade,0,0,h,h)
+  const mask=b.createLinearGradient(w*.47,0,h,0)
+  mask.addColorStop(0,'#fff');mask.addColorStop(1,'#fff0')
+  b.globalCompositeOperation='destination-in';b.fillStyle=mask;b.fillRect(0,0,w,h)
+  b.globalCompositeOperation='destination-over';b.drawImage(fort,0,0,w,h)
+ }
+ g.drawImage(courtView,0,0,1280,720)
+}
 
 function prepareArt(){fitPixels();window.addEventListener('resize',fitPixels);
  heroes=wardrobe(atlasFrames(sheets[0],3,4),atlasFrames(sheets[5],3,4))
@@ -4230,9 +4246,9 @@ function drawEntrance(){if(p.scene.enemy)return proclamation(p.scene.age);
  g.drawImage(im,-im.width*k/2-500*Math.max(0,1-s*3)**3,-im.height*k/2,im.width*k,im.height*k)
  g.translate(535,0)
  rect(-265,-126,530,2,c);rect(-265,125,530,2,c)
- label(enemy?tr('神 獸 降 臨','BOSS'):tr('英 雄 共 鳴','RESONANCE'),0,-56,40,c)
+ label(enemy?tr('神 獸 降 臨','BOSS'):tr('英雄共鳴 · 援戰 10 秒','RESONANCE · 10s'),0,-56,40,c)
  label(enemy?beasts[stage]:generals[deputy],0,47,english?46:76,'white')
- label(enemy&&s<1.6?tr(...entryLines[stage]):enemy?roster[stage][2]:tr('援戰 10 秒','10s support'),0,102,29,'#ffe69c')
+ label(enemy&&s<1.6?tr(...entryLines[stage]):enemy?roster[stage][2]:tr('援軍到！我來助陣！','Reinforcements! I’m here to help!'),0,102,29,'#ffe69c')
  g.restore()
 }
 function summonSupport(){
@@ -4729,7 +4745,7 @@ if(mode==='forge'){g.drawImage(fort,0,0,1280,720);sprite(0,640,355,354,1);return
 const battle=!['home','train','select','roster','calendar','growth','online','videoGift','settings','players'].includes(mode)
 const cx=battle?p.x-640:0,cy=battle?p.y-360:0
 g.save()
-if(battle)vista(cx,cy);else g.drawImage(fort,0,0,1280,720)
+if(battle)vista(cx,cy);else if(mode==='home')paintCourt();else g.drawImage(fort,0,0,1280,720)
 g.restore()
 if(battle)weather(t,cx,cy);else wind(0)
 if(!battle){
@@ -4876,6 +4892,6 @@ function icon(index,paint){
  paint(path);sprites[index]=im
 }
 icon(5,d=>{d('M50 0L83 41 50 100 17 41Z','#0c495e','#fcd784');d('M50 9L68 40 50 90 32 40Z','#57f1e4','#cefffa');d('M50 10L50 90 68 40Z','#258fbc')})
-Promise.all([nave.decode(),fort.decode(),realmsArt.decode(),...sheets.map(x=>x.decode())]).then(()=>{prepareArt();boot()})
+Promise.all([arcade.decode(),nave.decode(),fort.decode(),realmsArt.decode(),...sheets.map(x=>x.decode())]).then(()=>{prepareArt();boot()})
 
 </script></html>
