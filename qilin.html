@@ -2638,16 +2638,32 @@ function castMain(a,r,m,unit=p,who=hero){
  const power=(1+.15*unit.stats.stars)*(who===3?1.1:1)*(22+a*10)*(kills>=m[1]?1.5:1)
  const shade=hues[who]
  if(who===3){
- if(!foes.some(e=>D(e,unit)<r))return
+ const finisher=unit.halberdHits===2
+ const reach=r+25+5*a+(finisher?82:0)
+ if(!foes.some(e=>e.h>0&&!(e.hidden>t)&&D(e,unit)<reach))return
+ unit.halberdHits=finisher?0:(unit.halberdHits||0)+1
  unit.swing=t;unit.look=unit.face
- unit.cd[0]=who===3?delay*.96:delay
+ unit.cd[0]=delay*.86
  sweep(2400,140,.32,.31)
  cue('halberd',205,52,.32,.11)
- effect(unit,'glaive',r,shade,.37,t*4)
- for(const e of foes)if(D(e,unit)<r)damage(e,power,unit.stats)
+ effect(unit,'glaive',reach,shade,.37,t*4)
+ if(finisher){
+  battleSound('crush',.24,.82)
+  effect(unit,'ring',reach,'#ffe593',.34)
+ }
+ for(const e of foes){
+  const d=D(e,unit)
+  if(d>=reach||e.h<=0||e.hidden>t)continue
+  damage(e,power*(finisher?1.75:1.17)*(d<145?1.18:1),unit.stats)
+  if(finisher&&e!==boss&&d>145&&e.h>0){
+   const pull=(d-145)/d
+   e.x+=(unit.x-e.x)*pull;e.y+=(unit.y-e.y)*pull
+   e.slow=Math.max(e.slow||0,t+.65)
+  }
+ }
  return
  }
- let target,range=who===1?570:who===0?370:510
+ let target,range=who===1?570:who===0?370:who===2?620+20*a:510
  for(const e of foes){if(e.hidden>t||e.h<=0)continue;let d=D(e,unit);if(d<range){range=d;target=e}}
  if(!target)return
  const angle=Math.atan2(target.y-unit.y,target.x-unit.x)
@@ -2698,16 +2714,21 @@ function castMain(a,r,m,unit=p,who=hero){
  effect(unit,'wind',r-12+(realm&&unit.stats.stars===4?32:0),shade,1.02)
  Object.assign(fx[fx.length-1],{vx:650*Math.cos(angle),vy:650*Math.sin(angle),hit:new Set(),power})
  }else{
- unit.cd[0]=delay*.94
+ unit.cd[0]=delay*.84
  cue('ray',1540,130,.22,.065,'triangle')
- const length=580+20*a
- for(const dir of [angle,angle+Math.PI]){
+ const length=620+20*a
+ for(const dir of [angle,angle+Math.PI,angle+Math.PI/2,angle-Math.PI/2]){
  effect(unit,'ray',length,shade,.27,dir)
  }
  const cos=Math.cos(angle),sin=Math.sin(angle)
  for(const e of foes){
  const x=e.x-unit.x,y=e.y-unit.y
- if(Math.abs(x*cos+y*sin)<length&&Math.abs(y*cos-x*sin)<(e.k===4?87:45)+a*4+(kills>=20?18:0))damage(e,power*1.04,unit.stats)
+ const along=Math.abs(x*cos+y*sin),across=Math.abs(y*cos-x*sin)
+ const width=(e.k===4?94:54)+a*5+(kills>=20?18:0)
+ if(Math.max(along,across)<length&&Math.min(along,across)<width){
+  const center=Math.max(along,across)<width
+  damage(e,power*(center?1.78:e===boss?1.56:1.29),unit.stats)
+ }
  }
  }
 }
@@ -3624,6 +3645,14 @@ function beginUlt(){
  cue('musou',140+hero*28,950,.62,.13,'triangle')
  sweep(5800,240,.68,.26)
 }
+// Open a short damage window once per cast, still subject to the boss guard cap.
+function warriorImpact(u){
+ if(u.breached||!boss||boss.guardAt==null||boss.immune>t||boss.hidden>t)return
+ u.breached=true
+ boss.opening=Math.min(.25,boss.opening+(u.second?.036:.021))
+ boss.exposed=t+2
+ effect(boss,'ring',148,hues[hero],.42)
+}
 function advanceUlt(dt){
  const u=p.ult
  u.age+=dt
@@ -3643,12 +3672,13 @@ function advanceUlt(dt){
      if(e.h<=0||d>785)continue
      if(e!==boss){
        if(hero===1){e.x+=(p.x-e.x)*.18;e.y+=(p.y-e.y)*.18}
-       if(hero===2&&first){e.x+=(e.x-p.x)*110/(d||1);e.y+=(e.y-p.y)*110/(d||1)}
+       if(hero===2&&first&&d<640){e.frozen=t+1.25;e.x+=(e.x-p.x)*110/(d||1);e.y+=(e.y-p.y)*110/(d||1)}
        if(hero===0||hero===6)e.frozen=t+(hero===6?3:1)
      }
      if(hero===9&&e!==boss)e.frozen=t+1.6
      if(hero===10&&e===boss)damage(e,power*.35)
-     const extra=(hero===5&&e===boss)||(hero===3&&d<300)?1.4:1
+     if((hero===2||hero===3)&&e===boss)warriorImpact(u)
+     const extra=hero===3?(d<300?1.55:1.12):hero===2&&e===boss?1.32:hero===5&&e===boss?1.4:1
      damage(e,power*extra)
    }
    if(hero===11)recoverHP(.035*p.max)
@@ -3828,7 +3858,7 @@ function resonanceHUD(){
 const secondNames=['青龍裂天','銀槍七絕','崩山震岳','天魔誅滅','金烏墜世','落日穿星','萬里冰葬','冥府噬魂','帝劍天裁','太平天劫','赤瞳弒神','鳳凰于飛']
 const secondEnglish=['Jade Skycleaver','Seven Spears','Mountain Breaker','Demon Execution','Falling Suns','Star Piercer','Glacial Ruin','Soul Eclipse','Imperial Verdict','Celestial Reckoning','Crimson Fang','Phoenix Ascending']
 const secondName=i=>tr(secondNames[i],secondEnglish[i])
-const ultimatePower=()=>(realm&&p.stats.stars===4&&hero<8?[310,315,325,338,345,355,370,385]:[165,170,178,205,232,258,310,365,435,510,600,720])[hero]*(1+.15*p.stats.stars)*(1+p.stats.awake*.002)
+const ultimatePower=()=>(realm&&p.stats.stars===4&&hero<8?[310,315,415,435,345,355,370,385]:[165,170,235,260,232,258,310,365,435,510,600,720])[hero]*(1+.15*p.stats.stars)*(1+p.stats.awake*.002)
 function prepareSecond(u){
  const targets=foes.filter(e=>e.h>0&&D(p,e)<=850&&!(e.hidden>t))
  const focus=targets.includes(boss)?boss:targets.sort((a,b)=>b.h-a.h)[0]||p
@@ -3851,8 +3881,8 @@ function prepareSecond(u){
      if(Math.abs((x-u.x)*Math.sin(a)-(y-u.y)*Math.cos(a))<95)hit(.53+i*.17,.1)
     }
     hit(1.68,near<100?.4:1);break
-   case 2:hit(.48+d/900,1);break
-   case 3:hit(.62,.18);hit(1.44,near<260?1.22:.82);break
+   case 2:hit(.48+d/900,.84);hit(1.66,e===boss?.92:.61);break
+   case 3:hit(.62,.24);hit(1.05,.32);hit(1.44,near<260?1.37:.96);break
    case 4:
     for(let i=0;i<5;i++)if(Math.abs(x-(i-2)*265)<220)hit(.55+i*.19,.35)
     hit(1.56,.95);break
@@ -3885,6 +3915,7 @@ function strikeSecond(u){
     e.x+=(p.x+u.x-e.x)*.42;e.y+=(p.y+u.y-e.y)*.42
    }
   }
+  if((hero===2||hero===3)&&e===boss)warriorImpact(u)
   damage(e,amount)
   cue('secondImpact',170+hero*53,48,.25,.13,'triangle',.12)
  }
@@ -3948,11 +3979,21 @@ function drawSecond(u){
     crystal(0,-r,38+i%4*14,c)
    }
   }
-  burst(0,0,.48,400,'#ffefab');break
+  burst(0,0,.48,400,'#ffefab')
+  const width=48*Math.sin(Math.PI*progress(1.42,.48))
+  if(width>0)for(let j=0;j<4;j++){
+   g.rotate(tau/4);rect(0,-width,810,2*width,c);rect(0,-width*.28,810,.56*width,'#fffce3')
+  }
+  break
  }
  case 3:{
   g.translate(x,y);const q=progress(.82,.62)
   seal(325-240*q,c,-s*4)
+  if(s>.76&&s<1.46){
+   g.save();g.rotate(s*9)
+   for(let j=0;j<3;j++){g.rotate(tau/3);arcBlade(390-225*q,.62,54,gold)}
+   g.restore()
+  }
   for(const dir of [-1,1]){
    g.save();g.scale(dir,1);g.rotate(.88);g.translate(120-(1-q)*740,0)
    lance(910,62,c)
