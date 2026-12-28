@@ -448,7 +448,7 @@ function giftDialog(){
    jingle();menu()
    return
   }
-  if(code&&edition==='preview'&&code===''){
+  if(code&&['preview','github'].includes(edition)&&code==='VIIP000'){
    const previous=testRoster,priorGrowth=growth
    growth=growth.map(g=>({...g,level:120,plus:12}))
    testRoster=true
@@ -465,7 +465,7 @@ function giftDialog(){
    menu();jingle()
    return
   }
-  if(code&&edition==='preview'&&code===''){
+  if(code&&['preview','github'].includes(edition)&&code==='VIIP888'){
    input.blur()
    if(!window.confirm(tr('將全部武將、裝備和修行調至 Lv.1，裝備回到灰色，突破與覺醒歸零。保留所有關卡進度、已解鎖內容和現有資源，不返還已消耗的素材。確定重置？','Reset generals, gear and training to Lv.1, gray gear and zero ascension and awakening? Stages, unlocks and inventory remain. Spent materials are not refunded.')))return
    const old={growth,gear,grades,rank}
@@ -484,7 +484,7 @@ function giftDialog(){
    menu();jingle()
    return
   }
-  if(!code||edition!=='preview'||code!==''){
+  if(!code||!['preview','github'].includes(edition)||code!=='VIIP999'){
    out.style.color=''
    out.textContent=tr('禮包碼無效，請確認後再試。','Invalid code. Please try again.')
    return
