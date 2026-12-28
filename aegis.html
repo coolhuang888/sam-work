@@ -1187,7 +1187,7 @@ function speakLine(i){
 function mixOpening(){
  if(muted||busy||platformMuted||document.hidden||mode==='home')hush()
  for(const track of [overture,oracle]){
- if(mode!=='intro'||!started||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
+ if(mode!=='intro'||busy||platformMuted||document.hidden||(track===oracle?muted:!musicOn)){track.pause();continue}
  if(track.paused&&openingTime<11.9){track.currentTime=openingTime;track.play().catch(()=>{})}
  }
 }
@@ -1198,7 +1198,7 @@ function opening(){
 }
 function skipIntro(){if(mode==='intro'){oracle.pause();overture.pause();menu()}}
 function introFrame(now){
- if(started&&!document.hidden&&openingLast)openingTime+=Math.min(.15,(now-openingLast)/1000)
+ if(!document.hidden&&openingLast)openingTime+=Math.min(.15,(now-openingLast)/1000)
  openingLast=now
  const s=openingTime
  if(s>=12){skipIntro();return}
@@ -1247,7 +1247,7 @@ function introFrame(now){
  }
  function label(str,h,size,color){g.fillStyle=color;g.textAlign='center';g.font='bold '+size+'px Georgia,serif';g.shadowColor='#000';g.shadowBlur=9;g.fillText(str,640,h,1080)}
  g.globalAlpha=1-reveal
- label(!started?tr('點擊播放序章','Tap to play'):s<3.8?tr('鐘聲響起，群星隕落。','The bells toll. The stars fall.'):tr('深淵之門，再度開啟。','The abyss opens once more.'),604,31,'#fff1cb')
+ label(s<3.8?tr('鐘聲響起，群星隕落。','The bells toll. The stars fall.'):tr('深淵之門，再度開啟。','The abyss opens once more.'),604,31,'#fff1cb')
  g.globalAlpha=reveal;g.save();g.translate(640,262);g.scale(.68+reveal*.32,.68+reveal*.32)
  for(let i=0;i<36;i++){g.rotate(tau/36);rect(122,0,i%3?13:44,2,'#d3a154')}
  circle(0,0,114,'#f9dc9e',2);circle(0,0,106,'#875929',4)
