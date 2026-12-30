@@ -3,11 +3,11 @@
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
  if(!ctx)return
  canvas.id='radiance';canvas.setAttribute('aria-hidden','true');stage.append(canvas)
- const reduced=matchMedia('(prefers-reduced-motion: reduce)'),hits=[],tau=Math.PI*2
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),lite=typeof emberLite==='function'&&emberLite(),hits=[],tau=Math.PI*2
  const colors=['','255,212,126','255,165,74','125,246,214','255,180,144','255,93,28','225,118,255','243,182,96','169,228,255','255,237,163','255,111,51']
  let pending=0,wizard=false,w,h,last=0,mode='',color,chapter,focus,stamp=0,scene
  const motes=Array.from({length:65},()=>[Math.random(),Math.random(),Math.random(),Math.random()*tau])
- const sparks=[],textures=new Map(),limit=matchMedia('(pointer:coarse)').matches?72:128
+ const sparks=[],textures=new Map(),limit=lite?25:128
  function texture(color){
   if(textures.has(color))return textures.get(color)
   const tile=document.createElement('canvas');tile.width=tile.height=24
@@ -18,11 +18,12 @@
  window.emberSparks=(x,y,size,color,count,delay=0)=>{
   if(reduced.matches||mode!=='field')return
   const start=performance.now()+delay,img=texture(color)
-  count=Math.min(count,limit===72?18:28,limit-sparks.length)
+  count=Math.max(0,Math.min(count,lite?9:28,limit-sparks.length))
   for(let j=0;j<count;j++){
    const angle=tau*j/count,dist=size*(.35+.6*Math.random())
    sparks.push({x,y,dx:Math.cos(angle)*dist,dy:Math.sin(angle)*dist,img,start,life:300+Math.random()*280,r:Math.max(4,size*.106)})
   }
+  wake()
  }
  function paintSparks(now){
   for(let i=sparks.length-1;i>=0;i--){
@@ -37,10 +38,15 @@
  }
  function resize(){
   w=stage.clientWidth;h=stage.clientHeight
-  const d=Math.min(devicePixelRatio,1.5,1700/w,matchMedia('(pointer:coarse)').matches?1100/w:Infinity)
+  const d=Math.min(devicePixelRatio,lite?.8:1.5,(lite?720:1700)/Math.max(1,w),(lite?405:1000)/Math.max(1,h))
   canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0)
  }
  new ResizeObserver(resize).observe(stage);resize()
+ function canPaint(){return !wizard&&!document.hidden&&!reduced.matches&&mode!=='pause'&&(!lite||hits.length>0||sparks.length>0)}
+ function sleep(){if(pending)cancelAnimationFrame(pending);pending=0;last=0;ctx.clearRect(0,0,w,h);canvas.style.display='none'}
+ function wake(){if(!canPaint())return;canvas.style.display='';if(!pending)pending=requestAnimationFrame(tick)}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){hits.length=0;sparks.length=0;sleep()}else scan()})
+ reduced.addEventListener?.('change',()=>{if(canPaint())wake();else sleep()})
  function scan(){
   const arena=app.querySelector('#arena'),rare=app.querySelector('.rareShow,.drawRitual'),forge=app.querySelector('.forgeCinema')
   chapter=arena?Number(arena.className.match(/scene-(\d+)/)?.[1]):0
@@ -49,15 +55,13 @@
   focus=app.querySelector('.drawCore,.ritualMagic,.forgeResultCard,.forgeRuneCircle,.revealedRare .prizeArt')
   // The introduction, home and wizard have their own effects. Suspend the duplicate canvas pass.
   const localFX=app.inert||!!app.querySelector(".summonRitual,.drawRitual,#main")
-  if(localFX!==wizard){
-   wizard=localFX;canvas.style.display=wizard?"none":""
-   if(wizard)ctx.clearRect(0,0,w,h)
-   else if(!pending)pending=requestAnimationFrame(tick)
-  }
+  wizard=localFX
+  if(wizard||mode==='pause'){hits.length=0;sparks.length=0}
   const next=rare||forge
   if(scene!==next){stamp=performance.now();scene=next}
   canvas.style.zIndex=forge?'301':rare?'99':'19'
   if(!arena){hits.length=0;sparks.length=0}
+  if(canPaint())wake();else sleep()
  }
  new MutationObserver(scan).observe(app,{childList:true,attributes:true,attributeFilter:["inert"]});scan()
  function glow(x,y,r,c,a){
@@ -67,9 +71,9 @@
  }
  function line(x,y,X,Y,c,l){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()}
  window.emberImpact=(x,y,s,kind,dir=1)=>{
-  if(reduced.matches||!Number.isFinite(x+y+s))return
+  if(reduced.matches||document.hidden||mode!=='field'||!Number.isFinite(x+y+s))return
   hits.push({x,y,s,kind,dir,t:performance.now(),c:({fire:'255,95,24',root:'149,255,88',ward:'103,240,255',storm:'185,117,255',shot:'255,208,93',blade:'255,232,170'})[kind]})
-  if(hits.length>12)hits.shift()
+  if(hits.length>(lite?4:12))hits.shift();wake()
  }
  function impact(o,u){
   const {x,y,s,c,kind,dir}=o,f=1-u,r=s*(.12+.83*(1-f*f))
@@ -80,7 +84,7 @@
   if(kind==='blade'){
    ctx.rotate(-.7);ctx.beginPath();ctx.moveTo(-r,-r*.35);ctx.quadraticCurveTo(0,r*.25,r,-r*.26);ctx.quadraticCurveTo(0,r*.51,-r,-r*.35);ctx.fillStyle='rgba(255,246,208,'+f*f+')';ctx.fill()
   }
-  for(let i=0;i<22;i++){
+  for(let i=0;i<(lite?8:22);i++){
    const a=i*2.4,d=r*(.44+(i%7)*.134),X=Math.cos(a)*d,Y=Math.sin(a)*d*.8+s*u*u*.26
    line(X,Y,X+Math.cos(a)*s*f*.21,Y+Math.sin(a)*s*f*.21,'rgba('+c+','+f+')',1+i%3*.6)
   }
@@ -88,16 +92,15 @@
  }
  function tick(now){
   pending=0
-  if(wizard)return
-  pending=requestAnimationFrame(tick)
-  if(now-last<(hits.length||sparks.length?15:32))return
+  if(!canPaint()){sleep();return}
+  if(now-last<(lite?33:hits.length||sparks.length?16:48)){wake();return}
   last=now;ctx.clearRect(0,0,w,h)
-  if(reduced.matches||mode==='pause'||!w||!h)return
+  if(!w||!h){wake();return}
   ctx.globalCompositeOperation='lighter'
   const t=now*.001,rite=mode==='rite'||mode==='forge'||mode==='magic',quiet=mode==='menu',snow=chapter===8
   let x=w*.5,y=h*.46
   if(rite&&focus){const a=center(focus);x=a.x;y=a.y}
-  if(rite){
+  if(!lite&&rite){
    const elapsed=(now-stamp)/1000
    glow(x,y,h*.46,color,.13+.05*Math.sin(t*4))
    ctx.save();ctx.translate(x,y);ctx.rotate(t*.11)
@@ -108,11 +111,11 @@
    }
    ctx.restore()
    if(elapsed<1&&mode!=='magic'){ctx.strokeStyle='rgba('+color+','+(.45*(1-elapsed))+')';ctx.beginPath();ctx.arc(x,y,h*(.09+.55*elapsed),0,tau);ctx.stroke()}
-  }else if(!quiet){
+  }else if(!lite&&!quiet){
    glow(w*.64,h*.05,h*.58,color,.105+.03*Math.sin(t))
    if(chapter)glow(w*(.5+.32*Math.sin(t*.39)),h*.54,h*.29,color,.085)
   }
-  for(let i=0;i<(quiet?12:rite?65:chapter?24:40);i++){
+  for(let i=0;i<(lite?0:quiet?8:rite?40:chapter?18:24);i++){
    const [a,b,d,e]=motes[i],v=(b+t*(.024+d*.054))%1
    let X=w*a+Math.sin(t+e)*h*.028,Y=(snow?v:1-v)*h
    if(rite){const r=h*(.14+v*.42),ang=e+t*(.23+d*.53);X=x+r*Math.cos(ang);Y=y+r*Math.sin(ang)*.74}
@@ -124,6 +127,7 @@
   }
   paintSparks(now)
   for(let i=hits.length-1;i>=0;i--){const u=(now-hits[i].t)/550;if(u>=1)hits.splice(i,1);else if(u>=0)impact(hits[i],u)}
+  if(canPaint())wake();else sleep()
  }
- if(!wizard)pending=requestAnimationFrame(tick)
+ if(canPaint())wake();else sleep()
 })()

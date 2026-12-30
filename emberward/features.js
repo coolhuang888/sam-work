@@ -79,7 +79,7 @@ function toggleAutoBattle(){
 }
 let autoBattleTimer=null
 function scheduleAutoBattle(){
- if(!g?.auto||!autoBattleUnlocked()||g.autoBusy||autoBattleTimer!==null)return
+ if(!g?.auto||!autoBattleUnlocked()||g.autoBusy||autoBattleTimer!==null||document.hidden||lock||$('box'))return
  const battle=g
  autoBattleTimer=setTimeout(()=>{autoBattleTimer=null;if(g!==battle){scheduleAutoBattle();return}void stepAutoBattle(battle).catch(err=>{console.error('Auto battle stopped',err);if(g===battle){g.auto=false;if(!lock)draw()}})},220)
 }
@@ -123,7 +123,7 @@ function autoChoice(){
  return best
 }
 async function stepAutoBattle(battle){
- if(!autoBattleActive(battle)){if(g===battle&&battle.auto&&!battle.finished)scheduleAutoBattle();return}
+ if(!autoBattleActive(battle))return
  battle.autoBusy=true
  try{
   if(battle.discard){

@@ -190,7 +190,7 @@ function loadSceneImage(url,priority='low'){
    if(!ok&&sceneImages.get(url)===record)sceneImages.delete(url)
    // Keep a small working set of decoded images, not all ten chapters.
    for(const [key,item] of sceneImages){
-    if(sceneImages.size<=5)break
+    if(sceneImages.size<=(typeof emberLite==='function'&&emberLite()?2:5))break
     if(item.ready&&key!==url)sceneImages.delete(key)
    }
    resolve(ok)
@@ -231,7 +231,7 @@ function transitionScene(url,render){
   if(active)return render()
  })
 }
-function home(){if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
+function home(){if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
 function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
 function launch(i){return launchConfirmed(i)}
 function launchConfirmed(i){if(!Number.isInteger(i)||i<0||i>=stages.length||(!testActive()&&i>p.stars.length))return;return intro(false,i)}
@@ -311,7 +311,7 @@ function startBattle(i,test=false){
 }
 function begin108(i,test=false){if(!test&&!attemptsLeft(i)){g=null;return renderIntro(test,i)}let physical=physicalPile();for(let j=physical.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[physical[j],physical[k]]=[physical[k],physical[j]]}
 for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){if(j>=physical.length)break;let k=physical.findIndex((card,k)=>k>=j&&card.i===id);if(k>=0)[physical[j],physical[k]]=[physical[k],physical[j]]}
-g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,commandReadyRound:0,auto:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function')warmSceneChapter(i)}
+g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,commandReadyRound:0,auto:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function'&&!(typeof emberLite==='function'&&emberLite()))warmSceneChapter(i)}
 
 function help(){if(lock)return
  const steps=[
@@ -356,6 +356,7 @@ const auraPhases=new WeakMap()
 let auraSequence=0
 function rankAura(u){
  const q=unitRank(u)
+ const lite=typeof emberLite==='function'&&emberLite()
  if(!auraPhases.has(u))auraPhases.set(u,(++auraSequence*.731)%13)
  const clock=typeof performance!=='undefined'?performance.now()/1000:0
  const phase=-(clock+auraPhases.get(u))
@@ -364,10 +365,10 @@ function rankAura(u){
  const arcs='<g class="auraOrbit">'+circle(68,'stroke-width="1.7" stroke-dasharray="19 8 3 8" opacity=".94"')+'<path d="M80 10A70 70 0 0 1 143 50M80 150A70 70 0 0 1 17 110" stroke-width="2.8" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'+marks+'</g>'
  const inner=q>=1?'<g class="auraCounter">'+circle(52,'stroke-width="1.2" stroke-dasharray="'+(q>=3?'6 4 1 5':'21 9')+'" opacity=".85"')+(q>=2?'<path d="M80 28 125 106 35 106Z M80 132 35 54 125 54Z" stroke-width=".9" opacity=".7" vector-effect="non-scaling-stroke"/>':'')+(q>=4?circle(36,'stroke-width="1" stroke-dasharray="2 4" opacity=".8"'):'')+'</g>':''
  const crown=q>=4?'<g class="auraCrown">'+circle(77,'stroke-width="1.2" stroke-dasharray="10 9"')+range(q===5?8:4).map(j=>'<path transform="rotate('+j*(q===5?45:90)+' 80 80)" d="M80 1 84 8 80 15 76 8Z" fill="currentColor" stroke="none"/>').join('')+'</g>':''
- const particles=q>=3?'<span class="auraMotes auraQ'+q+'" aria-hidden="true" style="--aura-delay:'+phase.toFixed(3)+'s">'+range(q===5?6:q===4?4:3).map((j,_,a)=>'<i style="--mote-x:'+Math.round(12+j*76/(a.length-1))+'%;--mote-phase:'+(-j*.51)+'s;--mote-drift:'+((j%2?-1:1)*(2+j%3))+'px"></i>').join('')+'</span>':''
- return '<span class="qualityAura auraQ'+q+'" aria-hidden="true" style="--aura-delay:'+phase.toFixed(3)+'s"><svg viewBox="0 0 160 160" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">'+circle(72,'stroke-width="1.5" opacity=".75"')+arcs+inner+crown+'</svg></span>'+particles
+ const particles=q>=3&&!lite?'<span class="auraMotes auraQ'+q+'" aria-hidden="true" style="--aura-delay:'+phase.toFixed(3)+'s">'+range(q===5?6:q===4?4:3).map((j,_,a)=>'<i style="--mote-x:'+Math.round(12+j*76/(a.length-1))+'%;--mote-phase:'+(-j*.51)+'s;--mote-drift:'+((j%2?-1:1)*(2+j%3))+'px"></i>').join('')+'</span>':''
+ return '<span class="qualityAura auraQ'+q+(lite?' liteAura':'')+'" aria-hidden="true" style="--aura-delay:'+phase.toFixed(3)+'s"><svg viewBox="0 0 160 160" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">'+circle(72,'stroke-width="1.5" opacity=".75"')+arcs+inner+crown+'</svg></span>'+particles
 }
-function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" >'+rankAura(u)+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
+function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" data-actor="'+[u.i,u.e,unitRank(u)].join(':')+'" >'+rankAura(u)+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
 function unitStamp(u){return u?[u.i,u.e,effectiveAttack(u),u.h,u.s,u.q,!!u.root,!!u.burn,!!(u.ice||u.iced||u.frozen)].join('|'):''}
 function board(){return range(27).map(k=>{let u=at(k);return '<button aria-label="Tile '+k+'" onclick="tile('+k+')" id="k'+k+'" class="cell '+(!row(k)?'off':k%9<2?'home':k%9>=7?'away':'')+(legal(k)?' lit':'')+'" '+(!row(k)?'disabled':'')+' data-pose="'+unitStamp(u)+'">'+(u?unitMarkup(u):'')+'</button>'}).join('')}
 function refreshTiles(){
@@ -377,7 +378,16 @@ function refreshTiles(){
   cell.classList.remove('cast-on','flash','aim')
   cell.classList.toggle('lit',!!legal(k))
   if(cell.dataset.pose===stamp)continue
-  cell.innerHTML=u?unitMarkup(u):''
+  // A hit/status change must not destroy the moving sprite or restart idle animation.
+  const unit=cell.firstElementChild
+  if(u&&unit?.dataset?.actor===[u.i,u.e,unitRank(u)].join(':')&&unit.querySelector){
+   const set=(sel,value)=>{const el=unit.querySelector(sel);if(el&&el.textContent!==String(value))el.textContent=value}
+   set('.stat.atk',effectiveAttack(u));set('.stat.hp',u.h)
+   set('.ability',(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':''))
+   for(const [selector,active,markup] of [['.aegis',!!u.s,()=>'<i class="aegis"></i>'],['.roots',!!u.root,vines],['.burning',!!u.burn,flames]]){
+    const old=unit.querySelector(selector);if(active&&!old)unit.insertAdjacentHTML('beforeend',markup());else if(!active&&old)old.remove()
+   }
+  }else cell.innerHTML=u?unitMarkup(u):''
   cell.dataset.pose=stamp
  }
 }
@@ -394,7 +404,7 @@ const arena=$('arena')
 if(arena && arena.battleState===g && arena.parentNode===app){
  if(arena.lastTop!==topHTML){arena.querySelector('.top').innerHTML=topHTML;arena.lastTop=topHTML}
  refreshTiles()
- if(!lock||arena.lastHint!==hint){$('hint').innerHTML=hint;arena.lastHint=hint}
+ if(arena.lastHint!==hint){$('hint').innerHTML=hint;arena.lastHint=hint}
  if(arena.lastBottom!==bottomHTML){
  arena.lastBottom=bottomHTML
  const fragment=document.createElement('template')
@@ -404,8 +414,9 @@ if(arena && arena.battleState===g && arena.parentNode===app){
  if(skill.className!==nextSkill.className)skill.className=nextSkill.className
  skill.setAttribute('aria-pressed',nextSkill.getAttribute('aria-pressed'))
  for(const selector of ['.mana','.commanderStatus'])bottom.querySelector(selector).textContent=fragment.content.querySelector(selector).textContent
- bottom.querySelector('.handFrame').replaceWith(fragment.content.querySelector('.handFrame'))
- bottom.lastElementChild.replaceWith(fragment.content.lastElementChild)
+ const hand=bottom.querySelector('.handFrame'),nextHand=fragment.content.querySelector('.handFrame')
+ if(hand.innerHTML!==nextHand.innerHTML)hand.replaceWith(nextHand)
+ if(bottom.lastElementChild.innerHTML!==fragment.content.lastElementChild.innerHTML)bottom.lastElementChild.replaceWith(fragment.content.lastElementChild)
  }
  for(let side=0;side<2;side++){
   const hp=$('hero'+side).querySelector('b'),label='♥ '+g.hp[side]
@@ -414,9 +425,9 @@ if(arena && arena.battleState===g && arena.parentNode===app){
 }else{
  app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+sceneArt(g.i)+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
  const mounted=$('arena');if(mounted)mounted.battleState=g
-};if($('handRail'))$('handRail').scrollLeft=scroll;if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
+};if($('handRail')&&$('handRail').scrollLeft!==scroll)$('handRail').scrollLeft=scroll;if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
 function hurt(u,n){if(!g.units.includes(u))return;if(g.i===69&&g.round%2===0&&u.e&&select>=0)n=Math.max(0,n-2);if(u.first&&u.i===0&&n>0){n=Math.max(0,n-1);showAbility(u,'base')}u.first=false;n=rankIncoming(u,n);let x=Math.min(n,u.s),oldHP=u.h;u.s-=x;if(u.e&&x&&!u.s)inc('shields');u.h-=n-x;if(u.h<=0)fallen(u);else rankHurt(u,oldHP);effect('k'+u.k,'−'+(n-x));sound(180,.18,40)}
-async function tile(k){if((g.auto&&!g.autoBusy)||lock)return;let u=at(k);if(!legal(k)){if(u)$('hint').innerHTML=cardHint(u.i,u);return}
+async function tile(k){if((g.auto&&!g.autoBusy)||lock)return;let u=at(k);if(!legal(k)){if(u){$('hint').innerHTML=cardHint(u.i,u);$('arena').lastHint=null}return}
  let i=select<0?-2:g.hand[select],q=select<0?0:handRank(select)
  uiCue('place')
  if(i===-2)dialogue.cue(g.hero,[1,2],4)

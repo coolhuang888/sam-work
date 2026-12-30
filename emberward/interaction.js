@@ -146,13 +146,13 @@ document.addEventListener('pointermove',e=>{
  const a=d.card.children[j],b=d.ghost.children[j]
  b.style.fontSize=getComputedStyle(a).fontSize
  if(a.tagName==='SPAN')Object.assign(b.style,{position:'absolute',left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'})
- }stage.append(d.ghost);d.card.classList.add('dragging');select=d.j;from=-1;refreshTiles();$('hint').innerHTML=cardHint(g.hand[select],null,handRank(select))}
- d.ghost.style.left=a.x+'px';d.ghost.style.top=a.y+'px'
- document.querySelector('.aim')?.classList.remove('aim');locate(e)?.classList.add('aim')
+ }stage.append(d.ghost);d.card.classList.add('dragging');select=d.j;from=-1;refreshTiles();$('hint').innerHTML=cardHint(g.hand[select],null,handRank(select));const arena=$('arena');if(arena)arena.lastHint=null}
+ d.ghost.style.left='0';d.ghost.style.top='0';d.ghost.style.setProperty('transform','translate3d('+a.x+'px,'+a.y+'px,0) translate(-50%,-102%) scale(.86)','important')
+ const target=locate(e);if(d.aim!==target){d.aim?.classList.remove('aim');target?.classList.add('aim');d.aim=target}
 })
 function release(e){if(!drag||e.pointerId!==drag.id)return
  let d=drag;drag=null;if(d.mode==='scroll'){block=true;return}if(!d.ghost)return
- block=true;d.ghost.remove();d.card.classList.remove('dragging')
+ block=true;d.aim?.classList.remove('aim');d.ghost.remove();d.card.classList.remove('dragging')
  let el=e.type==='pointerup'&&locate(e);if(el){play();tile(+el.id.slice(1))}else{select=-1;draw()}}
 for(let name of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(name,release,true)
 document.addEventListener('click',e=>{if(block){block=false;e.preventDefault();e.stopImmediatePropagation()}},true)
@@ -161,7 +161,7 @@ document.addEventListener('click',buttonFeedback,true)
 function scrollHand(dir){const rail=$('handRail');rail?.scrollBy({left:dir*Math.max(80,rail.clientWidth*.60),behavior:'smooth'})}
 document.addEventListener('wheel',e=>{const rail=e.target.closest('#handRail');if(rail&&rail.scrollWidth>rail.clientWidth){e.preventDefault();rail.scrollLeft+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY}},{passive:false})
 document.addEventListener('dragstart',e=>e.preventDefault())
-for(const file of [...[0,1,2,3,4,5,6,7,12,13,14,15].map(n=>'u'+n), 'v0','v1','v3']){let asset=new Image();asset.src=file+'.webp';if(file.startsWith('v'))asset.decode?.().catch(()=>{})}
+for(const file of (typeof emberLite==='function'&&emberLite()?[]:[...[0,1,2,3,4,5,6,7,12,13,14,15].map(n=>'u'+n), 'v0','v1','v3'])){let asset=new Image();asset.src=file+'.webp';if(file.startsWith('v'))asset.decode?.().catch(()=>{})}
 
 const shieldTexture=new Image();shieldTexture.src='shield-glow.png'
 

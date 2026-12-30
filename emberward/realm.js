@@ -16,9 +16,10 @@ const battleChapter=i=>Math.max(0,Math.min(9,chap(i)))+1
 const sceneArt=i=>routesBackground[battleChapter(i)-1]
 const scenePosition=i=>[50,39,45,52,60,65,55,47,40,56][i%10]
 
-function warmSceneHome(){if(typeof Image==='undefined')return;loadSceneImage(sceneArt(Math.min(p.stars.length,99)))}
+function warmSceneHome(){if(typeof Image==='undefined'||(typeof emberLite==='function'&&emberLite()))return;loadSceneImage(sceneArt(Math.min(p.stars.length,99)))}
 function warmSceneChapter(i){
  const c=battleChapter(i)-1
+ if(typeof emberLite==='function'&&emberLite())return
  loadSceneImage('camp.webp')
  // Prioritize the next likely chapter, then the previous one.
  if(c<9)loadSceneImage(routesBackground[c+1])

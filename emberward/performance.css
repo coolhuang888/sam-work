@@ -1,0 +1,30 @@
+/* Mobile thermal budget: preserve artwork, gameplay cues and short action FX,
+   but avoid repainting ambient full-stage filters, masks and layered SVGs. */
+.ember-hidden #stage *,.ember-hidden #stage *::before,.ember-hidden #stage *::after{animation-play-state:paused!important}
+.ember-lite #radiance{mix-blend-mode:normal}
+.ember-lite #app #arena .qualityAura.liteAura :is(.auraOrbit,.auraCounter,.auraCrown){animation:none!important}
+.ember-lite #app #arena .qualityAura.liteAura>svg{filter:none}
+.ember-lite #app #arena .cell .unit[data-quality]::before{animation:none;opacity:.88;box-shadow:0 0 3px color-mix(in srgb,var(--quality-ring) 60%,transparent)}
+.ember-lite #app #arena .auraMotes{display:none}
+.ember-lite #app #arena .miniature img{animation-duration:3.6s}
+.ember-lite #app #arena .march .miniature img{animation-duration:.38s}
+.ember-lite #app #arena .cast-on .miniature img,.ember-lite #app #arena .flash .miniature img{animation-duration:.24s}
+.ember-lite #app #arena .aegis{animation:none;opacity:.8}
+.ember-lite #app #arena .burning i{animation-duration:1.15s}
+.ember-lite #app #arena .burning b{display:none}
+.ember-lite #app #arena .commanderSkill.cooldownReady .commanderStatus{animation:none}
+.ember-lite #app .commandHalo,.ember-lite #app .commandOrbit::before,.ember-lite #app .commandOrbit::after{animation:none}
+.ember-lite #app .ritualAura,.ember-lite #app .ritualGround,.ember-lite #app .ritualSeal::before,.ember-lite #app .ritualSeal::after,.ember-lite #app .ritualMagic{animation:none;mix-blend-mode:normal;filter:none}
+.ember-lite #app .ritualMage{animation-duration:7s}
+.ember-lite #app .ritualMage img{filter:none}
+.ember-lite #app .ritualMote{box-shadow:none}
+.ember-lite #app .portal .rateBadge::after,.ember-lite #app .portal .ritualAura::after{animation:none}
+.ember-lite #app .atlas .outpost:not(.marked) .mapStars span{animation:none;color:#ffe490;text-shadow:0 0 4px #ffc03b}
+.ember-lite #app .atlas .marked::before{animation-duration:2.5s}
+.ember-lite #app .supremeSigil b,.ember-lite #app .forgePrize::before,.ember-lite #app .forgePrize::after{animation:none}
+.ember-lite #app:has(#box) #arena *,.ember-lite #app:has(#box) #arena *::before,.ember-lite #app:has(#box) #arena *::after{animation-play-state:paused!important}
+.ember-lite #stage .ghost{filter:none;box-shadow:0 2px 7px #0009}
+
+.ember-lite #app .rest{backdrop-filter:none;background:radial-gradient(ellipse,#071712a8,#02090aed)}
+.ember-lite #app [inert] *,.ember-lite #app [inert] *::before,.ember-lite #app [inert] *::after{animation-play-state:paused!important}
+.ember-lite #app .forgeHeat,.ember-lite #app .forgeFlash,.ember-lite #app .forgeResultFlash{mix-blend-mode:normal}

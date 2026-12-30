@@ -10,6 +10,7 @@ function forgeMaterialLayout(n){
  })
 }
 function forgeSparks(count){
+ if(typeof emberLite==='function'&&emberLite())count=Math.ceil(count*.55)
  return Array.from({length:count},(_,j)=>'<i style="--arc:'+(j*137.508%360)+'deg;--reach:'+(20+j%9*4)+'cqh;--delay:'+(j%5*.064)+'s;--size:'+(2+j%4)+'px"></i>').join('')
 }
 function forgeSeal(){

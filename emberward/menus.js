@@ -13,7 +13,7 @@ function embellish(){
 let filterMode=0,focusID=0,editing=null
 const defaultPoolOrder=1 // rank, highest first
 const pool={quality:0,order:defaultPoolOrder,stock:0,query:'',page:0}
-const poolPageSize=120
+const poolPageSize=typeof emberLite==='function'&&emberLite()?48:120
 const deckSum=a=>a.reduce((n,v)=>n+v,0)
 function book(){
  if(!editing||editing.profile!==p||!document.querySelector('.workbench')){
@@ -100,7 +100,7 @@ function refreshPool(){
  let html=''
  for(const {i,q,n} of groups.slice(begin,end)){
   const have=q>=0,rank=' q'+q+' ',selected=rankCount(editing.rankCards,i,q)
-   html+='<div class="bundle '+rank+'" data-card="'+i+'" data-rank="'+q+'" data-stock="'+(have?n:0)+'">'+btn('<div class="art">'+img(i)+lineageCrest(i)+skillPips(i,q)+'</div><i>'+stats[i][0]+'</i><strong>'+N(i)+'</strong><span'+(troop(i)?' class="folioMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(troop(i)?compactStats(i,q):'✧ '+t('Spell','法術'))+'</span>'+(!have?'<em class="copyDeckBadge">◇</em>':''),'manage('+i+','+q+')','folio '+rank+(have?'':'reserve'))+
+   html+='<div class="bundle '+rank+'" data-card="'+i+'" data-rank="'+q+'" data-stock="'+(have?n:0)+'">'+btn('<div class="art">'+img(i).replace('<img ','<img loading="lazy" decoding="async" ')+lineageCrest(i)+skillPips(i,q)+'</div><i>'+stats[i][0]+'</i><strong>'+N(i)+'</strong><span'+(troop(i)?' class="folioMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(troop(i)?compactStats(i,q):'✧ '+t('Spell','法術'))+'</span>'+(!have?'<em class="copyDeckBadge">◇</em>':''),'manage('+i+','+q+')','folio '+rank+(have?'':'reserve'))+
    (have?'<div class="copies">'+btn('−','adjust('+i+',-1,'+q+')','',!selected)+'<div class="copyStock" title="'+t('Each rank uses real copies; max three total by name','依品質實際持有張數編入，同名合計最多三張')+'"><small>'+tr(ranks[q])+'</small><b>'+t('Owned ','持有 ')+n+t(' cards',' 張')+'</b><b class="deckCopyCount">'+t('In deck ','編入 ')+selected+' / '+Math.min(n,3)+'</b></div>'+btn('+','adjust('+i+',1,'+q+')','',!canAddRank(i,q))+'</div>':'<small>'+t('Locked','未取得')+'</small>')+'</div>'
  }
  $('hits').textContent=t(collected+' cards',collected+' 張')+' · '+t(new Set(groups.map(g=>g.i)).size+' types',new Set(groups.map(g=>g.i)).size+' 種')

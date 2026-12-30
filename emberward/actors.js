@@ -8,10 +8,10 @@ function vines(){
  }
  return '<svg class="roots" viewBox="0 0 100 110">'+strands+'</svg>'
 }
-function flames(){return '<div class="burning"><i></i><i></i>'+range(4).map(i=>'<b style="left:'+(i*26)+'%;animation-delay:-'+i*.39+'s"></b>').join('')+'</div>'}
+function flames(){const lite=typeof emberLite==='function'&&emberLite();return '<div class="burning"><i></i>'+(lite?'':'<i></i>')+range(lite?1:4).map(i=>'<b style="left:'+(i*26)+'%;animation-delay:-'+i*.39+'s"></b>').join('')+'</div>'}
 function actor(u){
- const color=tint(u.i);u={...u,i:art[u.i]??u.i}
- return '<div class="miniature m'+u.i+'" style="filter:hue-rotate('+color+'deg);--delay:-'+((performance.now()/1000+u.k*.73)%2.6)+'s">'+(postureRig[u.i]?articulated(u):'<img src="u'+u.i+'.webp" alt="">')+'</div>'+(u.s?'<i class="aegis"></i>':'')+(u.root?vines():'')+(u.burn?flames():'')
+ const color=tint(u.i),lite=typeof emberLite==='function'&&emberLite();u={...u,i:art[u.i]??u.i}
+ return '<div class="miniature m'+u.i+'" style="filter:hue-rotate('+color+'deg);--delay:-'+((performance.now()/1000+u.k*.73)%2.6)+'s">'+(!lite&&postureRig[u.i]?articulated(u):'<img src="u'+u.i+'.webp" alt="">')+'</div>'+(u.s?'<i class="aegis"></i>':'')+(u.root?vines():'')+(u.burn?flames():'')
 }
 
 // Source-pixel pivots. Rigid pieces follow the joint, never the UI or the floor.

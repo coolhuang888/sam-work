@@ -146,7 +146,7 @@ function reveal({i,q},j,interactive=false){
 }
 // The conjurer is a separate alpha sprite; only the character and arcane effects animate.
 function summonRitual(){
- const motes=Array.from({length:typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches?9:16},(_,j)=>{
+ const motes=Array.from({length:typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches?4:16},(_,j)=>{
   const left=18+(j*37%65),top=22+(j*13%63),size=.22+(j%4)*.07
   return '<i class="ritualMote" style="--px:'+left+'%;--py:'+top+'%;--sz:'+size+'cqh;--drift:'+((j%5)-2)*1.8+'cqh;--delay:-'+(j*.43)+'s;--life:'+(3.7+j%4*.64)+'s"></i>'
  }).join('')
@@ -230,7 +230,7 @@ function showSpecial(session,j){
  if(revealSession!==session)return
  const card=session.results[j],{q}=card
  session.phase='special';session.index=j
- const gold=q===5,count=gold?58:36
+ const gold=q===5,count=typeof emberLite==='function'&&emberLite()?(gold?32:20):(gold?58:36)
  const sparks=Array.from({length:count},(_,k)=>'<i class="rareSpark" style="--a:'+(k*360/count)+'deg;--travel:'+((gold?42:30)+(k%5)*5)+'cqh;--delay:'+(k%7)*.055+'s"></i>').join('')
  const majesty=gold?'<div class="goldBeams"></div><div class="goldSeal"><i></i><i></i><i></i></div><div class="goldWave"></div><div class="goldWave second"></div><div class="mythicCrown">✦</div>':'<div class="redWave"></div><div class="crimsonBeams"></div>'
  showBacks(session,true,'<div class="rareShow revealedRare q'+q+'" role="region" aria-label="'+tr(ranks[q])+'"><div class="rareAura"></div><div class="rareRays"></div>'+majesty+'<div class="rareSparks">'+sparks+'</div><div class="rareFlash"></div><div class="rareTitle"><span>'+tr(ranks[q])+'</span><small>'+(j+1)+' / '+session.results.length+'</small></div><div class="rarePerspective"><div class="rareTurn alreadyRevealed"><div class="rareFront">'+reveal(card,0)+'</div></div></div></div>')

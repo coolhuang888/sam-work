@@ -26,7 +26,7 @@ function openPrologue(replay=false){
  let frame,done=false,s=0,last=0,paused=false,ready=false,w,h,attempting=false,wasAllowed=false
  const abort=new AbortController(),opts={signal:abort.signal}
  const resize=()=>{
-  let scale=Math.min(light?1.35:1.65,devicePixelRatio,(light?1152:1720)/root.clientWidth,(light?648:990)/root.clientHeight)
+  let scale=Math.min(light?1:1.65,devicePixelRatio,(light?900:1720)/root.clientWidth,(light?506:990)/root.clientHeight)
   w=canvas.width=Math.max(1,Math.round(root.clientWidth*scale));h=canvas.height=Math.max(1,Math.round(root.clientHeight*scale))
  }
  resize()
@@ -54,9 +54,9 @@ function openPrologue(replay=false){
  // Default to sound; a browser that blocks autoplay can unlock it on any normal tap.
  root.addEventListener('click',e=>{if(!e.target.closest('.bypass'))listen()},opts)
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish()}else if((e.key==='Enter'||e.key===' ')&&!e.target.closest?.('.bypass'))listen()},{...opts,capture:true})
- document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=0;if(paused)clip.pause();else if(ready)listen()},opts)
- const particles=Array.from({length:light?96:165},()=>[Math.random(),Math.random(),Math.random(),Math.random()])
- const embers=particles.slice(0,light?48:85),halo=particles.slice(0,light?32:56)
+ document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=0;if(paused){clip.pause();cancelAnimationFrame(frame);frame=0}else if(ready&&!done){listen();frame=requestAnimationFrame(tick)}},opts)
+ const particles=Array.from({length:light?60:165},()=>[Math.random(),Math.random(),Math.random(),Math.random()])
+ const embers=particles.slice(0,light?30:85),halo=particles.slice(0,light?22:56)
  function lamp(x,y,r,a,color='255,120,26'){
   if(a<=0)return
   let grad=ctx.createRadialGradient(x,y,0,x,y,r)
@@ -72,7 +72,7 @@ function openPrologue(replay=false){
   let heat=smooth((s-1.16)/.5),pulse=1+.06*Math.sin(16*s)+.035*Math.cos(28*s)
   ctx.globalCompositeOperation='lighter'
   lamp(144,187,140,.69*heat*pulse)
-  for(let j=0;j<(light?23:37);j++){
+  for(let j=0;j<(light?15:37);j++){
    const [a,b,c,d]=particles[j],x=144+(a-.5)*103,y=190-5*(1-Math.abs(a-.5)*2),sz=heat*(1-Math.abs(a-.5)*1.4)
    const height=sz*(32+73*b)*(1+.24*Math.sin(s*(6+6*c)+d*44)),bend=height*.27*Math.sin(s*3.5+d*10),base=sz*(9+8*c)
    if(height<.1)continue
@@ -124,7 +124,7 @@ function openPrologue(replay=false){
    ctx.globalAlpha=fade*(.17+.086*layer)
    ctx.lineWidth=Math.max(.65,h*(.00085+layer*.0005))
    ctx.beginPath()
-   const count=light?96-37*layer:165-64*layer
+   const count=light?60-23*layer:165-64*layer
    for(let i=0;i<count;i++){
     const [a,b,c,d]=particles[i]
     const phase=(b+.37*layer+t*(.82+layer*.52+c*.36))%1
@@ -177,7 +177,7 @@ function openPrologue(replay=false){
  }
  function tick(ms){
   if(done)return
-  if(!paused&&(!last||ms-last>=14)){
+  if(!paused&&(!last||ms-last>=(light?33:14))){
    if(last)s+=(ms-last)/1000*PACE
    last=ms
    if(s>=TIMELINE_DURATION){finish();return}
@@ -187,12 +187,12 @@ function openPrologue(replay=false){
    wasAllowed=enabled
    paint()
   }
-  frame=requestAnimationFrame(tick)
+  if(!paused)frame=requestAnimationFrame(tick)
  }
  Promise.all(pictures.map(pic=>pic.decode().catch(()=>{}))).then(()=>{
   if(done)return
   ready=true;wasAllowed=allowed();listen()
-  frame=requestAnimationFrame(tick)
+  paused=!!document.hidden;if(!paused)frame=requestAnimationFrame(tick)
  }).catch(finish)
  setTimeout(()=>{if(!ready&&!done)finish()},6500)
 }
