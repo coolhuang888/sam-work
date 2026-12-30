@@ -1,0 +1,49 @@
+/* Emberward — commander readiness, auto tactics and the royal transmutation altar */
+#app .leaders{--info-h:calc(var(--skill-fs)*1.65 + var(--body-fs)*3.6 + 8px)}
+#app .leaders .leaderSlot .leaderInfo{grid-template-rows:auto auto minmax(0,1fr);gap:1px}
+#app .leaderTerms{font-size:calc(var(--body-fs)*.85);line-height:1.15;color:#c9b87e;white-space:normal;text-align:center}
+#app .trainTerms{font-size:.8em;color:#e8c989;text-align:center;margin:-.3em 0 .2em}
+#app .commanderSkill.cooling .commanderStatus{color:#d1b6a1;background:#301c1680}
+#app .commanderSkill.cooldownReady{border-color:#ffe3a0;box-shadow:0 0 10px #e5b85860,inset 0 0 8px #cda35435}
+#app .commanderSkill.cooldownReady .commanderStatus{color:#ffe5a0;text-shadow:0 0 7px #edaf43;animation:readySpark 2s ease-in-out infinite}
+@keyframes readySpark{50%{opacity:.65} }
+#app #arena .top .autoBattleSwitch{grid-column:1 / span 2;grid-row:1;justify-self:center;align-self:center;width:auto;height:2.35em;min-width:6em;padding:0 .65em;border-radius:4px;border:1px solid #c5a467;background:linear-gradient(#29453b,#13221d);box-shadow:inset 0 0 0 2px #172722;color:#e8d3a0;font-size:clamp(10px,1.35cqw,17px);white-space:nowrap}
+#app #arena .top .autoBattleSwitch b{font-size:.85em;color:#b5b6aa;margin-left:.25em}
+#app #arena .top .autoBattleSwitch.active{border-color:#ffdb86;background:linear-gradient(#3a5228,#164a22);box-shadow:0 0 8px #d5b66066,inset 0 0 0 2px #66522c}
+#app #arena .top .autoBattleSwitch.active b{color:#ffe6a1}
+#app .supremeScreen{background:radial-gradient(ellipse at 73% 43%,#e3a34b25,transparent 60%),linear-gradient(#17100cd9,#0c1110f0),url(stone.webp) center/cover;--trim-gem:#e9b567;font-size:clamp(10px,2.65cqh,18px)}
+#app .supremeScreen>header{grid-template-columns:1fr 2fr 1fr}
+#app .supremeRanks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45em;padding:1.3cqh 2cqw .6cqh}
+.supremeScreen .q0,.supremeConfirm .q0{--sq:#b9bcc1}.supremeScreen .q1,.supremeConfirm .q1{--sq:#62e49b}.supremeScreen .q2,.supremeConfirm .q2{--sq:#69baff}.supremeScreen .q3,.supremeConfirm .q3{--sq:#c497ff}.supremeScreen .q4,.supremeConfirm .q4{--sq:#ff626b}.supremeScreen .q5,.supremeConfirm .q5{--sq:#ffd164}
+#app .supremeRanks button{border:1px solid var(--sq);background:#161918;color:var(--sq);padding:.52em .1em;border-radius:3px;white-space:nowrap;font-size:.9em}
+#app .supremeRanks button[aria-pressed=true]{box-shadow:inset 0 -3px var(--sq),inset 0 0 18px #d9b06425;background:linear-gradient(#493220,#211b16)}
+.supremeLayout{display:grid;grid-template-columns:minmax(0,30fr) minmax(0,70fr);flex:1;min-height:0;padding:.6cqh 2cqw 2cqh;gap:1.3cqw}
+.supremeCollection,.supremeAltar{min-height:0;min-width:0;border:1px solid #a87c49;box-shadow:inset 0 0 0 3px #171510,0 4px 10px #0005;background:linear-gradient(145deg,#2d2119e8,#131a16ed);padding:.65em;display:flex;flex-direction:column;gap:.5em}
+.supremeCollection h3{display:flex;justify-content:space-between;gap:.3em;font-size:1em;color:#f5d69b}
+.supremeCollection h3 b{color:#ffdc87}
+.supremeCollection input,.supremeTargetLabel select{width:100%;min-width:0;background:#111c18;color:#f5dfac;border:1px solid #94754a;border-radius:3px;font:inherit;padding:.45em .6em}
+#supremeChoices{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;display:flex;flex-direction:column;gap:.3em;touch-action:pan-y}
+#app .supremeChoice{display:grid;grid-template-columns:2.45em minmax(0,1fr) 1em;align-items:center;gap:.45em;text-align:left;flex:0 0 auto;padding:.3em;border:1px solid #6d5840;border-left:3px solid var(--sq);border-radius:3px;background:#17231e;color:#f2ddb6}
+.supremeChoice img{width:2.4em!important;height:2.4em!important;object-fit:cover;border:1px solid var(--sq);border-radius:3px}
+.supremeChoice strong,.supremeChoice small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.supremeChoice small{color:var(--sq);font-size:.75em}.supremeChoice b{color:#ddc284}.supremeChoice:disabled{opacity:.38}
+.supremeAltar{justify-content:space-between;overflow:auto;position:relative;background:radial-gradient(ellipse at 52% 40%,#ac6c322a,transparent 62%),linear-gradient(145deg,#2a211b,#111c19)}
+.supremeRule{font-size:.86em;line-height:1.4;color:#e6d2ae}
+.supremeRitual{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,.8fr) minmax(0,1fr);align-items:center;gap:.5em;flex:1;min-height:0}
+.supremeInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em}.supremeOutput{min-width:0}
+#app .supremeSlot{min-width:0;position:relative;padding:0;display:block;background:none;border:0}
+#app .supremeSlot.empty{aspect-ratio: .84;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111a17;border:1px dashed #a38659;border-radius:5px;color:#bda476}
+.supremeSlot.empty i{font-size:2em;font-style:normal}.supremeSlot.empty small{font-size:.72em;text-align:center}
+.supremeCard{position:relative;aspect-ratio:.84;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--sq);border-radius:5px;background:linear-gradient(#39291e,#15221f);box-shadow:0 4px 9px #0008;color:#f5dfb4;padding:.25em;gap:.1em;min-width:0}
+.supremeCard img{width:100%!important;height:72%!important;object-fit:cover;border-radius:2px;min-height:0}
+.supremeCard strong{font-size:.78em;text-align:center;line-height:1.05;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.supremeCard small{font-size:.68em;color:var(--sq);line-height:1.1}.supremeRemove{position:absolute;top:1px;right:1px;background:#2b1814;border:1px solid #d4b17b;color:#ffdfaf;border-radius:50%;width:1.28em;height:1.28em;line-height:1.1}
+.supremeSigil{aspect-ratio:1;position:relative;display:grid;place-items:center;color:#ffdc87;font-size:clamp(14px,3.9cqw,44px)}
+.supremeSigil i{position:absolute;inset:12%;border:1px solid #b78c50;border-radius:50%;box-shadow:0 0 8px #dc9c4440,inset 0 0 6px #d9963b44;transform:rotate(45deg);outline:1px dashed #967345;outline-offset:3px}
+.supremeSigil b{z-index:1;text-shadow:0 0 10px #f7b94d;animation:readySpark 2.5s infinite}
+.supremeTargetLabel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.6em;font-size:.85em;color:#e6c996}
+.supremeActions{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #9b7346;padding-top:.5em;gap:.5em}.supremeActions strong{font-size:.88em;color:#dcb97e}.supremeActions strong b{font-size:1.5em;color:#ffdc86;margin-left:.25em}
+#app .supremeActions button{min-width:35%;font-size:.95em}
+.supremeConfirmCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) .35fr minmax(0,1fr);align-items:center;gap:.45em}
+.supremeConfirmCards>span{color:#f4c875;text-align:center;font-size:1.4em}.supremeEmpty{padding:.6em;color:#cab28b}
+@container(max-height:350px){#app .leaders{--info-h:calc(var(--skill-fs)*1.5 + var(--body-fs)*3.3 + 6px)}#app .supremeScreen{font-size:clamp(9px,2.8cqh,13px)}.supremeCard,.supremeSlot.empty{aspect-ratio:1.06}.supremeAltar,.supremeCollection{gap:.3em;padding:.45em}}
+@media(prefers-reduced-motion:reduce){#app .commanderSkill.cooldownReady .commanderStatus,.supremeSigil b{animation:none}}

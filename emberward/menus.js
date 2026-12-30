@@ -267,9 +267,10 @@ function inspectRune(button,index){
 
 function benchTabs(){
  const icons=['M3 3Q9 2 12 6Q15 2 21 3V19Q15 18 12 21Q9 18 3 19ZM12 6V21M6 8L9 9M6 12L9 13M15 9L18 8M15 13L18 12','M2 11H22L19 15H15L16 19L19 21H6L9 19L10 15Q4 15 2 11ZM9 3L14 6L12 9L7 6ZM13 7L19 3']
- return '<nav class="benchTabs">'+[t('Abilities','技能圖鑑'),t('Fusion','合成鍛造')].map((label,j)=>'<button aria-pressed="'+(j===benchMode)+'" onclick="switchBench('+j+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[j]+'"/></svg>'+label+'</button>').join('')+'</nav>'
+ return '<nav class="benchTabs">'+[t('Abilities','技能圖鑑'),t('Fusion','合成鍛造'),t('Supreme Forge','至尊鍛造')].map((label,j)=>'<button aria-pressed="'+(j===benchMode)+'" onclick="switchBench('+j+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(icons[j]||'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z M5 5L8 8M19 5L16 8M5 19L8 16M19 19L16 16')+'"/></svg>'+label+'</button>').join('')+'</nav>'
 }
 function switchBench(mode){
+ if(mode===2)return supremeForge()
  benchMode=mode
  const work=$('forgeWork')
  work.classList.toggle('smithing',mode===1)

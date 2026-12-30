@@ -17,12 +17,12 @@ function forgeSeal(){
 }
 function forgeAnimationMarkup(session){
  const {i,q,n}=session
- const cards=forgeMaterialLayout(n).map(({x,y,angle},j)=>'<div class="forgeMaterial q'+q+'" style="--dx:'+x+'cqw;--dy:'+y+'cqh;--tilt:'+angle+'deg;--order:'+j+'">'+reveal({i,q},j)+'</div>').join('')
- return '<section id="forgeCinema" class="forgeCinema charging '+(n>5?'many':'')+'" role="dialog" aria-modal="true" aria-label="'+t('Card fusion','卡片合成')+'"><div class="forgeCinemaFrame"></div><header><h2>'+t('The forge awakens','鍛造之火')+'</h2><p>'+N(i)+' · '+tr(ranks[q])+' ×'+n+'</p></header><div class="forgeCinemaBody">'+forgeSeal()+'<div class="forgeHeat"></div><div class="forgeCore">✦</div><div class="forgeMaterials">'+cards+'</div><div class="forgeParticles">'+forgeSparks(42)+'</div><div class="forgeFlash"></div></div><footer>'+btn(t('Skip animation','略過動畫'),'revealForgeResult()','roundel forgeSkip')+'</footer></section>'
+ const cards=forgeMaterialLayout(n).map(({x,y,angle},j)=>'<div class="forgeMaterial q'+q+'" style="--dx:'+x+'cqw;--dy:'+y+'cqh;--tilt:'+angle+'deg;--order:'+j+'">'+reveal({i:session.materials?.[j]??i,q},j)+'</div>').join('')
+ return '<section id="forgeCinema" class="forgeCinema charging '+(n>5?'many':'')+'" role="dialog" aria-modal="true" aria-label="'+t('Card fusion','卡片合成')+'"><div class="forgeCinemaFrame"></div><header><h2>'+(session.supreme?t('Supreme transmutation','至尊鍛造') : t('The forge awakens','鍛造之火'))+'</h2><p>'+(session.supreme?t('Three cards · ','三張卡牌 · ')+tr(ranks[q]):N(i)+' · '+tr(ranks[q])+' ×'+n)+'</p></header><div class="forgeCinemaBody">'+forgeSeal()+'<div class="forgeHeat"></div><div class="forgeCore">✦</div><div class="forgeMaterials">'+cards+'</div><div class="forgeParticles">'+forgeSparks(42)+'</div><div class="forgeFlash"></div></div><footer>'+btn(t('Skip animation','略過動畫'),'revealForgeResult()','roundel forgeSkip')+'</footer></section>'
 }
 function forgeResultMarkup(session){
- const {i,q,n,win}=session,rank=q+1,quality=tr(ranks[rank])
- const heading=win?t('Fusion successful','合成成功！'):t('Fusion failed','合成失敗')
+ const {i,q,n,win}=session,rank=session.supreme?q:q+1,quality=tr(ranks[rank])
+ const heading=win?(session.supreme?t('Supreme forge complete','至尊鍛造成功！'):t('Fusion successful','合成成功！')):t('Fusion failed','合成失敗')
  const message=win?t('Congratulations! You forged '+quality+' '+N(i)+'!','恭喜你合成出 '+quality+'・'+N(i)+'！'):t('The forge shattered. '+n+' material cards were consumed.','鍛造能量崩解，已消耗 '+n+' 張素材卡。')
  const effect=win?'<div class="forgeResultHalo"></div><div class="forgeResultBeams"></div><div class="forgeResultCard q'+rank+'">'+reveal({i,q:rank},0)+'</div>':'<div class="forgeFailureHalo"></div><div class="forgeBroken" aria-hidden="true"><span></span><span></span><span></span><span></span><b>✦</b></div>'
  return '<section id="forgeCinema" class="forgeCinema outcome '+(win?'forged':'shattered')+'" role="dialog" aria-modal="true" aria-label="'+heading+'"><div class="forgeCinemaFrame"></div><header><h2>'+heading+'</h2></header><div class="forgeCinemaBody">'+forgeSeal()+effect+'<div class="forgeResultParticles">'+forgeSparks(win?64:32)+'</div><div class="forgeResultFlash"></div></div><footer><p role="status">'+message+'</p>'+btn(t('Continue','繼續'),'closeForgeCinema()','gold forgeContinue')+'</footer></section>'

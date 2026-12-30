@@ -166,7 +166,7 @@ function buttonFeedback(e){
  else if(!control.getAttribute('onclick')?.includes("toggle('on')"))uiCue('button')
 }
 
-function closeBox(){$('box')?.remove()}
+function closeBox(){$('box')?.remove();if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
 function modal(s){closeBox();app.insertAdjacentHTML('beforeend','<div class="shade" id="box"><div class="panel">'+s+'</div></div>')}
 function toggle(k){p[k]=!p[k];save();play();if(k==='on'&&p.on)uiCue('button');if(muted||document.hidden||!p.voice||!p.on)dialogue.stop();home()}
 // Hold the previous complete scene until the destination artwork is decoded.
@@ -311,14 +311,14 @@ function startBattle(i,test=false){
 }
 function begin108(i,test=false){if(!test&&!attemptsLeft(i)){g=null;return renderIntro(test,i)}let physical=physicalPile();for(let j=physical.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[physical[j],physical[k]]=[physical[k],physical[j]]}
 for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){if(j>=physical.length)break;let k=physical.findIndex((card,k)=>k>=j&&card.i===id);if(k>=0)[physical[j],physical[k]]=[physical[k],physical[j]]}
-g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function')warmSceneChapter(i)}
+g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,commandReadyRound:0,auto:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function')warmSceneChapter(i)}
 
 function help(){if(lock)return
  const steps=[
   [t('Deploy cards','出牌佈陣'),t('Drag a card to a glowing tile, or select the card and then tap the tile.','拖曳手牌到發光格子，或先點選手牌，再點選格子。')],
   [t('Spend mana','消耗法力'),t('The number on each card is its mana cost. Mana refills and its cap grows each round.','卡牌左上角的數字代表法力消耗。每回合法力補滿並提高上限。')],
   [t('End the turn','結束回合'),t('Your units advance and attack automatically, then the enemy acts. Draw a card at the next round.','我方士兵自動前進及攻擊，再由敵方行動。下一輪抽取一張牌。')],
-  [t('Commander skill','指揮官技能'),t('Choose the commander skill, spend 2 mana and select a valid target. Once per round.','點選指揮官技能，消耗 2 點法力並選擇目標。每輪可用一次。')],
+  [t('Commander skill','指揮官技能'),t('Choose the commander skill, spend 5 mana and select a valid target. Cooldown: 5 rounds after casting; no initial cooldown.','點選指揮官技能，消耗 5 點法力並選擇目標。施放後冷卻 5 回合，首次無須等待。')],
   [t('Win the battle','勝利條件'),t('Reduce enemy hero health to zero. Defense stages can also be won by surviving eight rounds.','使敵方英雄生命歸零。防守關卡也可撐過八輪獲勝。')]
  ]
  const guideIcons=["M3 5l6-2 4 15-6 2z M12 4h8v15h-4 M15 8h2 M16 11h1","M12 2l8 10-8 10-8-10z M12 2l-3 10 3 10 3-10z M4 12h16","M4 4l8 8-8 8 4-8z M12 4l8 8-8 8 4-8z","M12 2l8 3v6q0 6-8 11-8-5-8-11V5z M12 7v8 M8 11h8","M4 17L2 6l6 5 4-8 4 8 6-5-2 11z M5 20h14"]
@@ -339,7 +339,7 @@ function cardPlayState(i){
 }
 function legal(k,selected=select){
  if(lock||g.finished||g.discard||selected===-1||selected<-2)return false
- if(selected===-2)return !g.power&&g.mana>=commanderMana&&legalTarget(-2,k)
+ if(selected===-2)return commandCanCast()&&legalTarget(-2,k)
  const i=g.hand[selected]
  return !!stats[i]&&stats[i][0]<=g.mana&&legalTarget(i,k)
 }
@@ -349,7 +349,7 @@ function handCardMarkup(i,j){
  const content=(unit?img(i).replace('style="','style="height:54%;object-position:center 38%;'):img(i))+skillPips(i,q)+'<span>'+stats[i][0]+'</span><div class="cardName">'+N(i)+'</div><div'+(unit?' class="cardMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(unit?compactStats(i,q):t('Spell','法術'))+'</div>'
  return btn(content,'choose('+j+')','card '+rankClass(i,q)+(unit?' unitCard':'')+(j===select?' sel':'')+' '+state,lock).replace('<button ','<button data-playstate="'+state+'" title="'+label+'" ')
 }
-function choose(j){if(lock||j<-2)return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
+function choose(j){if((g.auto&&!g.autoBusy)||lock||j<-2||(j===-2&&!commandCanCast()))return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
 // Original ground sigils are lightweight vector layers. A stable phase follows
 // each physical unit through redraws; the animated group is carried by walk().
 const auraPhases=new WeakMap()
@@ -383,12 +383,13 @@ function refreshTiles(){
 }
 function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):typeof enemy108==='function'?enemy108(g.i):img(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
 function commanderSkillControl(){
- const inactive=lock||g.power||g.mana<commanderMana||g.discard
- const status=g.power?t('Used this round','本輪已使用'):g.mana<commanderMana?t('Not enough mana','法力不足'):select===-2?t('Select target','選擇目標'):t('Once per round','每輪一次')
- return '<button type="button" class="commanderSkill'+(select===-2?' selected':'')+'" style="--commander-accent:'+commanderTones[g.hero]+'" aria-pressed="'+(select===-2)+'" onclick="choose(-2)" '+(inactive?'disabled':'')+'><div class="commanderSkillTop"><div class="commanderSeal skillSeal">'+commanderIcon(g.hero)+'</div><div class="commanderSkillLabel"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+(commandLevel(g.hero)?' · Lv.'+commandLevel(g.hero):'')+'</strong></div><span class="commanderCost"><i aria-hidden="true">◆</i><b>'+commanderMana+'</b><small>'+t('Mana','法力')+'</small></span></div><div class="commanderEffect"><small>'+t('Effect','效果')+'</small><p>'+commandDescription(g.hero)+'</p></div><div class="commanderStatus">'+status+'</div></button>'
+ const remaining=commandRemaining(),inactive=lock||!commandCanCast()||g.discard
+ const status=remaining?t('Cooldown · '+remaining+' R','冷卻 · '+remaining+' 回合'):g.mana<commanderMana?t('Not enough mana','法力不足'):select===-2?t('Select target','選擇目標'):lock?t('Turn in progress','回合中'):g.discard?t('Discard a card','請選擇棄牌'):t('✦ Ready','✦ 技能就緒')
+ const state=remaining?' cooling':!inactive?' cooldownReady':''
+ return '<button type="button" class="commanderSkill'+(select===-2?' selected':'')+state+'" style="--commander-accent:'+commanderTones[g.hero]+'" aria-pressed="'+(select===-2)+'" onclick="choose(-2)" '+(inactive?'disabled':'')+'><div class="commanderSkillTop"><div class="commanderSeal skillSeal">'+commanderIcon(g.hero)+'</div><div class="commanderSkillLabel"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+(commandLevel(g.hero)?' · Lv.'+commandLevel(g.hero):'')+'</strong></div><span class="commanderCost"><i aria-hidden="true">◆</i><b>'+commanderMana+'</b><small>'+t('Mana','法力')+'</small></span></div><div class="commanderEffect"><small>'+t('Effect','效果')+'</small><p>'+commandDescription(g.hero)+'</p></div><div class="commanderStatus">'+status+'</div></button>'
 }
 function draw(note=''){const scroll=$('handRail')?.scrollLeft||0;let hint=note||(g.discard?t('Select a card to discard','選一張手牌丟棄'):select>=0?cardHint(g.hand[select],null,handRank(select)):select===-2?commandHint():intel())
-const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map(handCardMarkup).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
+const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+(typeof autoBattleControl==='function'?autoBattleControl():'')+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map(handCardMarkup).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
 const arena=$('arena')
 if(arena && arena.battleState===g && arena.parentNode===app){
  if(arena.lastTop!==topHTML){arena.querySelector('.top').innerHTML=topHTML;arena.lastTop=topHTML}
@@ -400,7 +401,7 @@ if(arena && arena.battleState===g && arena.parentNode===app){
  fragment.innerHTML=bottomHTML
  const bottom=arena.querySelector('.bottom'),skill=bottom.querySelector('.commanderSkill'),nextSkill=fragment.content.querySelector('.commanderSkill')
  skill.disabled=nextSkill.disabled
- skill.className=nextSkill.className
+ if(skill.className!==nextSkill.className)skill.className=nextSkill.className
  skill.setAttribute('aria-pressed',nextSkill.getAttribute('aria-pressed'))
  for(const selector of ['.mana','.commanderStatus'])bottom.querySelector(selector).textContent=fragment.content.querySelector(selector).textContent
  bottom.querySelector('.handFrame').replaceWith(fragment.content.querySelector('.handFrame'))
@@ -413,20 +414,20 @@ if(arena && arena.battleState===g && arena.parentNode===app){
 }else{
  app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+sceneArt(g.i)+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
  const mounted=$('arena');if(mounted)mounted.battleState=g
-};if($('handRail'))$('handRail').scrollLeft=scroll}
+};if($('handRail'))$('handRail').scrollLeft=scroll;if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
 function hurt(u,n){if(!g.units.includes(u))return;if(g.i===69&&g.round%2===0&&u.e&&select>=0)n=Math.max(0,n-2);if(u.first&&u.i===0&&n>0){n=Math.max(0,n-1);showAbility(u,'base')}u.first=false;n=rankIncoming(u,n);let x=Math.min(n,u.s),oldHP=u.h;u.s-=x;if(u.e&&x&&!u.s)inc('shields');u.h-=n-x;if(u.h<=0)fallen(u);else rankHurt(u,oldHP);effect('k'+u.k,'−'+(n-x));sound(180,.18,40)}
-async function tile(k){if(lock)return;let u=at(k);if(!legal(k)){if(u)$('hint').innerHTML=cardHint(u.i,u);return}
+async function tile(k){if((g.auto&&!g.autoBusy)||lock)return;let u=at(k);if(!legal(k)){if(u)$('hint').innerHTML=cardHint(u.i,u);return}
  let i=select<0?-2:g.hand[select],q=select<0?0:handRank(select)
  uiCue('place')
  if(i===-2)dialogue.cue(g.hero,[1,2],4)
  if(!troop(i)){lock=true;try{if(i===-2)await cast([8,9,8,8,8,10,8,11,8,9,8,10][g.hero],k);else if(typeof castSpellGrowth==='function')await castSpellGrowth(i,k,0);else await cast(art[i]??i,k)}finally{lock=false}}
- if(select>=0)discardHand(select);else g.power=true
- g.mana-=select<0?commanderMana:stats[i][0]
+ if(i>=0)discardHand(select);else {g.power=true;g.commandReadyRound=g.round+commanderCooldown}
+ g.mana-=i===-2?commanderMana:stats[i][0]
  if(troop(i)){add(i,k,0,q);dialogue.soldier(i,0)}else useMagic(i,k,u,q,0)
 select=-1;draw();effect('k'+k,'✦')}
 function result(win){
  const checks=[win,win&&g.hp[0]>=12,win&&goal(g.i)[1](g.report)],stars=checks.filter(Boolean).length
- if(g.finished)return;g.finished=true;if(typeof cleanupBattleFX==='function')cleanupBattleFX()
+ if(g.finished)return;g.finished=true;g.auto=false;if(typeof cleanupBattleFX==='function')cleanupBattleFX()
  if(win&&!g.test&&!recordStageClear(g.i)){
   lock=false;dialogue.stop()
   return modal('<section class="quickReward" aria-label="'+t('Daily clear limit','每日通關上限')+'"><header><h2>'+t('Daily clears complete','今日通關次數已滿')+'</h2><p>'+t('This stage already has three successful clears today. No additional rewards or progress were recorded.','本關今日已成功通關三次，本場不再發放獎勵或增加進度。')+'</p></header>'+attemptBadge(g.i,true)+'<footer>'+btn(t('Campaign','返回戰役'),'map('+g.i+')','gold')+'</footer></section>')
@@ -487,7 +488,7 @@ function strengthen(){modal(defeatPanel())}
 
 
 
-async function end(){if(lock||g.discard)return;lock=true;select=-1;for(let e of [0,1]){let label=e?t('Enemy turn','敵方回合'):t('Advancing','我方推進');if(e){if(g.i===15&&g.round%2)for(let k of [8,17,26])if(!g.units.some(v=>v.e&&lane(v.k)===lane(k)))reinforce(0,k)
+async function end(){if((g.auto&&!g.autoBusy)||lock||g.discard)return;lock=true;select=-1;for(let e of [0,1]){let label=e?t('Enemy turn','敵方回合'):t('Advancing','我方推進');if(e){if(g.i===15&&g.round%2)for(let k of [8,17,26])if(!g.units.some(v=>v.e&&lane(v.k)===lane(k)))reinforce(0,k)
 if(g.i>=10){enemyPlayTurn()}else{let budget=Math.min(max(),g.i<3?2:7),count=g.round%(g.i<3?2:4)===0?0:g.i>=4&&g.round%3===0?2:1
 if(!g.i&&g.round!==1&&g.round<8)count=0;for(let j=0;j<count;j++){let choices=range(27).filter(k=>row(k)&&k%9===8&&!at(k));if(!choices.length)break;let target=choices.sort((a,b)=>g.units.filter(u=>!u.e&&lane(u.k)===lane(b)).length-g.units.filter(u=>!u.e&&lane(u.k)===lane(a)).length)[0];let targetId=({0:12,2:3,5:2,10:g.round%2?0:smith,12:g.round%2?1:2,20:4,22:g.round%2?3:lancer,32:g.round%2?6:4,35:g.round%2?smith:2})[g.i]
 if(g.i===2||g.i%10===1)target=choices.at(-1)
