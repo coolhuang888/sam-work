@@ -10,10 +10,11 @@ function pause(confirming=false){
  const stageName=tr(stages[g.i])
  const caption=g.test?t('Practice','練習戰'):t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')
  const exit=g.test?t('Leave practice','離開練習'):t('Abandon battle','放棄戰鬥')
- const action=(i,title,fn,style='')=>btn(campGlyph(i)+'<span>'+title+'</span>',fn,style)
+ const action=(i,title,fn,style='',disabled=false)=>btn(campGlyph(i)+'<span>'+title+'</span>',fn,style,disabled)
+ const canRestart=attemptsLeft(g.i)>0
  const menu=confirming?
- '<p>'+t('Restart this battle from the first round? Current battle progress will be lost.','要從第一輪重新開始嗎？本場的戰鬥進度將會清除。')+'</p>'+action(0,t('Cancel','取消'),'pause(false)','primary')+action(1,t('Restart','重新開始'),'intro('+g.test+','+g.i+')'):
- action(0,t('Resume','繼續戰鬥'),'returnToBattle()','primary')+action(1,t('Restart','重新開始'),'pause(true)')+action(2,exit,'leaveCamp()')
+ '<p>'+t('Restart this battle from the first round? Current progress will be lost and one more daily attempt will be used.','本場進度將清除，並消耗另一次每日挑戰次數。')+'</p>'+action(0,t('Cancel','取消'),'pause(false)','primary')+action(1,t('Restart','重新開始'),'intro('+g.test+','+g.i+')','',!canRestart):
+ action(0,t('Resume','繼續戰鬥'),'returnToBattle()','primary')+action(1,canRestart?t('Restart','重新開始'):t('No attempts left','今日次數用完'),'pause(true)','',!canRestart)+action(2,exit,'leaveCamp()')
  closeBox()
  $('arena').inert=true
  app.insertAdjacentHTML('beforeend','<div class="shade rest" id="box"><section id="camp" role="dialog" aria-modal="true" aria-labelledby="campTitle"><aside><div class="embers">'+range(16).map(i=>'<i style="--x:'+(32+i*2.5)+'%;--d:-'+(i*.48)+'s;--s:'+(2+i%5*.56)+'s"></i>').join('')+'</div><div class="place"><small>'+caption+'　◆　'+t('Round ','第 ')+g.round+t('',' 輪')+'</small><h3>'+stageName+'</h3></div></aside><section class="campnav"><div class="mark">'+campGlyph(3)+'</div><h2 id="campTitle">'+(confirming?t('Restart?','重新開始？'):t('Paused','戰鬥暫停'))+'</h2><div class="rule">◆</div>'+menu+'</section></section></div>')

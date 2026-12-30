@@ -389,3 +389,100 @@
  #app .atlas > footer{padding-inline:2cqw;column-gap:1.4cqw}
  #app .atlas footer .stageGoal{font-size:clamp(9px,min(1.4cqw,3cqh),12px);line-height:1.12}
 }
+
+/* Daily campaign attempts: small gilded heraldic charges, not another menu. */
+#app .dailyAttempts{--attempt-ink:#e9d19c;display:flex;align-items:center;justify-content:center;gap:.34em;color:var(--attempt-ink);font:650 clamp(10px,min(1.21cqw,2.35cqh),20px)/1.1 var(--text);white-space:nowrap;min-width:0}
+#app .dailyAttempts .attemptMarks{display:flex;align-items:center;gap:.25em;flex:none}
+#app .dailyAttempts .attemptMarks i{display:block;position:static;width:.55em;height:.55em;transform:rotate(45deg);border:1px solid #b3945b;background:#19271e;box-shadow:none}
+#app .dailyAttempts .attemptMarks i.available{background:linear-gradient(135deg,#ffe4a0,#b68137);border-color:#f2cb77;box-shadow:0 0 .28em #ffd88950}
+#app .dailyAttempts .attemptMarks i.spent{border-color:#735d42;background:#192a20}
+#app .dailyAttempts strong{color:#ffdc8d;font:700 1.15em/1 Numeral,Georgia,serif}
+#app .dailyAttempts strong small{color:#bdaf91;font:inherit;font-size:.78em;letter-spacing:0}
+#app .dailyAttempts.exhausted{--attempt-ink:#e5a39a}
+#app .dailyAttempts.exhausted strong{color:#f0aaa0}
+#app .dailyAttempts .attemptReset{color:#b6a78c;font:500 .75em/1.1 var(--text);letter-spacing:0}
+#app .stageAttemptAction{min-width:0;display:grid;align-content:center;justify-items:stretch;gap:.5cqh}
+#app .atlas footer .stageAttemptAction>.crestbtn{height:min(8cqh,6.5cqw);min-height:24px;max-width:none;padding:0 .75em;white-space:normal;line-height:1.08;font-size:clamp(10px,min(1.45cqw,2.7cqh),25px)}
+#app .atlas footer .stageAttemptAction>.crestbtn:disabled{opacity:.62;filter:grayscale(.65)}
+#app .prebattle .briefInfo header{grid-template-columns:max-content minmax(0,1fr);column-gap:1em;align-items:center}
+#app .prebattle .briefChapter{grid-column:1/-1}
+#app .prebattle .briefInfo header .briefStage{grid-column:1;grid-row:2}
+#app .prebattle .briefInfo header .dailyAttempts{grid-column:2;grid-row:2;justify-content:flex-start}
+#app .prebattle .briefInfo header h2{grid-column:1/-1}
+#app .prebattle .briefActions .stageAttemptAction{min-width:44%;max-width:75%}
+#app .prebattle .briefActions .stageAttemptAction button{min-width:0;width:100%;white-space:normal}
+#app #box :is(.victoryHeader,.defeatHeader) .dailyAttempts{justify-content:flex-start;margin:.25em 0 0;font-size:clamp(10px,1.8cqh,16px)}
+@container(max-height:440px){
+ #app .dailyAttempts{font-size:clamp(9px,min(1.4cqw,2.65cqh),13px);gap:.25em}
+ #app .dailyAttempts .attemptMarks{gap:.18em}
+ #app .prebattle .dailyAttempts .attemptReset{display:none}
+ #app .atlas footer .stageAttemptAction>.crestbtn{height:7.5cqh;min-height:22px}
+}
+@container(max-height:330px){
+ #app .atlas footer .dailyAttempts .attemptMarks{display:none}
+ #app .atlas footer .stageAttemptAction>.crestbtn{font-size:9px}
+}
+
+/* Card dossier: a single parchment-gilded hierarchy, readable rarity accents,
+   inset portrait, unboxed stat band, two rows of manuscript-style skill tabs. */
+#app #box .panel:has(.cardinfo){
+ background:radial-gradient(ellipse at 24% 5%,#384c2f70,transparent 53%),linear-gradient(118deg,#193429f7 0%,#152a21f5 46%,#091a15fb 100%),url(stone.webp) center/cover;
+}
+#app #box .cardinfo .cardDetailHeader{border-bottom:1px solid #bda06b80;color:#e2c38a;letter-spacing:.09em}
+#app #box .cardinfo .cardDetailBody{gap:clamp(10px,2.4cqw,35px)}
+#app #box .cardinfo .cardPortrait{background:linear-gradient(145deg,#f5d99e,var(--gem) 20%,#263b2b 53%,var(--gem) 83%,#8d6a35);box-shadow:0 0 0 1px #171b12,0 0 0 3px #836833,0 3px 15px #0009,0 0 .6em color-mix(in srgb,var(--gem) 20%,transparent)}
+#app #box .cardinfo .cardRank{border:0;border-block:1px solid color-mix(in srgb,var(--gem) 48%,transparent);border-radius:0;box-shadow:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gem) 11%,transparent),transparent);padding:.35em .2em}
+#app #box .cardinfo .cardKind{color:#c7c9b6;letter-spacing:.04em;font-size:.80em}
+#app #box .cardinfo .cardFacts h2{color:#ffe2a0;letter-spacing:.025em;font-weight:700;text-shadow:0 2px 4px #040d08}
+#app #box .cardinfo .cardStats{gap:0;border-block:1px solid #ba985a75;background:linear-gradient(90deg,#132b20a6,#243c27b0,#10251b9c);padding:.35em 0}
+#app #box .cardinfo .cardStats .detailStat{display:flex;align-items:center;justify-content:center;text-align:left;gap:.45em;min-width:0;border:0;border-radius:0;box-shadow:none;background:none;padding:.24em .32em}
+#app #box .cardinfo .cardStats .detailStat+.detailStat{border-left:1px solid #b69a604d}
+#app #box .cardinfo .detailStat .readoutSeal{display:grid;width:clamp(20px,min(3.5cqw,5.5cqh),48px);--seal:#f1d18d;--sealInner:#3e4730;flex:none}
+#app #box .cardinfo .detailStat.readoutHealth .readoutSeal{--seal:#e5a18b;--sealInner:#523127}
+#app #box .cardinfo .detailStat.readoutMove .readoutSeal{--seal:#9fe4ba;--sealInner:#284834}
+#app #box .cardinfo .detailStat.readoutRange .readoutSeal{--seal:#b9d8e4;--sealInner:#24404b}
+#app #box .cardinfo .detailStatValue{display:flex;flex-direction:column;min-width:0;gap:.1em}
+#app #box .cardinfo .detailStatValue>span{color:#d9c7a1;font:600 .80em/1.2 var(--text);white-space:normal}
+#app #box .cardinfo .detailStatValue>b{color:#ffebbc;font:700 1.5em/1.07 Numeral,Georgia,serif}
+#app #box .cardinfo .skillTree{gap:.65cqh;margin:.18cqh 0}
+#app #box .cardinfo .skillTreeHead{padding:.3em .1em;border-bottom:1px solid #a88a4c65;color:#e4c48c;font-family:var(--display)}
+#app #box .cardinfo .skillTreeHead b{color:#ccb97d;font-family:var(--text)}
+#app #box .cardinfo .skillNodes{gap:.4cqh .6cqw}
+#app #box .cardinfo .skillNode{
+ min-height:6.5cqh!important;align-items:flex-start!important;justify-content:center!important;text-align:left!important;
+ padding:.37em 1.4em .37em .63em!important;position:relative;border:0!important;border-left:3px solid var(--gem)!important;border-bottom:1px solid #b39a5d38!important;border-radius:0!important;
+ background:linear-gradient(95deg,color-mix(in srgb,var(--gem) 11%,#17291f),#0c20187a 74%,transparent)!important;
+ box-shadow:none!important;opacity:1!important
+}
+#app #box .cardinfo .skillNode>span{text-align:left;gap:.18em;max-width:100%}
+#app #box .cardinfo .skillNode>span small{color:var(--gem);font:650 clamp(10px,1.48cqh,14px)/1.1 var(--text)}
+#app #box .cardinfo .skillNode>span strong{color:#f5e3be;font:650 clamp(11px,1.9cqh,19px)/1.2 var(--display);overflow-wrap:anywhere}
+#app #box .cardinfo .skillNode.sealed>span{opacity:.65}
+#app #box .cardinfo .skillNode[aria-pressed=true]{background:linear-gradient(95deg,color-mix(in srgb,var(--gem) 25%,#2c3a24),#17281d 83%)!important;box-shadow:inset 0 -1px var(--gem)!important}
+#app #box .cardinfo .skillNode>.skillStateMark{right:.3em;top:.32em;width:clamp(11px,2cqh,19px)}
+#app #box .cardinfo .skillExplanation{border:0;border-left:3px double var(--gem);border-block:1px solid color-mix(in srgb,var(--gem) 35%,transparent);border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--gem) 10%,#152b20),#0a191680);padding:.55em .75em}
+#app #box .cardinfo .skillExplanation p{color:#e6dbbf}
+#app #box .cardinfo .cardDeckCount{background:transparent;border-color:#b69a6048;padding:.32em .18em}
+#app #box .cardinfo .cardQtyControls{gap:0;border:1px solid #a88951;border-radius:.25em;overflow:hidden;background:#14291e}
+#app #box .cardinfo .cardQtyControls button{min-width:28px;width:2em;border:0;border-radius:0;background:linear-gradient(145deg,#365342,#132c20)!important;box-shadow:none!important}
+#app #box .cardinfo .cardQtyControls button+button{border-left:1px solid #a88951}
+#app #box .cardinfo .cardQtyControls button::before,#app #box .cardinfo .cardQtyControls button::after{display:none!important}
+@container(max-height:440px){
+ #app #box .cardinfo .cardDetailBody{gap:10px}
+ #app #box .cardinfo .cardStats .detailStat{gap:.25em;padding:.13em .22em}
+ #app #box .cardinfo .detailStat .readoutSeal{width:clamp(15px,4.2cqh,24px)}
+ #app #box .cardinfo .detailStatValue>span{font-size:10px}
+ #app #box .cardinfo .detailStatValue>b{font-size:1.2em}
+ #app #box .cardinfo .skillNode{padding:.25em 1.15em .23em .38em!important}
+ #app #box .cardinfo .skillNode>span strong{font-size:clamp(10px,2.8cqh,14px)}
+ #app #box .cardinfo .skillNode>span small{font-size:9px}
+ #app #box .cardinfo .skillExplanation{padding:.35em .55em}
+}
+@container(min-height:441px){
+ #app #box .cardinfo .skillTreeHead{font-size:clamp(13px,2.2cqh,22px)}
+ #app #box .cardinfo .skillNode>span small{font-size:clamp(11px,1.65cqh,16px)}
+ #app #box .cardinfo .skillNode>span strong{font-size:clamp(12px,2.2cqh,22px)}
+ #app #box .cardinfo .skillExplanation strong{font-size:clamp(13px,2.25cqh,23px)}
+ #app #box .cardinfo .skillExplanation p{font-size:clamp(12px,2.1cqh,21px)}
+ #app #box .cardinfo .skillExplanation small{font-size:clamp(11px,1.6cqh,16px)}
+}
