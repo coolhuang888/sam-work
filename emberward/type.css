@@ -651,3 +651,16 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .defeatReport .defeatActions button{margin:0;min-width:22%;padding:.48em 1.15em;font-size:.85em}
 #app .defeatReport .defeatActions .defeatForge{--enamel:#3a6540;--metal:#d8b678;color:#fff0bd}
 @container(max-height:460px){#box .panel:has(.defeatReport){width:min(92cqw,760px);padding:1.15cqh 1.9cqw}.defeatReport{gap:.53cqh}.defeatHeader{padding-bottom:.24em}.defeatCrest{width:2.5em}.defeatRoster{max-height:42cqh;gap:.23em}.defeatUnit{padding:.2em .3em}.defeatPortrait{width:clamp(23px,6.6cqh,36px)}.defeatMaterials{padding:.17em .2em}.defeatActions{padding-top:.26em}}
+
+
+/* Earned campaign stars: larger, staggered golden shimmer. */
+#app .atlas .outpost .mapStars{bottom:103%;display:flex;align-items:center;gap:.04em;font-size:1.16em;line-height:1;color:#ffe185;pointer-events:none;text-shadow:0 1px 3px #32200c,0 0 .38em #ffc96390}
+#app .atlas .outpost .mapStars span{font-size:1em;animation:mapStarShimmer 2.6s ease-in-out infinite;animation-delay:var(--spark-delay,0s)}
+#app .atlas .outpost.marked:has(.mapStars)::before{bottom:154%}
+@keyframes mapStarShimmer{0%,100%{opacity:.88;scale:1}42%{opacity:1;scale:1.13}70%{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){#app .atlas .outpost .mapStars span{animation:none}}
+#app .quickReward .starBundle{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,34em);margin:auto}
+#app .quickReward .starBundle .quickChoice{--reward:#f5cf78}
+#app .quickReward .starBundle .starCardPrize{--reward:var(--gem,#d4adf2);--rewardBg:#332b43}
+#app .quickReward .starCardPrize>img{width:clamp(38px,12cqh,95px);aspect-ratio:1;object-fit:cover;border:1px solid var(--reward);border-radius:.28em}
+#app .quickReward footer{display:flex;justify-content:center;gap:.65em}
