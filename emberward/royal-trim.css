@@ -165,3 +165,161 @@
 }
 /* The pity counter is now bare type, with a readable text shadow only. */
 #app .summon .pityBoard{background:none;border:0;box-shadow:none;outline:0;border-radius:0;text-shadow:0 1px 3px #08050c,0 2px 6px #08050c}
+
+/* Atlas and commander hall: shared emerald enamel, bevelled brass and engraved finials. */
+#app .leaders{
+ --trim-hi:#ffebb4;--trim-mid:#c5a06a;--trim-low:#5b432a;
+ --trim-gem:#73b99d;--trim-dark:#18372d;
+}
+#app #box .leaders .leaderNav,
+#app .atlas .chapterPicker .chapterArrow{
+ color:var(--trim-hi);border:1px solid var(--trim-mid);
+ background:linear-gradient(135deg,#496653 0%,#243d31 31%,#10271e 49%,#1c3429 72%,#0b1c14);
+ box-shadow:inset 0 0 0 2px #14251b,inset 0 0 0 3px color-mix(in srgb,var(--trim-mid) 76%,transparent),0 2px 5px #0009;
+}
+#app #box .leaders .leaderNav{
+ position:relative;border-radius:20%;font:700 clamp(22px,5.4cqh,39px)/1 Georgia,serif;
+ text-shadow:0 1px 2px #000;isolation:isolate;
+}
+#app #box .leaders .leaderNav::before,
+#app .atlas .chapterPicker .chapterArrow::before{
+ content:"";position:absolute;inset:3px;pointer-events:none;
+ background:
+ linear-gradient(135deg,transparent 20%,var(--trim-hi) 23% 34%,var(--trim-mid) 35% 64%,transparent 65%) left top/28% 28%,
+ linear-gradient(225deg,transparent 20%,var(--trim-hi) 23% 34%,var(--trim-mid) 35% 64%,transparent 65%) right top/28% 28%,
+ linear-gradient(45deg,transparent 20%,var(--trim-hi) 23% 34%,var(--trim-mid) 35% 64%,transparent 65%) left bottom/28% 28%,
+ linear-gradient(315deg,transparent 20%,var(--trim-hi) 23% 34%,var(--trim-mid) 35% 64%,transparent 65%) right bottom/28% 28%;
+ background-repeat:no-repeat;
+}
+#app #box .leaders .leaderNav::after{
+ content:"";position:absolute;inset:1px 20%;pointer-events:none;
+ background:url(finial.svg) center top/8px 5px no-repeat,url(finial.svg) center bottom/8px 5px no-repeat;
+}
+#app #box .leaders .leaderNav:disabled{opacity:.36;filter:none;cursor:default}
+#app #box .leaders .leaderNav:enabled:active{transform:scale(.95)}
+#app #box .leaders .leaderNav:focus-visible{outline:2px solid var(--trim-hi);outline-offset:1px}
+
+/* A chapter progress insignia with a recessed, metallic star medallion. */
+#app .atlas header .chapterStars{
+ position:relative;border-radius:.23em;border-color:var(--trim-mid);
+ background:linear-gradient(145deg,#354937,#142b21 56%,#091b14);
+ box-shadow:inset 0 0 0 2px #111f16,inset 0 0 0 3px #b9976566,0 2px 5px #0009;
+ padding-inline:clamp(7px,.8cqw,15px);
+}
+#app .atlas .chapterStars::before{
+ content:"";position:absolute;inset:2px;pointer-events:none;
+ background:url(finial.svg) left center/clamp(4px,.48cqw,9px) 56% no-repeat,
+ url(finial.svg) right center/clamp(4px,.48cqw,9px) 56% no-repeat,
+ linear-gradient(90deg,transparent,var(--trim-mid) 20%,var(--trim-hi) 50%,var(--trim-mid) 80%,transparent) center top/70% 1px no-repeat,
+ linear-gradient(90deg,transparent,var(--trim-mid) 20%,var(--trim-hi) 50%,var(--trim-mid) 80%,transparent) center bottom/70% 1px no-repeat;
+}
+#app .atlas .chapterStars .chapterStarIcon{
+ border-color:var(--trim-hi);background:radial-gradient(circle at 50% 42%,#96713b,#4d391c 45%,#162b20 70%);
+ box-shadow:0 0 0 1px #3c2d18,inset 0 0 0 2px #322617;text-shadow:0 1px 3px #211506;
+}
+#app .atlas header .chapterStars.complete{border-color:var(--trim-hi);box-shadow:inset 0 0 0 2px #322617,inset 0 0 0 3px #efc66e,0 0 .5em #ffcf705c}
+
+/* Atlas location nameplates: keep current typography and actual level names, engrave their frames. */
+#app .atlas .outpost strong{
+ --plate-edge:#c5a06a;--plate-shine:#ffebb4;
+ border:1px solid var(--plate-edge);border-radius:.16em;
+ padding-inline:.9em;
+ background:
+ url(finial.svg) left .08em center/.34em 73% no-repeat,
+ url(finial.svg) right .08em center/.34em 73% no-repeat,
+ linear-gradient(180deg,#354b38,#192e23 44%,#11261b 55%,#0e2118);
+ box-shadow:inset 0 0 0 1px #152319,inset 0 0 0 2px color-mix(in srgb,var(--plate-edge) 58%,transparent),0 .13em .28em #000b;
+}
+#app .atlas .outpost strong::after{
+ content:"";position:absolute;inset:2px .55em;pointer-events:none;
+ background:linear-gradient(90deg,transparent,var(--plate-edge) 22%,var(--plate-shine) 50%,var(--plate-edge) 78%,transparent) center top/90% 1px no-repeat,
+ linear-gradient(90deg,transparent,var(--plate-edge) 22%,var(--plate-shine) 50%,var(--plate-edge) 78%,transparent) center bottom/90% 1px no-repeat;
+}
+#app .atlas .outpost.sealed strong{
+ --plate-edge:#918577;--plate-shine:#c5b8a1;
+ background-color:#1b261e;background-image:url(finial.svg),url(finial.svg),linear-gradient(180deg,#343a32,#1d271f);
+}
+#app .atlas .outpost.keep strong{
+ --plate-edge:#e1a077;--plate-shine:#ffdaba;
+ background-image:url(finial.svg),url(finial.svg),linear-gradient(180deg,#67382b,#38221a 49%,#251911);
+}
+#app .atlas .outpost.marked strong{
+ --plate-edge:#ffdc87;--plate-shine:#fff6d2;
+ background-image:url(finial.svg),url(finial.svg),linear-gradient(180deg,#70592c,#3b4227 48%,#263c25);
+ box-shadow:inset 0 0 0 1px #3b2d17,inset 0 0 0 2px #eabe728c,0 0 .4em #ffc76565,0 .15em .3em #0009;
+}
+@container(max-height:440px){
+ #app .atlas .outpost strong{padding-inline:.62em;background-size:.25em 65%,.25em 65%,auto}
+ #app .atlas .outpost strong::after{inset:1px .37em}
+ #app .atlas header .chapterStars{padding-inline:6px}
+ #app #box .leaders .leaderNav::before,#app .atlas .chapterPicker .chapterArrow::before{inset:2px}
+ #app #box .leaders .leaderNav::after{background-size:5px 3px,5px 3px}
+}
+
+/* Unified encounter briefing. The pre-existing portrait remains the right-hand artwork. */
+#app .boss.prebattle{
+ width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:flex-start;
+ padding:clamp(10px,3cqh,32px) 5cqw;
+ background:linear-gradient(90deg,#130e0bed 0%,#130e0bf9 28%,#140e0af5 40%,#140e0aaa 51%,#140e0a30 64%,transparent 76%),var(--boss) right center/auto 110% no-repeat,#140e0b;
+}
+#app .prebattle.fieldBrief{
+ --trim-hi:#ffebb4;--trim-mid:#c5a06a;--trim-low:#5b432a;--trim-gem:#73b99d;
+ background:linear-gradient(90deg,#081a15 0%,#081a15f5 38%,#081a15bc 50%,#081a152e 65%,transparent 79%),var(--boss) right center/auto 110% no-repeat,#081a15;
+ box-shadow:inset 0 0 0 2px #6b5130,inset 0 0 0 4px #ab8855;
+}
+#app .prebattle .briefInfo{
+ display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(5px,1.15cqh,15px);width:53%;min-width:0;max-height:100%;
+ color:#fff0cd;text-shadow:0 1px 3px #080b07;
+}
+#app .prebattle .briefInfo header{display:grid;gap:.25cqh;min-width:0;background:none;width:auto;height:auto;padding:0;text-align:left}
+#app .prebattle .briefChapter{font:650 clamp(12px,min(1.65cqw,3.2cqh),25px)/1.15 var(--display);letter-spacing:.06em;color:#e7c689;overflow-wrap:anywhere}
+#app .prebattle .briefStage{font:600 clamp(10px,min(1.15cqw,2.4cqh),18px)/1.15 var(--text);color:#d9c7a6;letter-spacing:.04em}
+#app .boss.prebattle h2{font:700 clamp(23px,min(4.5cqw,8.7cqh),72px)/1.08 var(--display);letter-spacing:.025em;margin:.25cqh 0 0;overflow-wrap:anywhere;color:#ffe3a3}
+#app .prebattle .briefStats{display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,.75cqw,12px);min-width:0}
+#app .prebattle .briefStats>div{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;padding:.38em .7em;font:600 clamp(11px,min(1.5cqw,3cqh),22px)/1.1 var(--text);text-align:center}
+#app .prebattle .bar{width:auto;height:auto}
+#app .prebattle .bar strong,#app .prebattle .enemyRankBrief b{font:700 clamp(16px,min(2.2cqw,4.4cqh),36px)/1.12 var(--display)}
+#app .prebattle .enemyRankBrief{position:relative;border:1px solid var(--trim-mid);border-radius:.25em;background:linear-gradient(140deg,#314438,#10251c 60%,#0d1c16);box-shadow:inset 0 0 0 2px #15231a,inset 0 0 0 3px #a989506b,0 2px 4px #0007}
+#app .prebattle .enemyRankBrief::after{content:"";pointer-events:none;position:absolute;inset:2px;background:url(finial.svg) left center/6px 55% no-repeat,url(finial.svg) right center/6px 55% no-repeat}
+#app .prebattle .briefSkill{border-left:3px double var(--trim-mid);padding:.25em .6em;background:linear-gradient(90deg,#9c4b291f,transparent);font:600 clamp(11px,min(1.5cqw,2.7cqh),21px)/1.17 var(--text)}
+#app .prebattle .briefSkill small{color:#ffca91;font-size:.85em;letter-spacing:.02em}
+#app .prebattle .briefSkill p{max-width:none;margin:.22em 0 0;font:inherit;color:#ffecce}
+#app .prebattle .briefObjectives{min-width:0;border-top:1px solid var(--trim-mid);padding-top:clamp(3px,.65cqh,8px)}
+#app .prebattle .briefObjectives h3{font:700 clamp(12px,min(1.5cqw,3cqh),23px)/1.15 var(--display);color:var(--trim-hi);margin:0 0 .35em}
+#app .prebattle .briefObjectives ol{list-style:none;margin:0;padding:0;display:grid;gap:.28em}
+#app .prebattle .briefObjectives li{display:flex;align-items:center;gap:.6em;min-width:0;border:1px solid color-mix(in srgb,var(--trim-mid) 65%,transparent);border-radius:.2em;padding:.26em .65em;background:linear-gradient(90deg,#342b1cda,#14261bea 72%,#14261b5c);box-shadow:inset 0 0 0 1px #231e13;font:600 clamp(11px,min(1.5cqw,2.8cqh),21px)/1.15 var(--text);color:#fff0cf}
+#app .prebattle .briefObjectives li span:first-child{color:#ffda78;flex:none}
+#app .prebattle .briefObjectives li span:last-child{min-width:0;overflow-wrap:anywhere}
+#app .prebattle .briefActions{display:flex;justify-content:flex-start;gap:clamp(7px,1cqw,16px);margin:0;flex-wrap:nowrap}
+#app .prebattle .briefActions button{font:700 clamp(13px,min(1.65cqw,3.1cqh),26px)/1.12 var(--display);padding:.55em 1.4em;min-height:0;white-space:nowrap}
+#app .prebattle .briefActions button.gold{min-width:44%}
+#app .prebattle.fieldBrief .briefActions button.gold{background:linear-gradient(145deg,#577344,#22492d 55%,#153720);box-shadow:inset 0 0 0 2px #172d19,inset 0 0 0 3px #c9a368,0 2px 5px #0006}
+@container(max-height:440px){
+ #app .boss.prebattle{padding:2cqh 4cqw}
+ #app .prebattle .briefInfo{width:58%;gap:clamp(3px,.9cqh,6px)}
+ #app .boss.prebattle h2{font-size:clamp(19px,min(4.2cqw,7.7cqh),38px)}
+ #app .prebattle .briefStats>div{padding:.28em .5em}
+ #app .prebattle .briefObjectives li{padding:.19em .5em}
+ #app .prebattle .briefActions button{padding:.38em 1.1em}
+}
+@container(max-height:330px){
+ #app .prebattle .briefInfo{width:60%;gap:3px}
+ #app .prebattle .briefChapter{font-size:11px}
+ #app .prebattle .briefStage{font-size:10px}
+ #app .boss.prebattle h2{font-size:clamp(17px,6.7cqh,23px)}
+ #app .prebattle .briefStats>div{font-size:10px}
+ #app .prebattle .briefStats strong,#app .prebattle .enemyRankBrief b{font-size:15px}
+ #app .prebattle .briefObjectives h3{font-size:11px}
+ #app .prebattle .briefObjectives li,#app .prebattle .briefSkill{font-size:10px}
+ #app .prebattle .briefActions button{font-size:12px}
+}
+/* Fade the artwork itself so its original rectangular edge never shows through. */
+#app .boss.prebattle{position:relative;isolation:isolate;background:#140e0b}
+#app .prebattle.fieldBrief{background:#081a15}
+#app .boss.prebattle::before{
+ content:"";position:absolute;inset:4px 4px 4px auto;width:min(63%,110cqh);z-index:0;pointer-events:none;
+ background:var(--boss) right center/cover no-repeat;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%);mask-image:linear-gradient(90deg,transparent 0%,#000 32%);
+}
+#app .prebattle.fieldBrief::before{width:max(48%,82cqh);background-position:center 40%}
+#app .prebattle .briefInfo{position:relative;z-index:1}
