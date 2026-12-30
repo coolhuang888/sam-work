@@ -1,17 +1,14 @@
 const dialogue=(()=>{
  const cast=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,30]
- // Female commanders always use female-cast recordings, including selection and results.
- // Two voices with alternate takes are shared for now.
- const femaleVoices={1:[1,0],3:[1,5],5:[6,5],6:[6,0],8:[6,5],11:[1,5]}
+ // V108 reference takes, ordered by selection, skills, victory and defeat.
+ const femaleCommanders=new Set([1,3,5,6,8,11])
+ const vera=[6,6,7,8,9],asha=[0,1,2,3,4]
  const shared={20:[[14,0],[14,2],[14,2],[14,3],[14,4]]}
  const hasVoice=id=>cast.includes(id)||Object.hasOwn(shared,id)
  function recording(id,cue){return shared[id]?.[cue]??[id,cue]}
  function voiceUrl(id,cue){
   if(id>=12&&id<22&&cue===0&&globalThis.roars108?.[id-12])return window.roars108[id-12]
-  if(cue===0&&id===8)return 'voices/commander-f6-6.mp3'
-  if(cue===0&&id===11)return 'voices/commander-f1-6.mp3'
-  const female=femaleVoices[id]
-  if(female)return 'voices/commander-f'+female[0]+'-'+(female[1]+cue)+'.mp3'
+  if(id<12)return 'voices/commander-f6-'+(femaleCommanders.has(id)?asha:vera)[cue]+'.mp3'
   const [sourceId,sourceCue]=recording(id,cue)
   return 'voices/'+sourceId+'-'+sourceCue+'.mp3'
  }
@@ -52,7 +49,7 @@ const dialogue=(()=>{
   gain.gain.value=(p.speech??85)/100
   src.buffer=data
   if(id<12&&src.playbackRate&&ac.createBiquadFilter){
-   src.playbackRate.value=[.96,1.04,.93,.96,.98,1.06,.97,.94,.94,1.03,.95,1.08][id]
+   src.playbackRate.value=femaleCommanders.has(id)?.97:.94
    const eq=ac.createBiquadFilter()
    eq.type='peaking';eq.frequency.value=3100;eq.Q.value=.85;eq.gain.value=2.8
    src.connect(eq).connect(gain).connect(ac.destination)
@@ -143,7 +140,7 @@ const dialogue=(()=>{
  function result(win){
   track(false)
   if(isBoss(g.i)&&hasVoice(12+chap(g.i)))cue(12+chap(g.i),[win?3:4],5)
-  else if(hasVoice(g.hero)&&(femaleVoices[g.hero]||Math.random()<.5))cue(g.hero,[win?3:4],5)
+  else if(hasVoice(g.hero))cue(g.hero,[win?3:4],5)
   else cue(29,win?[2,3]:[4,5],5)
  }
  return {track,stop,mix,start,result,soldier,boss,cue,fx,prepareSummon,summonImpact,summonRitual,summonFlip,stopSummon,prepareForge,forgeCue,stopForge}
