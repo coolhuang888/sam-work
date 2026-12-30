@@ -43,7 +43,7 @@ for(let i=10;i<100;i++){
 }
 Object.assign(stages,{10:'Ironworks/黑鐵匠坊',12:'Briarwood/荊棘林',15:'Bonefield/骸骨陣',20:'Mist Tomb/迷霧陵園',22:'Caravan/難民車隊',25:'Stonefall/碎岩坡',30:'Frost Peak/霜冠峰',32:'Starbridge/星隕橋',35:'Silent City/沉寂王都'})
 function enemyHP(i){return isBoss(i)?bossHP[chap(i)]:[8,10,14,12,13,16,13,14,15][i]||({10:20,12:22,15:22,20:24,22:24,25:26,30:28,32:28,35:30})[i]||20+2*(chap(i)+1)+(i%10===4?4:0)}
-const total=()=>p.stars.reduce((a,b)=>a+b,0),armyLevel=()=>Math.min(50,1+Math.floor(p.xp/100)),heroHP=()=>24+[3,6,9].filter(v=>armyLevel()>=v).length
+const total=()=>p.stars.reduce((a,b)=>a+b,0),armyLevel=()=>Math.min(50,1+Math.floor(Math.max(Number(p.xp)||0,p.stars.filter(n=>n>0).length*50)/100)),heroHP=()=>24+[3,6,9].filter(v=>armyLevel()>=v).length
 const available=h=>testActive()||(h>=10?total()>=(h-9)*90:p.stars.length>=[0,10,20,30,50,60,70,80,90,100][h])
 const owned=i=>grade(i)>=0
 const soldierCount=()=>roster.reduce((n,i)=>n+(troop(i)?p.deck[i]:0),0)
@@ -280,12 +280,17 @@ function bossTick(){
  if(k!=null){dialogue.boss(1);reinforce(13,k,{ice:true,m:0,a:0,h:2,full:2});a[0].iced=true}}
  if(g.i===89&&b.some(x=>x.priest)){for(let k of [7,25])if(!b.some(x=>x.priest&&lane(x.k)===lane(k)))reinforce(4,k,{priest:true})}
 }
-function payout(first,i){
- p.gold+=first?100:40;p.xp=Math.min(4900,p.xp+(first?50:10))
+function stageGold(i,first=false){
+ const n=Math.max(0,Math.min(99,Math.floor(i)||0))
+ return first?100+3*n:40+2*n
 }
+function starRewardGold(i){return 60+3*Math.max(0,Math.min(99,Math.floor(i)||0))}
+function payout(first,i){p.gold+=stageGold(i,first)}
 function collect(kind,i,quick){
  if(!quick||kind!==0||p.stars[i]!==3||p.quick[i])return
- p.quick[i]=true;p.gold+=40;save();closeBox();map(i)
+ const gold=starRewardGold(i),card=randomCard(dropOdds(i))
+ p.quick[i]=true;p.gold+=gold;save()
+ modal('<section class="quickReward" aria-label="'+t('Three-star reward','三星獎勵')+'"><header><div class="quickStars" aria-hidden="true">★ ★ ★</div><small>'+t('Stage ','關卡 ')+String(i+1).padStart(2,'0')+' · '+tr(stages[i])+'</small><h2>'+t('Reward claimed','獎勵已領取')+'</h2></header><div class="quickChoices starBundle"><div class="quickChoice"><span class="quickEmblem">'+rewardEmblem(0)+'</span><strong>+'+gold+'</strong><span class="quickResource">'+t('Gold','金幣')+'</span></div><div class="quickChoice starCardPrize q'+card.q+'">'+img(card.i)+'<span class="quickResource">'+N(card.i)+'</span><small>'+tr(ranks[card.q])+'</small></div></div><footer>'+btn(t('Done','完成'),'closeBox();map('+i+')','quickClose gold')+'</footer></section>')
 }
 function rewardEmblem(kind){
  const art=[
@@ -297,8 +302,8 @@ function rewardEmblem(kind){
 }
 function quickClaim(i){
  if(p.stars[i]!==3||p.quick[i])return
- const rewards=[[40,t('Gold','金幣')]]
- modal('<section class="quickReward" aria-label="'+t('Three-star reward','三星獎勵')+'"><header><div class="quickStars" aria-hidden="true">★ ★ ★</div><small>'+t('Stage ','關卡 ')+String(i+1).padStart(2,'0')+' · '+tr(stages[i])+'</small><h2>'+t('Three-star reward','三星獎勵')+'</h2><p>'+t('Claim your reward once per stage.','每關限領一次。')+'</p></header><div class="quickChoices">'+rewards.map(([n,label],j)=>'<button class="quickChoice quickChoice'+j+'" onclick="collect('+j+','+i+',true)"><span class="quickEmblem">'+rewardEmblem(j)+'</span><strong>+'+n+'</strong><span class="quickResource">'+label+'</span><small>'+t('Claim','領取')+'</small></button>').join('')+'</div><footer>'+btn(t('Back','返回'),'closeBox()','quickClose')+'</footer></section>')
+ const gold=starRewardGold(i),maxRank=dropOdds(i).findLastIndex(n=>n>0)
+ modal('<section class="quickReward" aria-label="'+t('Three-star reward','三星獎勵')+'"><header><div class="quickStars" aria-hidden="true">★ ★ ★</div><small>'+t('Stage ','關卡 ')+String(i+1).padStart(2,'0')+' · '+tr(stages[i])+'</small><h2>'+t('Three-star reward','三星獎勵')+'</h2><p>'+t('Claim both rewards once per stage.','每關限領一次，可同時獲得以下獎勵。')+'</p></header><div class="quickChoices starBundle"><div class="quickChoice"><span class="quickEmblem">'+rewardEmblem(0)+'</span><strong>+'+gold+'</strong><span class="quickResource">'+t('Gold','金幣')+'</span></div><div class="quickChoice starCardPrize q'+maxRank+'"><span class="quickEmblem">'+rewardEmblem(1)+'</span><strong>×1</strong><span class="quickResource">'+t('Random card','隨機卡牌')+'</span><small>'+t('Up to ','最高 ')+tr(ranks[maxRank])+'</small></div></div><footer>'+btn(t('Back','返回'),'closeBox()','quickClose')+btn(t('Claim all','全部領取'),'collect(0,'+i+',true)','quickClose gold')+'</footer></section>')
 }
 function tint(i){return i<16?0:spell(i)?(i-103)*37:tribes[i]*39}
 let shownStage=0
