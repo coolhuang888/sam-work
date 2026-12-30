@@ -180,16 +180,21 @@ function transitionScene(url,render){
 }
 function home(){dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
 function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
-function launch(i){launchConfirmed(i)}
-function launchConfirmed(i){if(isBoss(i))intro(false,i);else start(i)}
+function launch(i){return launchConfirmed(i)}
+function launchConfirmed(i){if(!Number.isInteger(i)||i<0||i>=stages.length||(!testActive()&&i>p.stars.length))return;return intro(false,i)}
 function bossSceneArt(i){return bossPortraitFile(chap(i))}
+function briefingArt(i){return isBoss(i)?bossSceneArt(i):'camp.webp'}
 function intro(test,i=9){
- return transitionScene(bossSceneArt(i),()=>renderIntro(test,i))
+ return transitionScene(briefingArt(i),()=>renderIntro(test,i))
 }
 function renderIntro(test,i){
- const c=chap(i)
- app.innerHTML='<div class="boss"><small>'+t('Chapter ','章節 ')+(c+1)+' · BOSS</small><h2>'+tr(stages[i])+'</h2><div class="bar">♥ '+enemyHP(i)+'</div><p class="enemyRankBrief">'+t('Enemy peak rank: ','敵軍最高品質：')+'<b class="q'+enemyRankCaps[c]+'">'+tr(ranks[enemyRankCaps[c]])+'</b></p><p>'+tr(lore[c])+'<br>☆ '+tr(goal(i)[0])+'</p><div class="row">'+btn(t('Back','返回'),'map('+i+')')+btn(t('Commander','指揮官'),'commanders()')+btn(test?t('Practice','練習戰'):t('Battle','戰鬥'),'start('+i+','+test+')','gold')+'</div></div>'
- app.firstChild.style.setProperty('--boss','url('+bossSceneArt(i)+')');if(typeof warmSceneChapter==='function')warmSceneChapter(i)
+ const c=chap(i),boss=isBoss(i),q=enemyRankCaps[c],art=briefingArt(i)
+ dialogue.stop();dialogue.track(false)
+ const heading=t('Chapter ','章節 ')+(c+1)+' · '+tr(campaign[c])
+ const stage=t('Stage ','關卡 ')+String(i+1).padStart(2,'0')+' · '+(boss?t('Boss','頭目'):defend(i)?t('Defense','防守戰'):t('Battle','戰鬥'))
+ const goals=goalLabels(i).map(label=>'<li><span aria-hidden="true">★</span><span>'+label+'</span></li>').join('')
+ app.innerHTML='<section class="boss prebattle '+(boss?'bossBrief':'fieldBrief')+'"><article class="briefInfo"><header><small class="briefChapter">'+heading+'</small><small class="briefStage">'+stage+'</small><h2>'+tr(stages[i])+'</h2></header><div class="briefStats"><div class="bar"><span>'+t('Enemy HP','敵軍生命')+'</span><strong>♥ '+enemyHP(i)+'</strong></div><div class="enemyRankBrief"><small>'+t('Enemy peak rank','敵軍最高品質')+'</small><b class="q'+q+'">◆ '+tr(ranks[q])+'</b></div></div>'+(boss?'<div class="briefSkill"><small>'+t('Boss ability','頭目技能')+'</small><p>'+tr(lore[c])+'</p></div>':'')+'<section class="briefObjectives" aria-label="'+t('Three-star objectives','三星條件')+'"><h3>'+t('Three-star objectives','三星條件')+'</h3><ol>'+goals+'</ol></section><div class="row briefActions">'+btn(t('Back','返回'),'map('+i+')','roundel')+btn(t('Start battle','開始戰鬥'),'start('+i+','+test+')','gold')+'</div></article></section>'
+ app.firstChild.style.setProperty('--boss','url('+art+')');if(typeof warmSceneChapter==='function')warmSceneChapter(i)
 }
 function detail(i){
  modal('<div class="forge"><section>'+img(i)+'<h2>'+N(i)+'</h2><p>'+desc(i)+'</p></section><section>'+ (troop(i)?skillTree(i,grade(i)):'<p>'+bonusText(i)+'</p>')+btn(t('Close','關閉'),'closeBox()')+'</section></div>')
@@ -334,7 +339,7 @@ function victoryPanel(checks,drops,gained,first){
  return '<section class="victoryReport" aria-label="'+t('Battle results','戰鬥結果')+'"><header class="victoryHeader"><div class="victoryCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 51 13V34Q49 47 32 57 15 47 13 34V13Z" fill="#183c2d" stroke="#f7cf78" stroke-width="2"/><path d="m32 14 3.6 10.8H47L38 31.5 41.5 43 32 36 22.5 43 26 31.5 17 24.8h11.4Z" fill="#f9db88"/><path d="M7 16q-8 28 22 44M57 16q8 28-22 44" fill="none" stroke="#bc8e47" stroke-width="2"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Victory','勝利')+'</h2></div><div class="victoryScore"><b>'+n+' / 3</b><small>'+t('Stars','星數')+'</small></div></header>'+starRows(checks)+loot+(g.test?'<p class="victoryNotice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':rewards?'<div class="victoryGroup"><h3>'+t('Rewards earned','獲得獎勵')+'</h3><div class="victoryRewards">'+rewards+'</div></div>':'')+('<footer class="victoryActions">'+battleActions(true)+'</footer>')+'</section>'
 }
 function battleActions(win){
- return btn(t('Campaign','戰役'),'map('+g.i+')')+btn(t('Retry','重試'),'start('+g.i+','+g.test+')','gold')+(win&&!g.test&&g.i<99?btn(t('Next','下一關'),'launch('+(g.i+1)+')','gold'):'')
+ return btn(t('Campaign','戰役'),'map('+g.i+')')+btn(t('Retry','重試'),'intro('+g.test+','+g.i+')','gold')+(win&&!g.test&&g.i<99?btn(t('Next','下一關'),'launch('+(g.i+1)+')','gold'):'')
 }
 function goalLabels(stage){return [t('Win the battle','贏得戰鬥'),t('Hero HP ≥ 12','英雄生命至少 12'),tr(goal(stage)[0])]}
 function starRows(checks){
