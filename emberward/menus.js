@@ -220,16 +220,16 @@ function fusionComparison(i,q,n,max){
   const rows=skillKeys(i).map((key,j)=>{
    const d=skillData(i,key),fresh=j===q+1
    const status=j<=q?t('Active','已解鎖'):fresh?t('Next','下階新增'):t('Locked','未解鎖')
-   return '<button type="button" class="runeRow q'+j+(fresh?' upcoming':'')+'" aria-pressed="'+(j===next)+'" onclick="inspectRune(this,'+j+')"><i aria-hidden="true">'+d[3]+'</i><strong>'+tr(d[0])+'</strong><small>'+status+'</small></button>'
+   return '<button type="button" class="runeRow q'+j+(fresh?' upcoming':'')+'" aria-pressed="false" onclick="inspectRune(this,'+j+')"><i aria-hidden="true">'+d[3]+'</i><strong>'+tr(d[0])+'</strong><small>'+status+'</small></button>'
   }).join('')
   const details=skillKeys(i).map((key,j)=>{
    const d=skillData(i,key)
-   return '<div class="runeDetail q'+j+'" '+(j===next?'':'hidden')+'><strong>'+tr(ranks[j])+' · '+tr(d[0])+'</strong> <small>'+tr(d[2])+'</small><p>'+tr(d[1])+'</p></div>'
+   return '<div class="runeDetail q'+j+'" hidden><strong>'+tr(ranks[j])+' · '+tr(d[0])+'</strong> <small>'+tr(d[2])+'</small><p>'+tr(d[1])+'</p></div>'
   }).join('')
   const before=side(q,!p.copies[i]?.[q]?t('Preview','預覽'):max?t('Maximum rank','最高品質'):t('Owned','持有'),p.copies[i]?.[q]||0)
   const after=max?'':'<span aria-hidden="true">→</span>'+side(next,t('On success','合成成功後'),1)
   const deltaMarkup=max?'':'<div class="compareDeltas">'+delta(t('Attack','攻擊'),atk(i,q),atk(i,next))+delta(t('Health','生命'),life(i,q),life(i,next))+delta(t('Move','移動'),stats[i][3],stats[i][3])+delta(t('Range','射程'),stats[i][4],stats[i][4])+'</div>'
-  return '<section class="fusionCompare forgeCodex"><div class="runePortraits"><div>'+before+after+'</div>'+deltaMarkup+'</div><div class="runeList"><h3>'+t('Skills','技能')+' · '+skillCount(i,q)+' / 6</h3>'+rows+'</div><div class="compareUnlock runeText" aria-live="polite">'+details+'</div></section>'
+  return '<section class="fusionCompare forgeCodex"><div class="runePortraits"><div>'+before+after+'</div>'+deltaMarkup+'</div><div class="runeList"><h3>'+t('Skills','技能')+' · '+skillCount(i,q)+' / 6</h3>'+rows+'</div><div class="compareUnlock runeText" aria-live="polite" hidden>'+details+'</div></section>'
  }
  return spellForgeComparison(i,q,n,max)
 }
@@ -262,6 +262,7 @@ function inspectRune(button,index){
  const page=button.closest('.forgeCodex')
  page.querySelectorAll('.runeRow').forEach((row,j)=>row.setAttribute('aria-pressed',String(j===index)))
  page.querySelectorAll('.runeDetail').forEach((detail,j)=>detail.hidden=j!==index)
+ page.querySelector('.runeText').hidden=false
 }
 
 function benchTabs(){

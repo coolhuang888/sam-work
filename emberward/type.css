@@ -755,3 +755,6 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 .fx.spellPulse121 svg{filter:drop-shadow(0 0 .45em currentColor)}
 
 #app .spellForgeDelta em.loss{color:#f0ba8e}
+
+/* Forge abilities start collapsed; no empty ornament or gap before explicit selection. */
+#app #forgeWork .forgeCodex .runeText[hidden]{display:none!important}
