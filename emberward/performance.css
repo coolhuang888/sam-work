@@ -2,10 +2,6 @@
    but avoid repainting ambient full-stage filters, masks and layered SVGs. */
 .ember-hidden #stage *,.ember-hidden #stage *::before,.ember-hidden #stage *::after{animation-play-state:paused!important}
 .ember-lite #radiance{mix-blend-mode:normal}
-.ember-lite #app #arena .qualityAura.liteAura :is(.auraOrbit,.auraCounter,.auraCrown){animation:none!important}
-.ember-lite #app #arena .qualityAura.liteAura>svg{filter:none}
-.ember-lite #app #arena .cell .unit[data-quality]::before{animation:none;opacity:.88;box-shadow:0 0 3px color-mix(in srgb,var(--quality-ring) 60%,transparent)}
-.ember-lite #app #arena .auraMotes{display:none}
 .ember-lite #app #arena .miniature img{animation-duration:3.6s}
 .ember-lite #app #arena .march .miniature img{animation-duration:.38s}
 .ember-lite #app #arena .cast-on .miniature img,.ember-lite #app #arena .flash .miniature img{animation-duration:.24s}
