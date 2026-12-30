@@ -95,8 +95,9 @@ function revealArt(i){
  if(source>=8&&source<=11)return '<svg role="img" aria-label="'+N(i)+'" viewBox="0 0 320 284" class="prizeSpellArt" style="filter:hue-rotate('+tint(i)+'deg)" xmlns="http://www.w3.org/2000/svg"><svg width="320" height="284" overflow="hidden"><image href="c'+source+'.webp" width="320" height="320"/></svg></svg>'
  return img(i)
 }
-function reveal({i,q},j){
- return '<article class="prizeCard q'+q+'" style="--slot:'+j+'"><div class="prizeArt">'+revealArt(i)+'</div><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+'</small></article>'
+function reveal({i,q},j,interactive=false){
+ const behavior=interactive?' role="button" tabindex="0" aria-label="'+N(i)+' · '+tr(ranks[q])+' · '+t('View card details','查看卡牌詳情')+'" onclick="manage('+i+','+q+',true)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}"':''
+ return '<article class="prizeCard q'+q+(interactive?' inspectablePrize':'')+'" style="--slot:'+j+'"'+behavior+'><div class="prizeArt">'+revealArt(i)+'</div><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+'</small></article>'
 }
 // The conjurer is a separate alpha sprite; only the character and arcane effects animate.
 function summonRitual(){
@@ -111,7 +112,7 @@ function summonPage(results=null,stable=false){
  if(typeof dialogue!=='undefined')dialogue.prepareSummon()
  const rates=ranks.map((r,q)=>'<div class="rateBadge q'+q+'">'+starJewel(q)+'<small>'+tr(r)+'</small><strong>'+chances[q]+'<span>%</span></strong></div>').join('')
  app.innerHTML='<section class="summon'+(stable?' stableResult':'')+'"><header>'+btn(t('Home','首頁'),'home()','roundel')+'<h2>'+t('Hall of Echoes','英靈召喚')+'</h2><b>◈ '+p.gold+'</b></header>'+
- (results?'<div class="summonResults">'+btn(t('Rates','機率'),'summonPage()','roundel summonRates')+'<div class="rewards '+(results.length===1?'solo':'')+'">'+results.map(reveal).join('')+'</div>'+pityDisplay()+'</div>':
+ (results?'<div class="summonResults">'+btn(t('Rates','機率'),'summonPage()','roundel summonRates')+'<div class="rewards '+(results.length===1?'solo':'')+'">'+results.map((card,j)=>reveal(card,j,true)).join('')+'</div>'+pityDisplay()+'</div>':
  '<div class="portal">'+summonRitual()+'<h3>'+t('Awaken the echoes of the fallen.','以吾之名，喚醒沉睡的英靈。')+'</h3><div class="rates">'+rates+'</div>'+pityDisplay()+'</div>')+
  '<footer class="summonActions"><nav class="summonShortcuts" aria-label="'+t('Card shortcuts','卡牌捷徑')+'">'+btn(t('Deck','牌組'),results?'deck(0,p.recent[0].i)':'deck()','roundel')+btn(t('Forge','鍛造'),'forge()','roundel')+'</nav>'+btn(t('Draw 1','單抽')+' · ◈50','summon(1)','crestbtn',p.gold<50)+btn(t('Draw 10','十連抽')+' · ◈450 <small>−10%</small>','summon(10)','crestbtn',p.gold<450)+'</footer></section>'
 }
