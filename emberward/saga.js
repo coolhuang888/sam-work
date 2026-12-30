@@ -152,7 +152,7 @@ const aims=[['Win by round 15/15 輪內勝',()=>g.round<=15],['2 kills in one tu
 const goal=i=>jobs[i]||aims[i%10],inc=(k,n=1)=>g.report[k]=(g.report[k]||0)+n
 function commandHint(){return '<div class="tacticalReadout commanderReadout"><div class="readoutMetric readoutRace">'+commanderIcon(g.hero)+'<div class="readoutText"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+'</strong></div></div><div class="readoutMetric readoutMana">'+readoutIcon('readoutMana')+'<div class="readoutText"><small>'+t('Mana cost','法力消耗')+'</small><strong>'+commanderMana+'</strong></div></div><div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><small>'+t('Effect','效果')+'</small><strong>'+commandDescription(g.hero)+'</strong></div></div></div>'}
 const HAND_LIMIT=12
-function drawCards(n){while(n--&&g.pile.length&&g.hand.length<HAND_LIMIT)g.hand.push(g.pile.shift())}
+function drawCards(n,limit=HAND_LIMIT){while(n--&&g.pile.length&&g.hand.length<limit){const id=g.pile.shift();if(g.handRanks)g.handRanks.push(g.pileRanks?.shift()??Math.max(0,grade(id)));g.hand.push(id)}}
 function push(u,n){while(n--&&u.k%9<8&&!at(u.k+1))u.k++}
 function heal(u,n){u.h=Math.min(u.full,u.h+n)}
 function useMagic(i,k,u){
@@ -163,14 +163,14 @@ function useMagic(i,k,u){
   case 0:u.s+=a;break
   case 1:hit(a);break
   case 2:heal(u,a);break
-  case 3:{const discard=commandLevel(3)===0||b,old=g.hand.length;let n=a;while(n--&&g.pile.length&&g.hand.length<HAND_LIMIT+(discard?1:0))g.hand.push(g.pile.shift());g.discard=!!discard&&g.hand.length>old;break}
+  case 3:{const discard=commandLevel(3)===0||b,old=g.hand.length;drawCards(a,HAND_LIMIT+(discard?1:0));g.discard=!!discard&&g.hand.length>old;break}
   case 4:u.counter=a;break
   case 5:u.root=Math.max(+u.root||0,b);hit(a);break
   case 6:u.root=u.frozen=false;u.burn=0;heal(u,a);u.s+=b;break
   case 7:hurt(u,999);line.forEach(v=>hurt(v,a));break
   case 8:u.m+=a;u.a+=b;break
   case 9:line.filter(x=>x.k>=k).sort((a,b)=>a.k-b.k).slice(0,b).forEach(x=>hurt(x,a));break
-  case 10:add(g.last,k,0);at(k).h=Math.min(at(k).full,a);at(k).s+=b;g.last=null;break
+  case 10:add(g.last,k,0,g.lastRank??Math.max(0,grade(g.last)));at(k).h=Math.min(at(k).full,a);at(k).s+=b;g.last=null;break
   case 11:u.frozen=Math.max(+u.frozen||0,a);if(b)hit(b);break
   }return
  }
@@ -230,7 +230,7 @@ function fallen(u){
  g.units.splice(g.units.indexOf(u),1)
  if(u.e){if(inc('kills')>=2)g.report.double=true;if(u.i===4)inc('medics')
  if(u.ice)g.units.forEach(v=>v.iced=false)
- }else{dialogue.soldier(u.i,2);g.report.dead=true;g.last=u.i;}
+ }else{dialogue.soldier(u.i,2);g.report.dead=true;g.last=u.i;g.lastRank=unitRank(u);}
  g.units.filter(x=>x.e===u.e&&(!x.e||x.aiCard)&&tribes[x.i]===6).forEach(x=>{x.a++;showAbility(x,'base')});rankFinalDeath(u)
 }
 function reinforce(i,k,extra={}){
@@ -481,7 +481,7 @@ function skillCount(i,q){return troop(i)?Math.max(0,Math.min(6,q+1)):0}
 function skillPips(i,q){return troop(i)?'<em class="skillPips" aria-label="'+skillCount(i,q)+' '+t('skills','技能')+'">'+skillCount(i,q)+'<i>✧</i></em>':''}
 function skillTreeContent(i,q,k){
  const keys=skillKeys(i),selected=Math.max(0,Math.min(5,k??Math.max(0,q))),data=skillData(i,keys[selected]),open=selected<=q
- const labels=keys.map((id,j)=>{const d=skillData(i,id);return '<button type="button" class="skillNode q'+j+(j<=q?' unlocked':' sealed')+(j===selected?' current':'')+'" aria-pressed="'+(j===selected)+'" onclick="selectSkillNode(this,'+i+','+q+','+j+')"><i>'+d[3]+'</i><span><small>'+tr(ranks[j])+' · '+(j<=q?t('Active','已解鎖'):t('Locked','未解鎖'))+'</small><strong>'+tr(d[0])+'</strong></span></button>'}).join('')
+ const labels=keys.map((id,j)=>{const d=skillData(i,id),unlocked=j<=q,status=unlocked?t('Unlocked','已解鎖'):t('Locked','未解鎖'),mark=unlocked?'<path d="m5 12 4 4 10-10"/>':'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>';return '<button type="button" class="skillNode q'+j+(unlocked?' unlocked':' sealed')+(j===selected?' current':'')+'" aria-label="'+tr(ranks[j])+' · '+tr(d[0])+' · '+status+'" aria-pressed="'+(j===selected)+'" onclick="selectSkillNode(this,'+i+','+q+','+j+')"><i>'+d[3]+'</i><span><small>'+tr(ranks[j])+'</small><strong>'+tr(d[0])+'</strong></span><svg class="skillStateMark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+mark+'</svg></button>'}).join('')
  return '<div class="skillTreeHead"><strong>'+t('Skill progression','技能成長')+'</strong><b>'+skillCount(i,q)+' / 6 '+t('unlocked','已解鎖')+'</b></div><div class="skillNodes">'+labels+'</div><div class="skillExplanation q'+selected+'"><div><i>'+data[3]+'</i><strong>'+tr(data[0])+'</strong><small>'+tr(data[2])+'</small></div><p>'+tr(data[1])+'</p><small class="skillStatus">'+(open?t('Active at this rank','此品質已生效'):t('Unlocks at ','提升至 ')+tr(ranks[selected])+t(' rank',' 即解鎖'))+'</small></div>'
 }
 function skillTree(i,q,k){return '<section class="skillTree">'+skillTreeContent(i,q,k)+'</section>'}

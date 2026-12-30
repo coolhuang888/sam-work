@@ -17,12 +17,59 @@ function chooseRank(weights){
 function initCollection(){
  if(!p.copies){
   p.copies={}
-  for(const i of roster){p.copies[i]=[Number(!gate[i]||gate[i]<=p.stars.length||p.deck[i]>0),0,0,0,0,0]}
-  save()
+  for(const i of roster){p.copies[i]=[Math.max(Number(!gate[i]||gate[i]<=p.stars.length),Math.min(3,p.deck[i]||0)),0,0,0,0,0]}
  }
+ for(const i of roster)p.copies[i]??=range(6).map(()=>0)
+ reconcileDecks();save()
 }
 function grade(i){return p.copies[i]?.findLastIndex(n=>n>0)??-1}
-function rankClass(i){return ' q'+grade(i)+' '}
+function rankClass(i,q=grade(i)){return ' q'+q+' '}
+function actualStock(i,q){return Math.max(0,Math.floor(Number(p.copies?.[i]?.[q])||0))}
+function totalStock(i){return range(6).reduce((n,q)=>n+actualStock(i,q),0)}
+function deckLimit(i){return Math.min(3,totalStock(i))}
+function blankRanks(){return range(p.deck.length).map(()=>range(6).map(()=>0))}
+function rankCount(a,i,q){return Math.max(0,Math.floor(Number(a?.[i]?.[q])||0))}
+function rankCounts(a){return range(p.deck.length).map(i=>range(6).reduce((n,q)=>n+rankCount(a,i,q),0))}
+function normalizeDeckRanks(a,matrix,repair=false){
+ const result=blankRanks()
+ for(const i of roster){
+  let left=Math.min(3,Math.max(0,Math.floor(Number(a?.[i])||0)))
+  for(let q=5;q>=0;q--){
+   const n=Math.min(left,actualStock(i,q),matrix?rankCount(matrix,i,q):left)
+   result[i][q]=n;left-=n
+  }
+  // Migrate the original name-only deck, or replace a missing copy with real stock.
+  if(repair&&left)for(let q=5;q>=0&&left;q--){const n=Math.min(left,actualStock(i,q)-result[i][q]);result[i][q]+=n;left-=n}
+ }
+ if(repair){
+  let counts=rankCounts(result),total=counts.reduce((a,b)=>a+b,0)
+  const sorted=roster.slice().sort((a,b)=>Number(troop(b))-Number(troop(a))||grade(b)-grade(a)||stats[a][0]-stats[b][0]||a-b)
+  for(const i of sorted)for(let q=5;q>=0&&total<30&&counts[i]<3;q--){
+   const n=Math.min(30-total,3-counts[i],actualStock(i,q)-result[i][q])
+   if(n>0){result[i][q]+=n;counts[i]+=n;total+=n}
+  }
+ }
+ return result
+}
+function reconcileDecks(){
+ const slot=p.slot??0
+ const old=Array.isArray(p.deckRanks)?p.deckRanks:null
+ const fresh=normalizeDeckRanks(p.deck,old,!old)
+ p.deckRanks=fresh;p.deck=rankCounts(fresh)
+ p.builds??=[];p.buildRanks??=[]
+ for(let k=0;k<3;k++)if(k!==slot&&Array.isArray(p.builds[k])){
+  const r=normalizeDeckRanks(p.builds[k],p.buildRanks[k],!p.buildRanks[k])
+  p.buildRanks[k]=r;p.builds[k]=rankCounts(r)
+ }
+ p.buildRanks[slot]=copy(fresh);p.builds[slot]=p.deck.slice()
+}
+function reservedRank(i,q){return Math.max(rankCount(p.deckRanks,i,q),...range(3).map(k=>rankCount(p.buildRanks?.[k],i,q)))}
+function handRank(j){return Number.isInteger(g.handRanks?.[j])?g.handRanks[j]:Math.max(0,grade(g.hand[j]))}
+function discardHand(j){g.hand.splice(j,1);g.handRanks?.splice(j,1)}
+function physicalPile(){
+ const m=normalizeDeckRanks(p.deck,p.deckRanks,!p.deckRanks)
+ return roster.flatMap(i=>range(6).flatMap(q=>Array(rankCount(m,i,q)).fill(null).map(()=>({i,q}))))
+}
 function give(i,q){p.copies[i][q]++;return {i,q}}
 function randomCard(weights){
  return give(roster[Math.floor(Math.random()*roster.length)],chooseRank(weights))
@@ -72,9 +119,7 @@ function campaignDrop(i,first){
 const fusionOdds=[0,0,2.5,6,12,20,32,47,65,82,100]
 function fusionAllowed(i,q,n){
  if(!Number.isInteger(q)||q<0||q>=ranks.length-1||!Number.isInteger(n)||n<2||n>10||!(p.copies[i]?.[q]>=n))return false
- const inDeck=p.deck[i]>0||p.builds?.some(a=>a?.[i]>0)
- const total=p.copies[i].reduce((a,b)=>a+b,0)
- return n===10||!inDeck||total>n
+ return actualStock(i,q)-n>=reservedRank(i,q)
 }
 function merge(i,q,n=2,roll=Math.random){
  if(typeof forgeCinemaSession!=='undefined'&&forgeCinemaSession)return

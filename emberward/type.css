@@ -652,7 +652,6 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .defeatReport .defeatActions .defeatForge{--enamel:#3a6540;--metal:#d8b678;color:#fff0bd}
 @container(max-height:460px){#box .panel:has(.defeatReport){width:min(92cqw,760px);padding:1.15cqh 1.9cqw}.defeatReport{gap:.53cqh}.defeatHeader{padding-bottom:.24em}.defeatCrest{width:2.5em}.defeatRoster{max-height:42cqh;gap:.23em}.defeatUnit{padding:.2em .3em}.defeatPortrait{width:clamp(23px,6.6cqh,36px)}.defeatMaterials{padding:.17em .2em}.defeatActions{padding-top:.26em}}
 
-
 /* Earned campaign stars: larger, staggered golden shimmer. */
 #app .atlas .outpost .mapStars{bottom:103%;display:flex;align-items:center;gap:.04em;font-size:1.16em;line-height:1;color:#ffe185;pointer-events:none;text-shadow:0 1px 3px #32200c,0 0 .38em #ffc96390}
 #app .atlas .outpost .mapStars span{font-size:1em;animation:mapStarShimmer 2.6s ease-in-out infinite;animation-delay:var(--spark-delay,0s)}
@@ -702,3 +701,17 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 /* V117: direct pigment for stat labels on parchment, overriding global small text. */
 #app #arena .card.unitCard>.cardMetrics .statPair>small,
 .card.unitCard.ghost>.cardMetrics .statPair>small{color:#372108;text-shadow:none}
+
+/* V118 compact, rank-specific deck quantity control. */
+#app .workbench .deckrow .deckStepper{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;flex:0 0 auto;width:5.3em;height:2.14em;padding:.08em;border:1px solid #a687536e;border-radius:.48em;background:linear-gradient(135deg,#152a21,#0b1c16);box-shadow:inset 0 1px #e3bf6c20;overflow:hidden}
+#app .workbench .deckrow .deckStepper>strong{font:700 .92em/1 Chronicle,serif;color:#ffe4af;text-align:center;border-inline:1px solid #9b825845}
+#app .workbench .deckrow .deckStepper>button:not(.peek){width:100%;height:100%;min-width:0;padding:0;margin:0;border:0;border-radius:.28em;box-shadow:none;background:none;font-size:1.14em;color:#e6cd96;line-height:1}
+#app .workbench .deckrow .deckStepper>button:not(.peek):disabled{opacity:.4;background:none;color:#aaa68d}
+#app .workbench .deckrow .deckStepper>button:not(.peek):not(:disabled):hover{background:#9d824b35;color:#fff4da}
+@container(max-height:460px){#app .workbench .deckrow .deckStepper{width:4.78em;height:2.1em}}
+
+/* Card skill states use unmistakable icons with spoken labels. */
+#app .skillNode{position:relative;padding-inline:1.05em!important}
+#app .skillNode>.skillStateMark{position:absolute;right:.28em;top:.28em;width:clamp(11px,2.15cqh,21px);height:auto;aspect-ratio:1;pointer-events:none}
+#app .skillNode.unlocked>.skillStateMark{color:#64ef94;filter:drop-shadow(0 0 2px #52d88c72)}
+#app .skillNode.sealed>.skillStateMark{color:#a3adab;filter:none}

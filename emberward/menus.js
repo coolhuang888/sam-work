@@ -19,37 +19,37 @@ function book(){
  if(!editing||editing.profile!==p||!document.querySelector('.workbench')){
   pool.order=defaultPoolOrder;pool.page=0
   const slot=p.slot??0
-  editing={profile:p,slot,base:p.deck.slice(),cards:p.deck.slice()}
+  editing={profile:p,slot,base:p.deck.slice(),cards:p.deck.slice(),rankBase:copy(p.deckRanks),rankCards:copy(p.deckRanks)}
  }
  return editing
 }
-function changed(){return editing.cards.some((v,i)=>editing.base[i]!==v)}
+function changed(){return editing.cards.some((v,i)=>editing.base[i]!==v)||JSON.stringify(editing.rankBase)!==JSON.stringify(editing.rankCards)}
 function navigateDeck(fn){
  if(!changed())return fn()
  modal('<section class="draftSeal" role="dialog" aria-modal="true" aria-labelledby="draftTitle"><div class="draftSigil">'+icon(2)+'</div><h2 id="draftTitle">'+t('Discard changes?','放棄本次編輯？')+'</h2><div class="draftRule" aria-hidden="true"><i></i></div><p>'+t('Your saved deck will remain unchanged.','已儲存的牌組會保留。')+'</p><div class="draftActions">'+btn(t('Keep editing','繼續編輯'),'closeBox()','gold')+btn(t('Discard','放棄'),'discardDraft()','discardChoice')+'</div></section>')
- window.discardDraft=()=>{closeBox();editing.cards=editing.base.slice();fn()}
+ window.discardDraft=()=>{closeBox();editing.cards=editing.base.slice();editing.rankCards=copy(editing.rankBase);fn()}
 }
 function switchDeck(k){
  if(k===editing.slot)return
  navigateDeck(()=>{
   const base=(k===(p.slot??0)?p.deck:p.builds?.[k]??p.deck).slice()
-  editing={profile:p,slot:k,base,cards:base.slice()}
+  const r=copy((k===(p.slot??0)?p.deckRanks:p.buildRanks?.[k])??p.deckRanks);editing={profile:p,slot:k,base,cards:base.slice(),rankBase:copy(r),rankCards:r}
   deck()
  })
 }
-function validBuild(a){
- return a.length===p.deck.length&&deckSum(a)===30&&a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=3&&(!n||roster.includes(i)&&owned(i)))&&roster.reduce((n,i)=>n+(troop(i)?a[i]:0),0)>=18
+function validBuild(a,m=null){
+ return a.length===p.deck.length&&deckSum(a)===30&&a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=deckLimit(i)&&(!n||roster.includes(i)&&owned(i))&&(!m||n===range(6).reduce((sum,q)=>sum+rankCount(m,i,q),0)&&range(6).every(q=>rankCount(m,i,q)<=actualStock(i,q))))&&roster.reduce((n,i)=>n+(troop(i)?a[i]:0),0)>=18
 }
-// Select owned card types under the existing three-per-type rule.
+// Recommend actual held copies, across ranks with a shared three-per-name cap.
 function recommendedBuild(){
  const a=p.deck.map(()=>0),available=roster.filter(owned),units=available.filter(troop),spells=available.filter(spell)
- const targetUnits=Math.min(units.length*3,Math.max(21,30-spells.length*3))
- const targetSpells=Math.min(spells.length*3,30-targetUnits)
+ const targetUnits=Math.min(units.reduce((n,i)=>n+deckLimit(i),0),Math.max(21,30-spells.reduce((n,i)=>n+deckLimit(i),0)))
+ const targetSpells=Math.min(spells.reduce((n,i)=>n+deckLimit(i),0),30-targetUnits)
  const cost=i=>stats[i][0]
- const score=i=>grade(i)*100+(7-cost(i))*3-a[i]*7
+ const score=i=>{let j=a[i],q=5;for(;q>0;q--){const n=actualStock(i,q);if(j<n)break;j-=n}return q*100+(7-cost(i))*3-a[i]*7}
  function fill(ids,n){
   for(let k=0;k<n;k++){
-   const best=ids.filter(i=>a[i]<3).sort((x,y)=>score(y)-score(x)||x-y)[0]
+   const best=ids.filter(i=>a[i]<deckLimit(i)).sort((x,y)=>score(y)-score(x)||x-y)[0]
    if(best===undefined)break
    a[best]++
   }
@@ -63,20 +63,24 @@ function recommendedBuild(){
  return a
 }
 function recommendDeck(){
- editing.cards=recommendedBuild();uiCue('place');deck();$('lineup').scrollTop=0
+ editing.cards=recommendedBuild();editing.rankCards=normalizeDeckRanks(editing.cards,null);uiCue('place');deck();$('lineup').scrollTop=0
 }
 function equip(){
- const {cards,slot}=editing
- if(!validBuild(cards))return
+ const {cards,slot,rankCards}=editing
+ if(!validBuild(cards,rankCards))return
  p.builds??=[]
- p.builds[p.slot??0]=p.deck.slice()
- p.builds[slot]=p.deck=cards.slice();p.slot=slot
- editing.base=cards.slice();save();uiCue('place');deck()
+ p.buildRanks??=[];p.buildRanks[p.slot??0]=copy(p.deckRanks);p.builds[p.slot??0]=p.deck.slice()
+ p.builds[slot]=cards.slice();p.deck=cards.slice();p.buildRanks[slot]=copy(rankCards);p.deckRanks=copy(rankCards);p.slot=slot
+ editing.base=cards.slice();editing.rankBase=copy(rankCards);save();uiCue('place');deck()
 }
-function adjust(i,n){
- const a=editing.cards
- if(!owned(i)||a[i]+n<0||a[i]+n>3||n>0&&deckSum(a)>=30)return
- a[i]+=n;uiCue(n>0?'place':'select');deck(filterMode,i)
+function canAddRank(i,q,a=editing.cards,m=editing.rankCards){
+ return Number.isInteger(q)&&q>=0&&q<6&&a[i]<3&&deckSum(a)<30&&rankCount(m,i,q)<actualStock(i,q)
+}
+function adjust(i,n,q=grade(i)){
+ const a=editing.cards,m=editing.rankCards
+ if(!roster.includes(i)||!Number.isInteger(q)||q<0||q>5||![1,-1].includes(n))return
+ if(n===1&&!canAddRank(i,q,a,m)||n===-1&&!rankCount(m,i,q))return
+ m[i][q]+=n;a[i]+=n;uiCue(n>0?'place':'select');deck(filterMode,i)
 }
 function filterSelect(k,label,items){
  return '<label class="filterField"><small>'+label+'</small><select aria-label="'+label+'" onchange="pool.'+k+'=+this.value;setPoolPage(0)">'+items.map((v,i)=>'<option value="'+i+'" '+(pool[k]===i?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
@@ -85,7 +89,7 @@ function poolGroups(a){
  const ids=roster.filter(i=>(!filterMode||[false,troop(i),spell(i),a[i]>0][filterMode])&&(!pool.stock||owned(i)===(pool.stock===1))&&names[i].toLowerCase().includes(pool.query.trim().toLowerCase()))
  const groups=ids.flatMap(i=>owned(i)?ranks.flatMap((r,q)=>{const n=Math.max(0,Math.floor(Number(p.copies[i][q])||0));return n&&(!pool.quality||q===pool.quality-1)?[{i,q,n}]:[]}):pool.quality?[]:[{i,q:-1,n:1}])
  const by=[(a,b)=>Number(b.q>=0)-Number(a.q>=0),(a,b)=>Number(troop(b.i))-Number(troop(a.i))||b.q-a.q,(a,b)=>a.q-b.q,(a,b)=>stats[a.i][0]-stats[b.i][0],(a,b)=>stats[b.i][0]-stats[a.i][0],(a,b)=>(troop(b.i)?atk(b.i,b.q):0)-(troop(a.i)?atk(a.i,a.q):0),(a,b)=>N(a.i).localeCompare(N(b.i),p.zh?'zh-TW':'en')]
- return groups.sort(by[pool.order])
+ return groups.filter(({i,q})=>filterMode!==3||rankCount(editing.rankCards,i,q)>0).sort(by[pool.order])
 }
 function setPoolPage(page){pool.page=page;refreshPool();$('pool').scrollTop=0}
 function refreshPool(){
@@ -95,9 +99,9 @@ function refreshPool(){
  const begin=pool.page*poolPageSize,end=begin+poolPageSize
  let html=''
  for(const {i,q,n} of groups.slice(begin,end)){
-  const have=q>=0,rank=' q'+q+' '
+  const have=q>=0,rank=' q'+q+' ',selected=rankCount(editing.rankCards,i,q)
    html+='<div class="bundle '+rank+'" data-card="'+i+'" data-rank="'+q+'" data-stock="'+(have?n:0)+'">'+btn('<div class="art">'+img(i)+lineageCrest(i)+skillPips(i,q)+'</div><i>'+stats[i][0]+'</i><strong>'+N(i)+'</strong><span'+(troop(i)?' class="folioMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(troop(i)?compactStats(i,q):'✧ '+t('Spell','法術'))+'</span>'+(!have?'<em class="copyDeckBadge">◇</em>':''),'manage('+i+','+q+')','folio '+rank+(have?'':'reserve'))+
-   (have?'<div class="copies">'+btn('−','adjust('+i+',-1)','',!a[i])+'<div class="copyStock" title="'+t('Owned at this rank; deck count is shared by name','此品質的持有張數；同名卡共用編入名額')+'"><small>'+tr(ranks[q])+'</small><b>'+t('Owned ','持有 ')+n+t(' cards',' 張')+'</b><b class="deckCopyCount">'+t('In deck ','編入 ')+a[i]+' / 3</b></div>'+btn('+','adjust('+i+',1)','',full||a[i]===3)+'</div>':'<small>'+t('Locked','未取得')+'</small>')+'</div>'
+   (have?'<div class="copies">'+btn('−','adjust('+i+',-1,'+q+')','',!selected)+'<div class="copyStock" title="'+t('Each rank uses real copies; max three total by name','依品質實際持有張數編入，同名合計最多三張')+'"><small>'+tr(ranks[q])+'</small><b>'+t('Owned ','持有 ')+n+t(' cards',' 張')+'</b><b class="deckCopyCount">'+t('In deck ','編入 ')+selected+' / '+Math.min(n,3)+'</b></div>'+btn('+','adjust('+i+',1,'+q+')','',!canAddRank(i,q))+'</div>':'<small>'+t('Locked','未取得')+'</small>')+'</div>'
  }
  $('hits').textContent=t(collected+' cards',collected+' 張')+' · '+t(new Set(groups.map(g=>g.i)).size+' types',new Set(groups.map(g=>g.i)).size+' 種')
  $('pool').innerHTML=(html||'<p class="nothing">'+t('No matches. Try another filter.','查無卡牌，請調整篩選條件。')+'</p>')+(pages>1?'<div class="poolPager">'+btn('‹','setPoolPage('+(pool.page-1)+')','',!pool.page)+'<span>'+(pool.page+1)+' / '+pages+'</span>'+btn('›','setPoolPage('+(pool.page+1)+')','',pool.page>=pages-1)+'</div>':'')
@@ -110,15 +114,15 @@ function deck(mode=filterMode,id=focusID){
  const tabs=[t('All','全部'),t('Units','士兵'),t('Spells','法術'),t('In deck','已編入')]
  const order=[t('Owned first','持有優先'),t('Rank ↓','品質 ↓'),t('Rank ↑','品質 ↑'),t('Mana ↑','費用 ↑'),t('Mana ↓','費用 ↓'),t('Attack ↓','攻擊 ↓'),t('Name','名稱')]
  const active=(p.slot??0)===slot&&!changed()
- const avg=count?(roster.reduce((v,i)=>v+stats[i][0]*a[i],0)/count).toFixed(1):'—'
  const curve=range(7).map(k=>{const n=roster.reduce((v,i)=>v+(stats[i][0]===k+1?a[i]:0),0);return '<div class="manaStep '+(n?'hasMana':'')+'" title="'+t('Mana ','法力 ')+(k+1)+' · '+n+'"><i>'+(k+1)+'</i><b>'+n+'</b></div>'}).join('')
- let rows=roster.filter(i=>a[i]).sort((x,y)=>Number(troop(y))-Number(troop(x))||grade(y)-grade(x)||stats[x][0]-stats[y][0]||x-y).map(i=>'<div class="deckrow '+rankClass(i)+'">'+btn('<div class="deckThumb">'+img(i)+'</div><b class="deckCost">'+stats[i][0]+'</b><span class="deckIdentity"><strong>'+N(i)+'</strong><small><i aria-hidden="true"></i>'+tr(ranks[grade(i)])+'</small></span><small class="deckQuantity">×'+a[i]+'</small>','manage('+i+')','peek')+btn('−','adjust('+i+',-1)')+btn('+','adjust('+i+',1)','',count>=30||a[i]>=3)+'</div>').join('')
- app.innerHTML='<div class="library workbench"><header>'+btn(t('‹ Home','‹ 首頁'),'navigateDeck(home)')+'<div>'+icon(2)+t('Deck Builder','牌組編輯')+'</div><b>◈ '+p.gold+'</b>'+btn(t('Forge','鍛造'),'navigateDeck(forge)')+'</header><div class="shelf"><div class="catalog"><nav>'+tabs.map((s,i)=>btn(s,'deck('+i+')',i===mode?'current':'')).join('')+'<b id="hits"></b></nav><div class="filters"><label class="filterField searchField"><small>'+t('Card name','卡牌名稱')+'</small><input id="query" maxlength="36" placeholder="'+t('Search','搜尋卡名')+'" oninput="pool.query=this.value;setPoolPage(0)"></label>'+filterSelect('quality',t('Rank','品質'),[t('All ranks','全部品質'),...ranks.map(tr)])+filterSelect('stock',t('Collection','持有'),[t('Collection','全部卡牌'),t('Owned','已持有'),t('Locked','未取得')])+filterSelect('order',t('Sort','排序'),order)+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 9a8 8 0 1 1 1 8M5 3v6h6"/></svg><small>'+t('Reset','重設')+'</small>','clearPool()','resetFilters')+'</div><div id="pool" class="folios"></div></div><aside><div class="slots">'+range(3).map(i=>btn('<span>'+t('Deck ','牌組 ')+(i+1)+'</span><small>'+(i===(p.slot??0)?t('Equipped','出戰中'):i===slot?t('Editing','編輯中'):'&nbsp;')+'</small>','switchDeck('+i+')','deckSlot'+(i===slot?' selected':'')+(i===(p.slot??0)?' equipped':''))).join('')+'</div><div class="tally"><b>'+count+' / 30</b><span>'+units+' '+tabs[1]+' · '+(count-units)+' '+tabs[2]+'</span></div><div id="lineup">'+(rows||t('Add cards from the left','從左側選卡加入'))+'</div><div class="manaLedger"><div class="manaHeading"><span>'+t('Mana distribution','法力分布')+'</span><small>'+t('Average','平均')+' <b>'+avg+'</b></small></div><div class="manaSteps">'+curve+'</div></div><small class="ruleText">'+(units<18?t('At least 18 units','至少需要 18 張士兵'):count===30?t('Unlock a card: up to 3 slots, highest rank used','取得即解鎖 3 個名額，採最高品質'):t('Add ','還需加入 ')+(30-count)+t(count===29?' card':' cards',' 張'))+'</small><div class="apply">'+btn(icon(4)+'<span>'+t('Recommend','一鍵推薦')+'</span>','recommendDeck()','deckRecommend')+btn(active?t('Equipped','出戰中'):t('Save & equip','儲存並出戰'),'equip()','gold',active||!validBuild(a))+'</div></aside></div></div>'
+ let rows=roster.flatMap(i=>range(6).flatMap(q=>rankCount(editing.rankCards,i,q)?[{i,q,n:rankCount(editing.rankCards,i,q)}]:[])).sort((x,y)=>Number(troop(y.i))-Number(troop(x.i))||y.q-x.q||stats[x.i][0]-stats[y.i][0]||x.i-y.i).map(({i,q,n})=>'<div class="deckrow '+rankClass(i,q)+'">'+btn('<div class="deckThumb">'+img(i)+'</div><b class="deckCost">'+stats[i][0]+'</b><span class="deckIdentity"><strong>'+N(i)+'</strong><small><i aria-hidden="true"></i>'+tr(ranks[q])+'</small></span>','manage('+i+','+q+')','peek')+'<div class="deckStepper" aria-label="'+N(i)+' · '+tr(ranks[q])+'">'+btn('−','adjust('+i+',-1,'+q+')')+'<strong aria-label="'+t('Copies in deck','編入張數')+'">'+n+'</strong>'+btn('+','adjust('+i+',1,'+q+')','',!canAddRank(i,q))+'</div></div>').join('')
+
+ app.innerHTML='<div class="library workbench"><header>'+btn(t('‹ Home','‹ 首頁'),'navigateDeck(home)')+'<div>'+icon(2)+t('Deck Builder','牌組編輯')+'</div><b>◈ '+p.gold+'</b>'+btn(t('Forge','鍛造'),'navigateDeck(forge)')+'</header><div class="shelf"><div class="catalog"><nav>'+tabs.map((s,i)=>btn(s,'deck('+i+')',i===mode?'current':'')).join('')+'<b id="hits"></b></nav><div class="filters"><label class="filterField searchField"><small>'+t('Card name','卡牌名稱')+'</small><input id="query" maxlength="36" placeholder="'+t('Search','搜尋卡名')+'" oninput="pool.query=this.value;setPoolPage(0)"></label>'+filterSelect('quality',t('Rank','品質'),[t('All ranks','全部品質'),...ranks.map(tr)])+filterSelect('stock',t('Collection','持有'),[t('Collection','全部卡牌'),t('Owned','已持有'),t('Locked','未取得')])+filterSelect('order',t('Sort','排序'),order)+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 9a8 8 0 1 1 1 8M5 3v6h6"/></svg><small>'+t('Reset','重設')+'</small>','clearPool()','resetFilters')+'</div><div id="pool" class="folios"></div></div><aside><div class="slots">'+range(3).map(i=>btn('<span>'+t('Deck ','牌組 ')+(i+1)+'</span><small>'+(i===(p.slot??0)?t('Equipped','出戰中'):i===slot?t('Editing','編輯中'):'&nbsp;')+'</small>','switchDeck('+i+')','deckSlot'+(i===slot?' selected':'')+(i===(p.slot??0)?' equipped':''))).join('')+'</div><div class="tally"><b>'+count+' / 30</b><span>'+units+' '+tabs[1]+' · '+(count-units)+' '+tabs[2]+'</span></div><div id="lineup">'+(rows||t('Add cards from the left','從左側選卡加入'))+'</div><div class="manaLedger"><div class="manaHeading"><span>'+t('Mana distribution','法力分布')+'</span></div><div class="manaSteps">'+curve+'</div></div><small class="ruleText">'+(units<18?t('At least 18 units','至少需要 18 張士兵'):count===30?t('Use owned copies · Max 3 per name','依實際持有張數編入，同名最多 3 張'):t('Add ','還需加入 ')+(30-count)+t(count===29?' card':' cards',' 張'))+'</small><div class="apply">'+btn(icon(4)+'<span>'+t('Recommend','一鍵推薦')+'</span>','recommendDeck()','deckRecommend')+btn(active?t('Equipped','出戰中'):t('Save & equip','儲存並出戰'),'equip()','gold',active||!validBuild(a,editing.rankCards))+'</div></aside></div></div>'
  $('query').value=pool.query;filterMode=mode;focusID=id;refreshPool()
  $('pool').scrollTop=mode===deck.last?prev:0;deck.last=mode;$('lineup').scrollTop=scroll
 }
 function adjustDetail(i,n,q=grade(i)){
- adjust(i,n);manage(i,q)
+ adjust(i,n,q);manage(i,q)
 }
 function manage(i,requested=grade(i),readOnly=false){
  if(!roster.includes(i)||readOnly&&(!Number.isInteger(requested)||requested<0||requested>=ranks.length))return
@@ -126,8 +130,8 @@ function manage(i,requested=grade(i),readOnly=false){
  const a=readOnly?null:editing.cards,have=readOnly||owned(i),q=readOnly?requested:have&&p.copies[i]?.[requested]>0?requested:grade(i),unit=troop(i),rank=have?tr(ranks[q]):t('Locked','未取得')
  const info=unit?[[t('Attack','攻擊'),atk(i,q)],[t('Health','生命'),life(i,q)],[t('Move','移動'),stats[i][3]],[t('Range','射程'),stats[i][4]]]:[]
  const statGrid=unit?'<div class="cardStats">'+info.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join('')+'</div>':''
- const actions=readOnly?'':have?'<div class="cardDeckCount"><div><span>'+t('In this deck','目前牌組')+'</span><b>'+a[i]+' / 3</b></div><div class="cardQtyControls">'+btn('−','adjustDetail('+i+',-1,'+q+')','',!a[i])+btn('+','adjustDetail('+i+',1,'+q+')','',a[i]>=3||deckSum(a)>=30)+'</div></div>':'<div class="cardLocked">'+t('Not collected yet','尚未取得此卡牌')+'</div>'
- modal('<section class="cardinfo q'+q+' '+(have?'':' locked')+'" role="dialog" aria-modal="true" aria-label="'+t('Card details','卡牌詳情')+'"><header class="cardDetailHeader"><span>'+t('Card details','卡牌詳情')+'</span>'+btn(t('Close','關閉')+' ×','closeBox()','cardClose')+'</header><div class="cardDetailBody"><div class="cardArtwork"><div class="cardPortrait">'+img(i)+'<span class="cardMana" title="'+t('Mana cost','法力消耗')+'">♦ '+stats[i][0]+'</span></div><div class="cardRank"><i aria-hidden="true">◆</i>'+rank+'</div><div class="cardKind">'+(unit?t('Unit','士兵')+' · '+tr(races[tribes[i]]):t('Spell','法術'))+'</div></div><article class="cardFacts"><h2>'+N(i)+'</h2>'+statGrid+(!readOnly&&have&&q!==grade(i)?'<small class="copyGradeNote">'+t('Deck uses highest rank','牌組使用最高品質')+'</small>':'')+(unit?skillTree(i,q):'<div class="cardSkill"><small>'+t('Ability','技能')+'</small><p>'+tr(skills[i])+'</p>'+(q>0?'<p class="copyGradeNote">'+t('After casting, grant the front ally ','施法後前排友軍獲得 ')+q+t(' shield',' 點護盾')+'</p>':'')+'</div>')+actions+'</article></div></section>')
+ const actions=readOnly?'':have?'<div class="cardDeckCount"><div><span>'+t('In this deck','目前牌組')+'</span><b>'+rankCount(editing.rankCards,i,q)+' / '+Math.min(actualStock(i,q),3)+'</b></div><div class="cardQtyControls">'+btn('−','adjustDetail('+i+',-1,'+q+')','',!rankCount(editing.rankCards,i,q))+btn('+','adjustDetail('+i+',1,'+q+')','',!canAddRank(i,q))+'</div></div>':'<div class="cardLocked">'+t('Not collected yet','尚未取得此卡牌')+'</div>'
+ modal('<section class="cardinfo q'+q+' '+(have?'':' locked')+'" role="dialog" aria-modal="true" aria-label="'+t('Card details','卡牌詳情')+'"><header class="cardDetailHeader"><span>'+t('Card details','卡牌詳情')+'</span>'+btn(t('Close','關閉')+' ×','closeBox()','cardClose')+'</header><div class="cardDetailBody"><div class="cardArtwork"><div class="cardPortrait">'+img(i)+'<span class="cardMana" title="'+t('Mana cost','法力消耗')+'">♦ '+stats[i][0]+'</span></div><div class="cardRank"><i aria-hidden="true">◆</i>'+rank+'</div><div class="cardKind">'+(unit?t('Unit','士兵')+' · '+tr(races[tribes[i]]):t('Spell','法術'))+'</div></div><article class="cardFacts"><h2>'+N(i)+'</h2>'+statGrid+''+(unit?skillTree(i,q):'<div class="cardSkill"><small>'+t('Ability','技能')+'</small><p>'+tr(skills[i])+'</p>'+(q>0?'<p class="copyGradeNote">'+t('After casting, grant the front ally ','施法後前排友軍獲得 ')+q+t(' shield',' 點護盾')+'</p>':'')+'</div>')+actions+'</article></div></section>')
 }
 
 // The forge is independent of the deck draft. Only collection progression lives here.
@@ -167,7 +171,7 @@ function forge(i=forgeFocus,q=grade(i),n=2,outcome=null){
  const target=q+1
  const prize=max?'':'<article class="forgePrize q'+target+'"><div class="prizePortrait">'+img(i)+'<b>×1</b></div><div class="prizeInfo"><small>'+t('On success','成功後獲得')+'</small><strong>'+tr(ranks[target])+' · '+N(i)+'</strong>'+(unit?'<span class="prizeMetrics">'+compactStats(i,target)+'</span><button type="button" onclick="viewSkillTree('+i+','+target+','+target+')">✦ '+t('New: ','新增 ')+tr(skillData(i,skillKeys(i)[target])[0])+' ›</button>':'<span>'+t('Ally shield +','友軍護盾 +')+target+'</span>')+'</div></article>'
  const guard=!max&&stock>=forgeCount&&!fusionAllowed(i,q,forgeCount)
- const protection=guard?'<div class="reserveNotice" role="status"><span>'+t('In a deck. Keep one copy in case fusion fails.','已編入牌組，需保留 1 張以防合成失敗。')+'</span>'+(forgeCount>2?btn(t('Use '+(forgeCount-1)+' instead','改用 '+(forgeCount-1)+' 張'),choose(forgeCount-1),'roundel'):btn(t('Edit decks','編輯牌組'),'deck()','roundel'))+'</div>':''
+ const protection=guard?'<div class="reserveNotice" role="status"><span>'+t('These copies are reserved by a saved deck. Remove them before fusion.','此品質卡片已編入牌組，請先移除後再合成。')+'</span>'+(forgeCount>2?btn(t('Use '+(forgeCount-1)+' instead','改用 '+(forgeCount-1)+' 張'),choose(forgeCount-1),'roundel'):btn(t('Edit decks','編輯牌組'),'deck()','roundel'))+'</div>':''
  const status=outcome?'<div class="forgeOutcome '+(outcome.win?'success':'failed')+'" role="status">'+(outcome.win?t('Fusion successful!','合成成功！')+' '+tr(ranks[outcome.q+1])+(unit?' · '+t('Unlocked: ','解鎖技能：')+tr(skillData(i,skillKeys(i)[outcome.q+1])[0]):''):t('Fusion failed · ','合成失敗 · ')+outcome.n+t(' cards consumed',' 張素材已消耗'))+'</div>':''
  const contents='<div class="forgeSelector"><h2>'+N(i)+'</h2>'+benchTabs()+'<div class="forgeRankList">'+rankList+'</div></div>'+status+preview+'<section class="fusionPanel crucible"><div class="fusionHeader"><h3>'+t('Fusion materials','合成素材')+'</h3><b class="q'+q+'">'+tr(ranks[q])+' · '+t('Owned','持有')+' ×'+stock+'</b></div>'+(max?'<p>'+t('This is the highest rank.','已達最高品質。')+'</p>':'<div class="fuseSlots">'+choices+'</div>'+counter+prize+protection+'<div class="fuseVerdict"><div class="fuseOdds" role="status" style="--chance:'+fusionOdds[forgeCount]+'%"><small>'+t('Success chance','合成成功率')+'</small><strong>'+fusionOdds[forgeCount]+'%</strong></div>'+btn(t('Fuse '+forgeCount+' cards','以 '+forgeCount+' 張合成'),'confirmFusion('+i+','+q+','+forgeCount+')','gold',!fusionAllowed(i,q,forgeCount))+'</div><p>'+t('Use matching cards of the same rank. Failure consumes all selected cards.','限同名同品質，失敗會消耗投入的卡片。')+'</p>'+(stock<forgeCount?'<p class="forgeWarning">'+t('Not enough copies: ','素材不足，還需 ')+(forgeCount-stock)+t(' more',' 張')+'</p>':''))+'</section>'
  if(reuse){
@@ -199,8 +203,8 @@ function fusionComparison(i,q,n,max){
   }).join('')
   const before=side(q,!p.copies[i]?.[q]?t('Preview','預覽'):max?t('Maximum rank','最高品質'):t('Owned','持有'),p.copies[i]?.[q]||0)
   const after=max?'':'<span aria-hidden="true">→</span>'+side(next,t('On success','合成成功後'),1)
-  const stats=max?'':'<div class="compareDeltas">'+delta(t('Attack','攻擊'),atk(i,q),atk(i,next))+delta(t('Health','生命'),life(i,q),life(i,next))+delta(t('Move','移動'),stats[i][3],stats[i][3])+delta(t('Range','射程'),stats[i][4],stats[i][4])+'</div>'
-  return '<section class="fusionCompare forgeCodex"><div class="runePortraits"><div>'+before+after+'</div>'+stats+'</div><div class="runeList"><h3>'+t('Skills','技能')+' · '+skillCount(i,q)+' / 6</h3>'+rows+'</div><div class="compareUnlock runeText" aria-live="polite">'+details+'</div></section>'
+  const deltaMarkup=max?'':'<div class="compareDeltas">'+delta(t('Attack','攻擊'),atk(i,q),atk(i,next))+delta(t('Health','生命'),life(i,q),life(i,next))+delta(t('Move','移動'),stats[i][3],stats[i][3])+delta(t('Range','射程'),stats[i][4],stats[i][4])+'</div>'
+  return '<section class="fusionCompare forgeCodex"><div class="runePortraits"><div>'+before+after+'</div>'+deltaMarkup+'</div><div class="runeList"><h3>'+t('Skills','技能')+' · '+skillCount(i,q)+' / 6</h3>'+rows+'</div><div class="compareUnlock runeText" aria-live="polite">'+details+'</div></section>'
  }
  if(max)return '<div class="fusionCompare maxCompare">'+side(q,t('Maximum rank','最高品質'),(p.copies[i]?.[q]||0))+(unit?btn(t('All skills','技能一覽'),'viewSkillTree('+i+','+q+')','roundel'):'')+'</div>'
  const data=unit?skillData(i,skillKeys(i)[next]):null

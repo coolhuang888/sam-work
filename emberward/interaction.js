@@ -103,7 +103,7 @@ document.addEventListener('pointermove',e=>{
  const a=d.card.children[j],b=d.ghost.children[j]
  b.style.fontSize=getComputedStyle(a).fontSize
  if(a.tagName==='SPAN')Object.assign(b.style,{position:'absolute',left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'})
- }stage.append(d.ghost);d.card.classList.add('dragging');select=d.j;from=-1;refreshTiles();$('hint').innerHTML=cardHint(g.hand[select])}
+ }stage.append(d.ghost);d.card.classList.add('dragging');select=d.j;from=-1;refreshTiles();$('hint').innerHTML=cardHint(g.hand[select],null,handRank(select))}
  d.ghost.style.left=a.x+'px';d.ghost.style.top=a.y+'px'
  document.querySelector('.aim')?.classList.remove('aim');locate(e)?.classList.add('aim')
 })
