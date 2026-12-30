@@ -25,6 +25,7 @@ function warmSceneChapter(i){
  if(c>0)loadSceneImage(routesBackground[c-1])
 }
 function map(chosen=Math.min(p.stars.length,99)){
+ if(typeof cleanupBattleFX==='function')cleanupBattleFX();
  return transitionScene(sceneArt(chosen),()=>{renderMap(chosen);warmSceneChapter(chosen)})
 }
 function renderMap(chosen){

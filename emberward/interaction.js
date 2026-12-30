@@ -35,7 +35,7 @@ async function walk(a,b){
 }
 async function strike(u,v){let a=$('k'+u.k),A=center(a),B=center(v?$('k'+v.k):$('hero'+(1-u.e))),s=A.size
  a.classList.add('cast-on')
- const shot=Math.abs(A.x-B.x)>s*1.55&&u.r>1,dir=u.e?-1:1
+ const shot=Math.abs(A.x-B.x)>s*1.55&&effectiveRange(u)>1,dir=u.e?-1:1
  const contact=()=>window.emberImpact?.(B.x,B.y-s*.13,s,shot?'shot':'blade',dir)
  if(shot){
   const n=fx(A.x,A.y-s*.13,s*.17),angle=Math.atan2(B.y-A.y,B.x-A.x)
@@ -81,6 +81,49 @@ async function cast(id,k){
   }))
  }
 }
+// Original transparent spell VFX. Physical effects use the actual target list;
+// fireball, falling meteor and lightning deliberately have different timing.
+function cleanupBattleFX(){stage.querySelectorAll?.(':scope > .fx').forEach(n=>n.remove())}
+async function castSpellGrowth(i,k,e=0){
+ const battle=g,still=()=>g===battle&&!!$('arena'),def=spellDefs[i],cell=$('k'+k)
+ if(!def||!cell)return
+ const kind=def[1],scope=def[0],base=center(cell),s=base.size,fastMs=fast?130:300
+ const points=spellTargets(i,k,e).map(u=>$('k'+u.k)).filter(Boolean).map(center)
+ const targets=points.length?points:[scope==='hero'||scope==='draw'?center($('hero'+e)||cell):base]
+ const impact=(a,color,klass)=>{window.emberImpact?.(a.x,a.y,s,klass);burst(a.x,a.y,s,color,16)}
+ if(kind==='fire'){
+  const src=center($('hero'+e)||cell),node=spellArt(1,src.x,src.y,s*1.5)
+  const d=fast?180:420
+  await animate(node,range(18).map(j=>{const t=j/17,dx=(base.x-src.x)*t,dy=(base.y-src.y)*t-Math.sin(t*Math.PI)*s*.78;return {transform:pos(dx,dy)+' rotate('+((t-.5)*30)+'deg)'}}),d,true)
+  if(!still())return
+  impact(base,'#ff982f','fire')
+  const fire=spellArt(0,base.x,base.y-s*.28,s*1.7)
+  await animate(fire,[{transform:'scale(.35)',opacity:1},{transform:'scale(1.1)',opacity:1,offset:.3},{transform:'scale(1.24)',opacity:0}],fastMs,true)
+ }else if(kind==='meteor'){
+  await Promise.all(targets.map(async(a,j)=>{
+   const trail=spellArt(1,a.x+s*.65,a.y-s*1.45,s*1.25)
+   await animate(trail,[{transform:'translate(0,0) rotate(45deg)',opacity:.8},{transform:pos(-s*.65,s*1.45)+' rotate(45deg)',opacity:1}],fastMs+j*12,true)
+   if(!still())return
+   impact(a,'#ff7b30','fire')
+   const hit=spellArt(0,a.x,a.y-s*.22,s*1.8)
+   await animate(hit,[{transform:'scale(.35)',opacity:1},{transform:'scale(1.12)',opacity:1,offset:.28},{transform:'scale(1.3)',opacity:0}],fast?180:520,true)
+  }))
+ }else if(kind==='lightning'){
+  await Promise.all(targets.map(async(a,j)=>{
+   const node=fx(a.x,a.y-s*.62,s*2.1,'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M58 1 32 29 57 38 25 73 49 68 46 99 83 54 57 57 78 22 55 27 68 1" fill="#b8d9ff" stroke="#f9fbff" stroke-width="2"/><path d="m45 30-22 8 7 19m34-6 21 15-10 14" fill="none" stroke="#cba9ff" stroke-width="3" stroke-linecap="round"/></svg>')
+   node.classList.add('spellLightning121');impact(a,'#bc9aff','storm')
+   await animate(node,[{opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1)',offset:.17},{opacity:.15,offset:.35},{opacity:1,offset:.48},{opacity:0,transform:'scale(1.08)'}],fastMs+j*10,true)
+  }))
+ }else{
+  const root=kind==='root'||kind==='vortex',ward=['shield','heal','bless','heroHeal','rally','move','range','draw'].includes(kind),color=root?'#b7e969':kind==='freeze'?'#91d6ff':ward?'#a9f2cf':'#e6d1ff'
+  await Promise.all(targets.map(async(a)=>{
+   impact(a,color,root?'root':ward?'ward':'storm')
+   if(root){const node=fx(a.x,a.y,s*1.1,vines());await animate(node,[{opacity:.2,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.03)'}],fastMs,true)}
+   else{const node=fx(a.x,a.y,s*1.6,'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="33" fill="none" stroke="'+color+'" stroke-width="3"/><path d="m50 4 4 34 34 12-34 5-4 41-5-41-33-5 33-12z" fill="'+color+'" fill-opacity=".78"/></svg>');node.classList.add('spellPulse121');await animate(node,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.32},{opacity:0,transform:'scale(1.28)'}],fastMs,true)}
+  }))
+ }
+}
+
 let drag=null,block=false
 document.addEventListener('pointerdown',e=>{
  if(!g||drag||!e.isPrimary||e.button!==0)return;block=false

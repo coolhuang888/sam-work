@@ -151,11 +151,151 @@ const jobs={
 const aims=[['Win by round 15/15 輪內勝',()=>g.round<=15],['2 kills in one turn/單輪殺兩兵',x=>x.double],['Hit two lanes/兩路命中英雄',x=>x.hits.length>=2],['Keep 18 HP/保留 18 血',()=>g.hp[0]>=18],['Deploy 5 units/部署五名士兵',x=>x.count>=5],['Deploy 3 units/部署三名士兵',x=>x.count>=3],['Cast 2 spells/施法兩次',x=>x.casts>=2],['No casualties/無陣亡',x=>!x.dead],['2 hero hits in a turn/單輪命中英雄兩次',x=>x.twice],['Win by round 18/18 輪內勝',()=>g.round<=18]]
 const goal=i=>jobs[i]||aims[i%10],inc=(k,n=1)=>g.report[k]=(g.report[k]||0)+n
 function commandHint(){return '<div class="tacticalReadout commanderReadout"><div class="readoutMetric readoutRace">'+commanderIcon(g.hero)+'<div class="readoutText"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+'</strong></div></div><div class="readoutMetric readoutMana">'+readoutIcon('readoutMana')+'<div class="readoutText"><small>'+t('Mana cost','法力消耗')+'</small><strong>'+commanderMana+'</strong></div></div><div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><small>'+t('Effect','效果')+'</small><strong>'+commandDescription(g.hero)+'</strong></div></div></div>'}
+// Spell growth V121: the approved twenty-four cards, six independent ranks.
+// Each column is a named numeric parameter shared by combat, AI and UI.
+const spellDefs={
+ 8:['friend','shield',{shield:[3,4,5,6,7,8]}],
+ 9:['enemy','fire',{damage:[3,3,4,4,5,6],burnDamage:[1,1,1,1,2,2],burnTurns:[1,2,2,3,2,3]}],
+ 10:['enemy','root',{root:[1,1,1,2,2,2],damage:[0,1,2,2,3,4]}],
+ 11:['enemyLane','lightning',{damage:[3,4,4,5,5,6],bonusDamage:[0,0,1,1,2,2]}],
+ 104:['enemy','push',{push:[2,3,3,4,4,5],collision:[0,0,1,1,2,2]}],
+ 105:['enemyLane','meteor',{damage:[2,2,3,3,4,4],burnDamage:[1,1,1,1,1,2],burnTurns:[1,2,2,3,3,2]}],
+ 106:['draw','draw',{draw:[2,3,4,5,6,7]}],
+ 107:['friend','heal',{heal:[5,6,7,8,10,12]}],
+ 108:['allFriends','rally',{attack:[1,1,2,2,2,3],frontAttack:[0,1,0,1,2,2]}],
+ 109:['enemy','freeze',{freeze:[1,1,1,1,2,2],damage:[0,1,2,3,3,4]}],
+ 110:['enemy','damage',{damage:[2,3,4,5,6,7]}],
+ 111:['friend','shield',{shield:[6,8,10,12,14,16]}],
+ 112:['enemy','strip',{damage:[2,3,4,5,6,8]}],
+ 113:['friend','move',{move:[1,1,2,2,3,3],nextMove:[0,1,0,1,0,1]}],
+ 114:['allEnemies','volley',{damage:[2,2,3,3,4,4],frontDamage:[0,1,0,1,0,1]}],
+ 115:['friend','range',{range:[1,1,2,2,3,3],nextRange:[0,1,0,1,0,1]}],
+ 116:['allFriends','bless',{heal:[3,3,4,4,5,5],weakHeal:[0,1,0,1,0,2]}],
+ 117:['enemyLane','push',{push:[1,1,2,2,3,3],collision:[0,1,1,2,2,3]}],
+ 118:['enemy','weaken',{weaken:[2,2,3,3,4,5],weakenTurns:[1,2,2,3,3,3]}],
+ 119:['hero','heroHeal',{heroHeal:[3,4,5,6,7,8]}],
+ 120:['allEnemies','vortex',{root:[1,1,1,2,2,2],weaken:[0,1,2,2,3,4]}],
+ 121:['enemy','damage',{damage:[8,9,10,11,13,15]}],
+ 122:['enemy','root',{damage:[2,3,4,4,5,6],root:[1,1,1,2,2,2]}],
+ 123:['friendLane','shield',{shield:[3,4,5,6,7,8]}]
+}
+const spellLabels={shield:'Shield/護盾',damage:'Damage/傷害',burnDamage:'Burn damage/每輪燃燒傷害',burnTurns:'Burn rounds/燃燒輪數',root:'Root actions/定身次數',bonusDamage:'Target bonus/指定目標額外傷害',push:'Push tiles/擊退格數',collision:'Blocked damage/撞擊傷害',draw:'Cards drawn/抽牌張數',heal:'Healing/回復生命',attack:'Team attack/全軍攻擊',frontAttack:'Front ally bonus/前排額外攻擊',freeze:'Frozen actions/凍結次數',move:'Move bonus/移動加成',nextMove:'Next move/下次額外移動',range:'Range bonus/射程加成',nextRange:'Next range/下次額外射程',frontDamage:'Front enemy bonus/前排額外傷害',weakHeal:'Weakest ally bonus/最低血量比例額外治療',weaken:'Attack reduction/攻擊降低',weakenTurns:'Reduction actions/降低攻擊次數',heroHeal:'Commander healing/指揮官回血'}
+function spellRank(q){return Math.max(0,Math.min(5,Math.floor(Number(q)||0)))}
+function spellStats(i,q){const def=spellDefs[i];if(!def)return {};return Object.fromEntries(Object.entries(def[2]).map(([k,v])=>[k,v[spellRank(q)]]))}
+function spellRows(i,q){return Object.entries(spellStats(i,q)).map(([key,value])=>[tr(spellLabels[key]),value])}
+function spellDescription(i,q=0,zh=p.zh){
+ const d=spellDefs[i];if(!d)return '—'
+ const s=spellStats(i,q),L=(a,b)=>zh?b:a
+ const target=L('Target ','指定'),damage=n=>L(n+' damage',n+' 點傷害'),healText=n=>L('restore '+n+' HP','回復 '+n+' 點生命'),burn=L('burn '+s.burnDamage+' damage × '+s.burnTurns+' rounds','每輪燃燒 '+s.burnDamage+' 傷，持續 '+s.burnTurns+' 輪'),root=L('root '+s.root+' actions','定身 '+s.root+' 次行動'),extra=(n,eng,ch)=>n?L('; '+eng+' '+n,'；'+ch+' '+n):''
+ switch(i){
+ case 8:case 111:return L('Grant target ally '+s.shield+' shield.','指定友軍獲得 '+s.shield+' 點護盾。')
+ case 123:return L('Grant all allies in target lane '+s.shield+' shield.','指定路線全體友軍各獲得 '+s.shield+' 點護盾。')
+ case 9:return L('Target enemy: '+damage(s.damage)+'; '+burn+'.','指定敵軍造成 '+damage(s.damage)+'；'+burn+'。')
+ case 105:return L('All enemies in target lane: '+damage(s.damage)+' each; '+burn+'.','指定路線全敵各受 '+damage(s.damage)+'；'+burn+'。')
+ case 11:return L('All enemies in target lane: '+damage(s.damage)+' each','指定路線全敵各受 '+damage(s.damage))+extra(s.bonusDamage,'selected enemy takes extra damage','指定敵軍額外受傷')+L('.','。')
+ case 10:case 122:return L('Target enemy: '+root,'指定敵軍'+root)+extra(s.damage,'instant damage','立即傷害')+L('.','。')
+ case 104:case 117:return L((i===104?'Target enemy':'All enemies in target lane')+': push '+s.push+' tiles',(i===104?'指定敵軍':'指定路線全敵各')+'擊退 '+s.push+' 格')+extra(s.collision,'damage if blocked','受阻撞擊傷害')+L('.','。')
+ case 106:return L('Draw '+s.draw+' cards (hand limit 12).','抽取 '+s.draw+' 張牌（手牌上限 12 張）。')
+ case 107:return L('Target ally: '+healText(s.heal)+'.','指定友軍'+healText(s.heal)+'。')
+ case 108:return L('All allies gain +'+s.attack+' attack for this battle','全體友軍本場戰鬥攻擊 +'+s.attack)+extra(s.frontAttack,'extra front ally attack','最前方友軍額外攻擊 +')+L('.','。')
+ case 109:return L('Target enemy: freeze '+s.freeze+' actions','指定敵軍凍結 '+s.freeze+' 次行動')+extra(s.damage,'instant damage','立即傷害')+L('.','。')
+ case 110:case 121:return L('Target enemy takes '+damage(s.damage)+'.','指定敵軍造成 '+damage(s.damage)+'。')
+ case 112:return L('Strip all target enemy shield, then deal '+damage(s.damage)+'.','清除指定敵軍全部護盾，再造成 '+damage(s.damage)+'。')
+ case 113:return L('Target ally: +'+s.move+' move for this battle','指定友軍本場戰鬥移動 +'+s.move)+extra(s.nextMove,'extra move next action','下一次行動額外移動 +')+L('.','。')
+ case 114:return L('All enemies take '+damage(s.damage)+' each','全體敵軍各受 '+damage(s.damage))+extra(s.frontDamage,'extra damage to front enemy in each lane','每路最前方敵軍額外受傷')+L('.','。')
+ case 115:return L('Target ally: +'+s.range+' range for this battle','指定友軍本場戰鬥射程 +'+s.range)+extra(s.nextRange,'extra range next action','下一次行動額外射程 +')+L('.','。')
+ case 116:return L('All allies '+healText(s.heal)+' each','全體友軍各'+healText(s.heal))+extra(s.weakHeal,'extra HP to ally with lowest health ratio','生命比例最低的友軍額外回復')+L('.','。')
+ case 118:return L('Target enemy: attack −'+s.weaken+' for '+s.weakenTurns+' actions.','指定敵軍攻擊 −'+s.weaken+'，持續 '+s.weakenTurns+' 次行動。')
+ case 119:return L('Your commander restores '+s.heroHeal+' HP.','我方指揮官回復 '+s.heroHeal+' 點生命。')
+ case 120:return L('All enemies: '+root,'全體敵軍'+root)+extra(s.weaken,'attack reduction for root duration','定身期間攻擊降低')+L('.','。')
+ }
+ return target+'—'
+}
+// The legacy explanation strings are now derived from the same base data.
+for(const rawId of Object.keys(spellDefs)){const id=Number(rawId);skills[id]=spellDescription(id,0,false)+'/'+spellDescription(id,0,true)}
+function spellSide(e){return g.units.filter(u=>Number(!!u.e)===Number(!!e))}
+function spellFront(units,e){return units.slice().sort((a,b)=>(e?1:-1)*(a.k%9-b.k%9)||lane(a.k)-lane(b.k))[0]}
+function spellWeakest(units){return units.slice().sort((a,b)=>a.h/a.full-b.h/b.full||a.h-b.h||lane(a.k)-lane(b.k)||a.k-b.k)[0]}
+function spellTargets(i,k,e=0){const def=spellDefs[i];if(!def)return [];const friends=spellSide(e),foes=spellSide(!e),u=at(k);
+ switch(def[0]){
+ case 'friend':return u&&Number(!!u.e)===Number(!!e)?[u]:[]
+ case 'enemy':return u&&Number(!!u.e)!==Number(!!e)?[u]:[]
+ case 'friendLane':return friends.filter(v=>lane(v.k)===lane(k))
+ case 'enemyLane':return foes.filter(v=>lane(v.k)===lane(k))
+ case 'allFriends':return friends
+ case 'allEnemies':return foes
+ default:return []
+ }}
+function spellLegal(i,k,e=0){
+ if(!spellDefs[i]||!Number.isInteger(k)||k<0||k>=27||!row(k))return false
+ const scope=spellDefs[i][0]
+ if(i===11){const u=at(k);return !!u&&Number(!!u.e)!==Number(!!e)}
+ // Resource spells may be cast with a full hand or full commander HP, as before.
+ return scope==='draw'||scope==='hero'||spellTargets(i,k,e).length>0
+}
+function spellApplyBurn(u,n,turns){if(!g.units.includes(u)||n<=0||turns<=0)return;u.spellBurnDamage=Math.max(u.spellBurnDamage||0,n);u.spellBurnTurns=Math.max(u.spellBurnTurns||0,turns);u.burn=Math.max(u.burn||0,u.spellBurnTurns)}
+function clearBurn(u){u.burn=0;u.spellBurnDamage=0;u.spellBurnTurns=0;u.scorch=false}
+function spellBurnEnd(u){if(!g.units.includes(u))return;const n=Math.max(u.scorch?1:0,u.spellBurnTurns>0?u.spellBurnDamage||0:0);u.scorch=false;if(u.spellBurnTurns>0)u.spellBurnTurns--;if(!u.spellBurnTurns)u.spellBurnDamage=0;u.burn=u.spellBurnTurns||0;if(n)hurt(u,n)}
+function spellControlCap(u){return u.boss||u.ice||u.priest?1:2}
+function spellControl(u,key,n){const k=Math.min(spellControlCap(u),n);u[key]=Math.max(Number(u[key])||0,k);return k}
+function spellWeaken(u,n,turns,key='silence'){
+ if(n<=0||turns<=0)return
+ u.spellWeakens??={};const old=u.spellWeakens[key]||{amount:0,turns:0}
+ u.spellWeakens[key]={amount:Math.max(old.amount,n),turns:Math.max(old.turns,turns)}
+}
+function spellWeakenAmount(u,key){return u.spellWeakens?.[key]?.turns>0?u.spellWeakens[key].amount:0}
+function effectiveAttack(u){return Math.max(0,u.a-Math.max(spellWeakenAmount(u,'silence'),u.root?spellWeakenAmount(u,'vortex'):0))}
+function effectiveMove(u){return Math.min(9,u.m+(u.spellMoveNext||0))}
+function effectiveRange(u){return Math.min(9,u.r+(u.spellRangeNext||0))}
+function finishSpellAction(u){
+ u.root=Math.max(0,(+u.root||0)-1)
+ u.spellMoveNext=0;u.spellRangeNext=0
+ if(u.spellWeakens)for(const k of Object.keys(u.spellWeakens)){const w=u.spellWeakens[k];if(--w.turns<=0||k==='vortex'&&!u.root)delete u.spellWeakens[k]}
+}
+function addSpellPermanent(u,property,tracker,n,cap){
+ const increment=Math.max(0,Math.min(n,cap-(u[tracker]||0)))
+ u[tracker]=(u[tracker]||0)+increment;u[property]+=increment
+}
+function spellPush(u,n,collision=0){
+ const dir=u.e?1:-1;let moved=0
+ for(;moved<n;moved++){const next=u.k+dir;if(next<0||next>=27||lane(next)!==lane(u.k)||at(next))break;u.k=next}
+ if(moved<n&&collision&&g.units.includes(u))hurt(u,collision)
+ return moved
+}
+function applySpell(i,q,k,e=0){
+ if(!spellLegal(i,k,e))return false
+ const s=spellStats(i,q),def=spellDefs[i],units=spellTargets(i,k,e),target=at(k),dir=e?-1:1
+ const living=fn=>units.forEach(u=>{if(g.units.includes(u))fn(u)})
+ const deal=(u,n)=>{if(n>0&&g.units.includes(u))hurt(u,n)}
+ const burn=u=>{deal(u,s.damage);spellApplyBurn(u,s.burnDamage,s.burnTurns)}
+ switch(def[1]){
+ case 'shield':living(u=>u.s+=s.shield);break
+ case 'fire':case 'meteor':living(burn);break
+ case 'lightning':living(u=>deal(u,s.damage+(u===target?s.bonusDamage:0)));break
+ case 'volley':{const front=range(3).map(l=>spellFront(units.filter(u=>lane(u.k)===l),!e));living(u=>deal(u,s.damage+(front.includes(u)?s.frontDamage:0)));break}
+ case 'damage':living(u=>deal(u,s.damage));break
+ case 'strip':living(u=>{if(u.s&&!e)inc('shields');u.s=0;deal(u,s.damage)});break
+ case 'root':living(u=>{spellControl(u,'root',s.root);deal(u,s.damage)});break
+ case 'freeze':living(u=>{spellControl(u,'frozen',s.freeze);deal(u,s.damage)});break
+ case 'vortex':living(u=>{const n=spellControl(u,'root',s.root);spellWeaken(u,s.weaken,n,'vortex')});break
+ case 'weaken':living(u=>spellWeaken(u,s.weaken,s.weakenTurns));break
+ case 'push':units.slice().sort((a,b)=>dir*(b.k-a.k)).forEach(u=>{if(g.units.includes(u))spellPush(u,s.push,s.collision)});break
+ case 'draw':if(e)drawEnemyCards(s.draw,12);else drawCards(s.draw);break
+ case 'heal':living(u=>heal(u,s.heal));break
+ case 'bless':{const weakest=spellWeakest(units);living(u=>heal(u,s.heal+(u===weakest?s.weakHeal:0)));break}
+ case 'rally':{const front=spellFront(units,e);living(u=>{addSpellPermanent(u,'a','spellRally',s.attack,3);if(u===front)addSpellPermanent(u,'a','spellRallyExtra',s.frontAttack,2)});break}
+ case 'move':living(u=>{addSpellPermanent(u,'m','spellMove',s.move,3);u.spellMoveNext=Math.min(1,Math.max(u.spellMoveNext||0,s.nextMove))});break
+ case 'range':living(u=>{addSpellPermanent(u,'r','spellRange',s.range,3);u.spellRangeNext=Math.min(1,Math.max(u.spellRangeNext||0,s.nextRange))});break
+ case 'heroHeal':g.hp[e]=Math.min(g.heroMax?.[e]??(e?enemyHP(g.i):heroHP()),g.hp[e]+s.heroHeal);break
+ }
+ return true
+}
+
 const HAND_LIMIT=12
 function drawCards(n,limit=HAND_LIMIT){while(n--&&g.pile.length&&g.hand.length<limit){const id=g.pile.shift();if(g.handRanks)g.handRanks.push(g.pileRanks?.shift()??Math.max(0,grade(id)));g.hand.push(id)}}
 function push(u,n){while(n--&&u.k%9<8&&!at(u.k+1))u.k++}
 function heal(u,n){u.h=Math.min(u.full,u.h+n)}
-function useMagic(i,k,u){
+function useMagic(i,k,u,q=0,e=0){
  const all=g.units.slice(),friends=all.filter(x=>!x.e),foe=all.filter(x=>x.e),line=foe.filter(x=>lane(x.k)===lane(k)),hit=n=>hurt(u,n)
  if(i===-2){
   const [a,b]=commandNumbers(g.hero)
@@ -166,7 +306,7 @@ function useMagic(i,k,u){
   case 3:{const discard=commandLevel(3)===0||b,old=g.hand.length;drawCards(a,HAND_LIMIT+(discard?1:0));g.discard=!!discard&&g.hand.length>old;break}
   case 4:u.counter=a;break
   case 5:u.root=Math.max(+u.root||0,b);hit(a);break
-  case 6:u.root=u.frozen=false;u.burn=0;heal(u,a);u.s+=b;break
+  case 6:u.root=u.frozen=false;clearBurn(u);heal(u,a);u.s+=b;break
   case 7:hurt(u,999);line.forEach(v=>hurt(v,a));break
   case 8:u.m+=a;u.a+=b;break
   case 9:line.filter(x=>x.k>=k).sort((a,b)=>a.k-b.k).slice(0,b).forEach(x=>hurt(x,a));break
@@ -174,32 +314,7 @@ function useMagic(i,k,u){
   case 11:u.frozen=Math.max(+u.frozen||0,a);if(b)hit(b);break
   }return
  }
- inc('casts')
- switch(i){
- case 8:u.s+=2;break
- case 9:u.burn=2;hit(3);break
- case 10:u.root=true;break
- case 11:case 105:line.forEach(x=>hurt(x,3));break
- case 104:push(u,2);break
- case 106:drawCards(2);break
- case 107:heal(u,5);break
- case 108:friends.forEach(x=>x.a++);break
- case 109:u.frozen=true;break
- case 110:hit(2);break
- case 111:u.s+=6;break
- case 112:if(u.s)inc('shields');u.s=0;hit(2);break
- case 113:u.m++;break
- case 114:foe.forEach(x=>hurt(x,2));break
- case 115:u.r++;break
- case 116:friends.forEach(x=>heal(x,3));break
- case 117:line.sort((a,b)=>b.k-a.k).forEach(x=>push(x,1));break
- case 118:u.a=Math.max(0,u.a-2);break
- case 119:g.hp[0]=Math.min(heroHP(),g.hp[0]+3);break
- case 120:foe.forEach(x=>x.root=true);break
- case 121:hit(8);break
- case 122:u.root=true;hit(2);break
- case 123:friends.filter(x=>lane(x.k)===lane(k)).forEach(x=>x.s+=3)
- }
+ if(applySpell(i,q,k,e)&&!e)inc('casts')
 }
 function allowed(i,u,k){
  if(troop(i))return !u&&k%9<2
@@ -208,8 +323,7 @@ function allowed(i,u,k){
  if(g.hero===3)return !!g.pile.length&&g.hand.length<HAND_LIMIT+(commandNumbers(3)[1]?1:0)
  return u&&!!u.e===[1,5,9,11].includes(g.hero)
  }
- if([106,108,114,116,119,120].includes(i))return true
- return u&&!!u.e!==[8,107,111,113,115,123].includes(i)
+ return spellLegal(i,k,0)
 }
 function enter(u){
  let {i,k,e}=u
@@ -430,7 +544,7 @@ function rankAfterHit(u,v,dist,beforeHP,targetK){
  if(!v||!g.units.includes(u))return
  const alive=g.units.includes(v),dir=u.e?-1:1
  if(alive){
-  rankProc(u,'scorch',()=>{v.scorch=true;v.burn=Math.max(v.burn||0,2)})
+  rankProc(u,'scorch',()=>{v.scorch=true;v.burn=Math.max(v.burn||0,1)})
   rankProc(u,'pin',()=>v.root=true)
  }
  if(v.h<beforeHP&&u.h<u.full)rankProc(u,'drain',()=>heal(u,1))
@@ -470,7 +584,7 @@ function rankFinalDeath(u){
  if(g.hp&&g.hp[u.e]< (g.heroMax?.[u.e]??(u.e?enemyHP(g.i):heroHP())))rankProc(u,'mercy',()=>g.hp[u.e]++)
 }
 function rankRoundEnd(){
- for(const u of g.units.slice())if(g.units.includes(u)&&u.scorch){u.scorch=false;hurt(u,1)}
+ for(const u of g.units.slice())spellBurnEnd(u)
  for(const u of g.units.slice())if(g.units.includes(u)){
   if(u.h*2<=u.full&&u.h<u.full)rankProc(u,'renew',()=>heal(u,1))
   if(u.s<6)rankProc(u,'shell',()=>u.s++)
@@ -507,28 +621,52 @@ function enemyDeckPlan(stage){
  const spells=c<3?[110,107,109,8,9,10]:c<6?[110,107,109,111,112,105]:[110,112,111,114,120,121]
  // Opening hand: affordable units, followed by varied reinforcement and utility.
  const tail=cards.splice(4)
- spells.forEach((i,j)=>tail.splice(Math.min(tail.length,3+j*4),0,{i,q:0}))
+ spells.forEach((i,j)=>tail.splice(Math.min(tail.length,3+j*4),0,{i,q:Math.max(0,cap-(j%3===0?0:1)-(c>=3&&j%3!==0?1:0))}))
  return cards.concat(tail)
 }
 function initEnemyDeck(stage){
  const deck=enemyDeckPlan(stage)
  g.enemyHand=deck.splice(0,5);g.enemyPile=deck;g.enemyMana=0;g.enemyPlayed=[]
 }
-function drawEnemyCards(n){while(n--&&g.enemyPile?.length&&g.enemyHand.length<8)g.enemyHand.push(g.enemyPile.shift())}
+function drawEnemyCards(n,limit=8){while(n--&&g.enemyPile?.length&&g.enemyHand.length<limit)g.enemyHand.push(g.enemyPile.shift())}
 function enemySpellMoves(card){
- const c=card.i,foes=g.units.filter(u=>!u.e),friends=g.units.filter(u=>u.e),moves=[]
- const offer=(u,score,fn)=>{if(score>2)moves.push({k:u?.k??17,score,act:fn})}
- for(const u of foes){let pressure=(u.k%9)/5+u.a*.22
-  if(c===110||c===9||c===121||c===112){const damage=c===121?8:c===9?3:2;offer(u,2+pressure+Math.min(damage,u.h+u.s)*.55+(u.h+u.s<=damage?2:0)+(c===112&&u.s?2:0),()=>{if(c===112)u.s=0;hurt(u,damage);if(c===9&&g.units.includes(u))u.burn=2})}
-  if(c===109||c===10)offer(u,!u.frozen&&!u.root?2+pressure+u.a*.4:0,()=>{if(c===109)u.frozen=true;else u.root=true})
+ const i=card.i,q=spellRank(card.q),s=spellStats(i,q),def=spellDefs[i],moves=[]
+ if(!def)return moves
+ const scope=def[0],kind=def[1],friends=spellSide(1),foes=spellSide(0)
+ const anchors=scope==='friend'||scope==='friendLane'?friends:scope==='enemy'||scope==='enemyLane'?foes:[{k:range(27).find(k=>row(k))??0}]
+ const damageScore=(u,n,strip=false)=>n>0?Math.min(n,u.h+(strip?0:u.s||0))*.7+(u.h+(strip?0:u.s||0)<=n?2.1:0)+effectiveAttack(u)*.12+(u.k%9)*.12:0
+ const need=(u,n)=>Math.min(n,Math.max(0,u.full-u.h))
+ const rootGain=(u,n)=>Math.max(0,Math.min(spellControlCap(u),n)-(Number(u.root)||0))
+ const freezeGain=(u,n)=>Math.max(0,Math.min(spellControlCap(u),n)-(Number(u.frozen)||0))
+ const menace=u=>Math.max(.5,effectiveAttack(u)*.38+(u.k%9)*.27)
+ const scored=new Set()
+ for(const a of anchors){
+  const k=a.k;if(!spellLegal(i,k,1))continue
+  const group=spellTargets(i,k,1),target=at(k)
+  if(['enemyLane','friendLane'].includes(scope)&&kind!=='lightning'){const key=lane(k);if(scored.has(key))continue;scored.add(key)}
+  let score=0
+  switch(kind){
+  case 'shield':score=group.reduce((n,u)=>n+(foes.some(v=>lane(v.k)===lane(u.k))?Math.max(0,Math.min(s.shield,10-(u.s||0)))*.58+(u.h<=3?1:0):0),0);break
+  case 'fire':case 'meteor':score=group.reduce((n,u)=>n+damageScore(u,s.damage)+Math.max(0,s.burnTurns*s.burnDamage-(u.spellBurnTurns||0)*(u.spellBurnDamage||0))*.35,0);break
+  case 'damage':score=group.reduce((n,u)=>n+damageScore(u,s.damage),0);break
+  case 'lightning':score=group.reduce((n,u)=>n+damageScore(u,s.damage+(u===target?s.bonusDamage:0)),0);break
+  case 'volley':{const front=range(3).map(l=>spellFront(group.filter(u=>lane(u.k)===l),0));score=group.reduce((n,u)=>n+damageScore(u,s.damage+(front.includes(u)?s.frontDamage:0)),0);break}
+  case 'strip':score=group.reduce((n,u)=>n+damageScore(u,s.damage,true)+Math.min(u.s||0,8)*.65,0);break
+  case 'root':score=group.reduce((n,u)=>n+damageScore(u,s.damage)+rootGain(u,s.root)*menace(u),0);break
+  case 'freeze':score=group.reduce((n,u)=>n+damageScore(u,s.damage)+freezeGain(u,s.freeze)*(menace(u)+1),0);break
+  case 'vortex':score=group.reduce((n,u)=>n+rootGain(u,s.root)*menace(u)+Math.min(effectiveAttack(u),Math.max(0,s.weaken-spellWeakenAmount(u,'vortex')))*.55,0);break
+  case 'weaken':score=group.reduce((n,u)=>n+Math.min(effectiveAttack(u),Math.max(0,s.weaken-spellWeakenAmount(u,'silence')))*Math.min(3,s.weakenTurns)*.65,0);break
+  case 'push':score=group.reduce((n,u)=>{let possible=0;for(;possible<s.push;possible++){const next=u.k-possible-1;if(next<0||lane(next)!==lane(u.k)||at(next))break}return n+possible*(.28+menace(u)*.28)+(possible<s.push?damageScore(u,s.collision):0)},0);break
+  case 'heal':score=group.reduce((n,u)=>n+need(u,s.heal)*1.05,0);break
+  case 'bless':{const weakest=spellWeakest(group);score=group.reduce((n,u)=>n+need(u,s.heal+(u===weakest?s.weakHeal:0))*.95,0);break}
+  case 'rally':{const front=spellFront(group,1);score=group.reduce((n,u)=>n+Math.max(0,Math.min(s.attack,3-(u.spellRally||0)))*1.25+(u===front?Math.max(0,Math.min(s.frontAttack,2-(u.spellRallyExtra||0)))*1.1:0),0);break}
+  case 'move':score=group.reduce((n,u)=>n+Math.max(0,Math.min(s.move,3-(u.spellMove||0)))*.85+(s.nextMove>=(u.spellMoveNext||0)+1?.55:0),0);break
+  case 'range':score=group.reduce((n,u)=>n+Math.max(0,Math.min(s.range,3-(u.spellRange||0)))*1.2+(s.nextRange>=(u.spellRangeNext||0)+1?.55:0),0);break
+  case 'draw':score=Math.min(s.draw,g.enemyPile?.length||0,Math.max(0,12-(g.enemyHand?.length||0)+1))*(g.enemyHand?.length<=3?1.55:.75);break
+  case 'heroHeal':score=Math.min(s.heroHeal,(g.heroMax?.[1]??enemyHP(g.i))-g.hp[1])*1.05;break
+  }
+  if(score>.6)moves.push({k,score:2+score,act:()=>applySpell(i,q,k,1)})
  }
- for(const u of friends){
-  if(c===107)offer(u,Math.min(5,u.full-u.h)*1.1+1.5,()=>heal(u,5))
-  if(c===8)offer(u,u.s<2&&foes.some(v=>lane(v.k)===lane(u.k))?4:0,()=>u.s+=2)
-  if(c===111)offer(u,u.s<2&&foes.some(v=>lane(v.k)===lane(u.k))?4+(u.h<=3?1:0):0,()=>u.s+=6)
- }
- if(c===105||c===114){for(const u of foes){const group=c===105?foes.filter(v=>lane(v.k)===lane(u.k)):foes;offer(u,group.length>=2?3+group.length*1.5:0,()=>group.forEach(v=>hurt(v,c===105?3:2)))}}
- if(c===120&&foes.filter(v=>!v.root).length>=2)offer(foes[0],4+foes.length,()=>foes.forEach(v=>v.root=true))
  return moves
 }
 function enemyUnitMoves(card){
@@ -537,7 +675,7 @@ function enemyUnitMoves(card){
   if(!row(k)||at(k)||k%9!==8&&(c<2||k%9!==7||!at(k+1)?.e))continue
   const friends=g.units.filter(v=>v.e&&lane(v.k)===lane(k)),foes=g.units.filter(v=>!v.e&&lane(v.k)===lane(k))
   const closest=foes.reduce((n,v)=>Math.min(n,Math.abs(k-v.k)),9)
-  const pressure=foes.reduce((n,v)=>n+v.a+(v.k%9)*.5,0)
+  const pressure=foes.reduce((n,v)=>n+effectiveAttack(v)+(v.k%9)*.5,0)
   const frontline=friends.some(v=>v.k<k),role=cardRole(i)
   let score=2+q*.5+a*.4+h*.24-cost*.36+Math.min(3,pressure*.35)-friends.length*.65
   if(!friends.length)score+=1.1
@@ -568,7 +706,7 @@ function enemyPlayTurn(){
   candidates.sort((a,b)=>b.score-a.score||a.index-b.index||a.k-b.k)
   const choice=candidates[0];if(!choice)break
   g.enemyHand.splice(choice.index,1);budget-=choice.cost
-  if(spell(choice.card.i)){spellPlayed=true;if(typeof skillFX==='function')skillFX(choice.k,N(choice.card.i),'✦',0)}
+  if(spell(choice.card.i)){spellPlayed=true;if(typeof skillFX==='function')skillFX(choice.k,N(choice.card.i),'✦',choice.card.q);if(typeof castSpellGrowth==='function')void castSpellGrowth(choice.card.i,choice.k,1).catch(()=>{})}
   choice.act();g.enemyPlayed.push({i:choice.card.i,q:choice.card.q,k:choice.k,round:g.round})
  }
  g.enemyMana=budget

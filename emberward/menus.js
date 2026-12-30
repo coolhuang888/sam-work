@@ -124,6 +124,30 @@ function deck(mode=filterMode,id=focusID){
 function adjustDetail(i,n,q=grade(i)){
  adjust(i,n,q);manage(i,q)
 }
+// Spell quality is previewable independently of actual ownership.
+function spellRankSummary(i,q){
+ const s=spellStats(i,q),labels={shield:'Shield/護盾',damage:'DMG/傷害',root:'Root/定身',bonusDamage:'Bonus DMG/額外傷害',push:'Push/擊退',collision:'Collision/撞傷',draw:'Draw/抽牌',heal:'Heal/治療',attack:'ATK/攻擊',frontAttack:'Front bonus/前排加攻',freeze:'Freeze/凍結',move:'Move/移動',nextMove:'Next move/下次移動',range:'Range/射程',nextRange:'Next range/下次射程',frontDamage:'Front DMG/前排傷害',weakHeal:'Weakest heal/額外治療',weaken:'ATK down/減攻',weakenTurns:'Turns/次數',heroHeal:'Hero HP/英雄回血'}
+ const fields=Object.entries(s).filter(([key])=>!['burnDamage','burnTurns'].includes(key)).map(([key,value])=>tr(labels[key]||spellLabels[key])+' '+value)
+ if(s.burnDamage)fields.push(t('Burn','燃燒')+' '+s.burnDamage+'×'+s.burnTurns)
+ return fields.join(' · ')
+}
+function spellRankContent(i,ownedRank,selected){
+ const q=spellRank(selected)
+ const choices=range(6).map(rank=>'<button type="button" class="spellRankChoice q'+rank+(rank===q?' chosen':'')+'" aria-pressed="'+(rank===q)+'" onclick="selectSpellRank(this,'+i+','+ownedRank+','+rank+')"><strong>◆ '+tr(ranks[rank])+'</strong><small>'+spellRankSummary(i,rank)+'</small></button>').join('')
+ return '<div class="spellRankHead"><h3>'+t('Spell growth','法術成長')+'</h3><span>'+t('Tap a rank to preview','點選品質預覽')+'</span></div><div class="spellRankChoices">'+choices+'</div><article class="spellRankDetail q'+q+'" aria-live="polite"><header><strong>'+tr(ranks[q])+' · '+(q===ownedRank?t('Current effect','此卡效果'):t('Preview effect','預覽效果'))+'</strong><b>♦ '+stats[i][0]+' '+t('Mana','法力')+'</b></header><p>'+spellDescription(i,q)+'</p></article>'
+}
+function spellRankPanel(i,q){return '<section class="spellRankPanel">'+spellRankContent(i,q,spellRank(q))+'</section>'}
+function selectSpellRank(button,i,ownedRank,q){const panel=button.closest('.spellRankPanel');if(panel&&spellDefs[i]&&Number.isInteger(q)&&q>=0&&q<=5)panel.innerHTML=spellRankContent(i,ownedRank,q)}
+function spellForgeComparison(i,q,n,max){
+ const next=Math.min(5,q+1),card=(r,label,count)=>'<article class="compareCard q'+r+'"><small>'+label+'</small><div class="compareArt">'+img(i)+'</div><strong>'+tr(ranks[r])+' ×'+count+'</strong></article>'
+ const left=card(q,max?t('Maximum rank','最高品質'):actualStock(i,q)?t('Owned','持有'):t('Preview','預覽'),actualStock(i,q))
+ const right=max?'':'<span aria-hidden="true">→</span>'+card(next,t('On success','合成成功後'),1)
+ const fields=spellRows(i,q),after=spellRows(i,next)
+ const deltas=fields.map(([label,value],j)=>'<div class="spellForgeDelta"><small>'+label+'</small><b>'+value+(max?'':' → '+after[j][1])+'</b>'+(!max?'<em class="'+(after[j][1]>value?'gain':after[j][1]<value?'loss':'same')+'">'+(after[j][1]>value?'+'+(after[j][1]-value):after[j][1]<value?'−'+(value-after[j][1]):'—')+'</em>':'')+'</div>').join('')
+ const effect=(r,label)=>'<article class="q'+r+'"><small>'+label+' · '+tr(ranks[r])+'</small><p>'+spellDescription(i,r)+'</p></article>'
+ return '<section class="fusionCompare spellForgeCompare"><div class="spellForgeTop"><div class="spellForgePortraits">'+left+right+'</div><div class="spellForgeDeltas"><h3>'+t('Spell effect','法術效果')+' <small>♦ '+stats[i][0]+' '+t('Mana','法力')+'</small></h3>'+deltas+'</div></div><div class="spellForgeNotes">'+effect(q,t('Current','目前效果'))+(max?'':effect(next,t('After fusion','合成後效果')))+'</div></section>'
+}
+
 function manage(i,requested=grade(i),readOnly=false){
  if(!roster.includes(i)||readOnly&&(!Number.isInteger(requested)||requested<0||requested>=ranks.length))return
  if(!readOnly)focusID=i
@@ -131,7 +155,7 @@ function manage(i,requested=grade(i),readOnly=false){
  const info=unit?[[t('Attack','攻擊'),atk(i,q)],[t('Health','生命'),life(i,q)],[t('Move','移動'),stats[i][3]],[t('Range','射程'),stats[i][4]]]:[]
  const statGrid=unit?'<div class="cardStats">'+info.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join('')+'</div>':''
  const actions=readOnly?'':have?'<div class="cardDeckCount"><div><span>'+t('In this deck','目前牌組')+'</span><b>'+rankCount(editing.rankCards,i,q)+' / '+Math.min(actualStock(i,q),3)+'</b></div><div class="cardQtyControls">'+btn('−','adjustDetail('+i+',-1,'+q+')','',!rankCount(editing.rankCards,i,q))+btn('+','adjustDetail('+i+',1,'+q+')','',!canAddRank(i,q))+'</div></div>':'<div class="cardLocked">'+t('Not collected yet','尚未取得此卡牌')+'</div>'
- modal('<section class="cardinfo q'+q+' '+(have?'':' locked')+'" role="dialog" aria-modal="true" aria-label="'+t('Card details','卡牌詳情')+'"><header class="cardDetailHeader"><span>'+t('Card details','卡牌詳情')+'</span>'+btn(t('Close','關閉')+' ×','closeBox()','cardClose')+'</header><div class="cardDetailBody"><div class="cardArtwork"><div class="cardPortrait">'+img(i)+'<span class="cardMana" title="'+t('Mana cost','法力消耗')+'">♦ '+stats[i][0]+'</span></div><div class="cardRank"><i aria-hidden="true">◆</i>'+rank+'</div><div class="cardKind">'+(unit?t('Unit','士兵')+' · '+tr(races[tribes[i]]):t('Spell','法術'))+'</div></div><article class="cardFacts"><h2>'+N(i)+'</h2>'+statGrid+''+(unit?skillTree(i,q):'<div class="cardSkill"><small>'+t('Ability','技能')+'</small><p>'+tr(skills[i])+'</p>'+(q>0?'<p class="copyGradeNote">'+t('After casting, grant the front ally ','施法後前排友軍獲得 ')+q+t(' shield',' 點護盾')+'</p>':'')+'</div>')+actions+'</article></div></section>')
+ modal('<section class="cardinfo q'+q+' '+(have?'':' locked')+'" role="dialog" aria-modal="true" aria-label="'+t('Card details','卡牌詳情')+'"><header class="cardDetailHeader"><span>'+t('Card details','卡牌詳情')+'</span>'+btn(t('Close','關閉')+' ×','closeBox()','cardClose')+'</header><div class="cardDetailBody"><div class="cardArtwork"><div class="cardPortrait">'+img(i)+'<span class="cardMana" title="'+t('Mana cost','法力消耗')+'">♦ '+stats[i][0]+'</span></div><div class="cardRank"><i aria-hidden="true">◆</i>'+rank+'</div><div class="cardKind">'+(unit?t('Unit','士兵')+' · '+tr(races[tribes[i]]):t('Spell','法術'))+'</div></div><article class="cardFacts"><h2>'+N(i)+'</h2>'+statGrid+''+(unit?skillTree(i,q):spellRankPanel(i,q))+actions+'</article></div></section>')
 }
 
 // The forge is independent of the deck draft. Only collection progression lives here.
@@ -169,7 +193,7 @@ function forge(i=forgeFocus,q=grade(i),n=2,outcome=null){
  const counter='<div class="fuseDial">'+btn('−',choose(forgeCount-1),'stepRune',forgeCount===2)+'<div>'+t('Use ','投入 ')+'<b>'+forgeCount+'</b>'+t(' cards',' 張')+'</div>'+btn('+',choose(forgeCount+1),'stepRune',forgeCount===10)+'</div>'
  const preview=fusionComparison(i,q,forgeCount,max)
  const target=q+1
- const prize=max?'':'<article class="forgePrize q'+target+'"><div class="prizePortrait">'+img(i)+'<b>×1</b></div><div class="prizeInfo"><small>'+t('On success','成功後獲得')+'</small><strong>'+tr(ranks[target])+' · '+N(i)+'</strong>'+(unit?'<span class="prizeMetrics">'+compactStats(i,target)+'</span><button type="button" onclick="viewSkillTree('+i+','+target+','+target+')">✦ '+t('New: ','新增 ')+tr(skillData(i,skillKeys(i)[target])[0])+' ›</button>':'<span>'+t('Ally shield +','友軍護盾 +')+target+'</span>')+'</div></article>'
+ const prize=max?'':'<article class="forgePrize q'+target+'"><div class="prizePortrait">'+img(i)+'<b>×1</b></div><div class="prizeInfo"><small>'+t('On success','成功後獲得')+'</small><strong>'+tr(ranks[target])+' · '+N(i)+'</strong>'+(unit?'<span class="prizeMetrics">'+compactStats(i,target)+'</span><button type="button" onclick="viewSkillTree('+i+','+target+','+target+')">✦ '+t('New: ','新增 ')+tr(skillData(i,skillKeys(i)[target])[0])+' ›</button>':'<span class="prizeSpellEffect">'+spellDescription(i,target)+'</span>')+'</div></article>'
  const guard=!max&&stock>=forgeCount&&!fusionAllowed(i,q,forgeCount)
  const protection=guard?'<div class="reserveNotice" role="status"><span>'+t('These copies are reserved by a saved deck. Remove them before fusion.','此品質卡片已編入牌組，請先移除後再合成。')+'</span>'+(forgeCount>2?btn(t('Use '+(forgeCount-1)+' instead','改用 '+(forgeCount-1)+' 張'),choose(forgeCount-1),'roundel'):btn(t('Edit decks','編輯牌組'),'deck()','roundel'))+'</div>':''
  const status=outcome?'<div class="forgeOutcome '+(outcome.win?'success':'failed')+'" role="status">'+(outcome.win?t('Fusion successful!','合成成功！')+' '+tr(ranks[outcome.q+1])+(unit?' · '+t('Unlocked: ','解鎖技能：')+tr(skillData(i,skillKeys(i)[outcome.q+1])[0]):''):t('Fusion failed · ','合成失敗 · ')+outcome.n+t(' cards consumed',' 張素材已消耗'))+'</div>':''
@@ -188,8 +212,9 @@ function forge(i=forgeFocus,q=grade(i),n=2,outcome=null){
  if(outcome&&typeof playForgeAnimation==='function')playForgeAnimation(i,outcome)
 }
 function fusionComparison(i,q,n,max){
+ if(spell(i))return spellForgeComparison(i,q,n,max)
  const unit=troop(i),next=Math.min(5,q+1)
- const side=(rank,label,count)=>'<article class="compareCard q'+rank+'"><small>'+label+'</small><div class="compareArt">'+img(i)+'</div><strong>'+tr(ranks[rank])+' ×'+count+'</strong><div class="compareStats">'+(unit?[[t('Attack','攻擊'),atk(i,rank)],[t('Health','生命'),life(i,rank)],[t('Move','移動'),stats[i][3]],[t('Range','射程'),stats[i][4]]].map(([label,value])=>'<span class="forgeStat"><small>'+label+'</small><b>'+value+'</b></span>').join(''):'<span>'+t('Ally shield','友軍護盾')+' <b>+'+rank+'</b></span>')+'</div></article>'
+ const side=(rank,label,count)=>'<article class="compareCard q'+rank+'"><small>'+label+'</small><div class="compareArt">'+img(i)+'</div><strong>'+tr(ranks[rank])+' ×'+count+'</strong><div class="compareStats">'+[[t('Attack','攻擊'),atk(i,rank)],[t('Health','生命'),life(i,rank)],[t('Move','移動'),stats[i][3]],[t('Range','射程'),stats[i][4]]].map(([label,value])=>'<span class="forgeStat"><small>'+label+'</small><b>'+value+'</b></span>').join('')+'</div></article>'
  const delta=(label,from,to)=>'<div><small>'+label+'</small><b>'+from+' → '+to+'</b><em class="'+(to>from?'gain':'same')+'">'+(to>from?'+'+(to-from):'—')+'</em></div>'
  if(unit){
   const rows=skillKeys(i).map((key,j)=>{
@@ -206,9 +231,7 @@ function fusionComparison(i,q,n,max){
   const deltaMarkup=max?'':'<div class="compareDeltas">'+delta(t('Attack','攻擊'),atk(i,q),atk(i,next))+delta(t('Health','生命'),life(i,q),life(i,next))+delta(t('Move','移動'),stats[i][3],stats[i][3])+delta(t('Range','射程'),stats[i][4],stats[i][4])+'</div>'
   return '<section class="fusionCompare forgeCodex"><div class="runePortraits"><div>'+before+after+'</div>'+deltaMarkup+'</div><div class="runeList"><h3>'+t('Skills','技能')+' · '+skillCount(i,q)+' / 6</h3>'+rows+'</div><div class="compareUnlock runeText" aria-live="polite">'+details+'</div></section>'
  }
- if(max)return '<div class="fusionCompare maxCompare">'+side(q,t('Maximum rank','最高品質'),(p.copies[i]?.[q]||0))+(unit?btn(t('All skills','技能一覽'),'viewSkillTree('+i+','+q+')','roundel'):'')+'</div>'
- const data=unit?skillData(i,skillKeys(i)[next]):null
- return '<section class="fusionCompare" aria-label="'+t('Before and after fusion','合成前後比較')+'">'+side(q,t('Before','合成前'),n)+'<div class="compareMiddle"><i>✦</i><span>⟶</span><div class="compareDeltas">'+(unit?delta(t('Attack','攻擊'),atk(i,q),atk(i,next))+delta(t('Health','生命'),life(i,q),life(i,next))+delta(t('Move','移動'),stats[i][3],stats[i][3])+delta(t('Range','射程'),stats[i][4],stats[i][4]):delta(t('Shield bonus','護盾加成'),q,next))+'</div></div>'+side(next,t('On success','合成成功後'),1)+'<div class="compareUnlock q'+next+'"><div><small>'+t('New skill / effect','新增技能／效果')+'</small><strong>'+(unit?tr(data[0]):t('Front ally shield +1','前排友軍護盾額外 +1'))+'</strong><p>'+(unit?tr(data[1]):t('After casting this spell, the front ally gains an additional shield.','施放此法術後，前排友軍額外獲得 1 點護盾。'))+'</p></div>'+(unit?btn(t('Skill tree','技能一覽'),'viewSkillTree('+i+','+q+','+next+')','roundel'):'')+'</div></section>'
+ return spellForgeComparison(i,q,n,max)
 }
 function confirmFusion(i,q,n){
  if(typeof forgeCinemaSession!=='undefined'&&forgeCinemaSession)return

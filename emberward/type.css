@@ -715,3 +715,43 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .skillNode>.skillStateMark{position:absolute;right:.28em;top:.28em;width:clamp(11px,2.15cqh,21px);height:auto;aspect-ratio:1;pointer-events:none}
 #app .skillNode.unlocked>.skillStateMark{color:#64ef94;filter:drop-shadow(0 0 2px #52d88c72)}
 #app .skillNode.sealed>.skillStateMark{color:#a3adab;filter:none}
+
+/* V121 spell growth: clear rank previews, numeric comparison and no generic shield. */
+#app .spellRankPanel{display:grid;gap:.36em;min-width:0;font-family:var(--text)}
+#app .spellRankHead{display:flex;align-items:center;justify-content:space-between;gap:.3em;color:#f0d79d}
+#app .spellRankHead h3{margin:0;font-size:1.02em}#app .spellRankHead span{font-size:.76em;color:#c8b58b}
+#app .spellRankChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.28em}
+#app #box .spellRankChoices button.spellRankChoice{display:grid;align-content:center;gap:.18em;min-width:0;min-height:3.65em;width:100%;margin:0;padding:.3em .25em;border:1px solid color-mix(in srgb,var(--gem,#a6ad9a) 64%,#32413a);border-radius:.33em;background:linear-gradient(145deg,#20332a,#10231a);box-shadow:none;font-family:var(--text);font-size:clamp(11px,2.02cqh,19px);line-height:1.14;white-space:normal;text-align:center;text-shadow:none}
+#app .spellRankChoice strong{color:var(--gem,#e4d4ad);font-size:1em}
+#app .spellRankChoice small{font:600 clamp(9px,1.72cqh,15px)/1.25 var(--text);color:#eee1bd;white-space:normal;letter-spacing:0}
+#app #box .spellRankChoices button.spellRankChoice.chosen{border-color:var(--gem,#fff0ba);box-shadow:inset 0 0 0 1px var(--gem,#fff0ba),0 0 .28em color-mix(in srgb,var(--gem,#fff0ba) 40%,transparent)}
+#app .spellRankDetail{padding:.55em .6em;border:1px solid var(--gem,#d7b779);border-radius:.3em;background:#10211d}
+#app .spellRankDetail header{display:flex;justify-content:space-between;align-items:center;gap:.3em;color:var(--gem,#d7b779);font-size:.84em}
+#app .spellRankDetail p{color:#f5e6c7;font-size:.92em;margin:.25em 0 0;line-height:1.35}
+#app #forgeWork .spellForgeCompare{display:grid;grid-template-columns:1fr;gap:.7em;padding:.6em;min-width:0}
+#app .spellForgeTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7em;align-items:center}
+#app .spellForgePortraits{display:flex;justify-content:center;gap:.36em;align-items:center;min-width:0}
+#app .spellForgePortraits .compareCard{flex:1;min-width:0;text-align:center}
+#app .spellForgePortraits .compareArt{width:min(100%,17cqh);margin:.18em auto}
+#app .spellForgeDeltas{min-width:0;display:grid;gap:.13em}
+#app .spellForgeDeltas h3{display:flex;justify-content:space-between;gap:.25em;font-size:.96em;margin:0 0 .2em;color:#ffe1a6}
+#app .spellForgeDeltas h3 small{color:#9fe0f6;font-size:.75em}
+#app .spellForgeDelta{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(1.7em,auto);gap:.25em;align-items:center;padding:.23em .1em;border-bottom:1px solid #b99b6045}
+#app .spellForgeDelta small{font:600 .79em/1.18 var(--text);color:#e4cca1;letter-spacing:0;white-space:normal}
+#app .spellForgeDelta b{color:#ffe5ad;font:700 .9em/1.2 var(--text);white-space:nowrap}
+#app .spellForgeDelta em{color:#8be7a9;font-style:normal;text-align:right;font-size:.8em}
+#app .spellForgeDelta em.same{color:#b9b8a4}
+#app .spellForgeNotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em}
+#app .spellForgeNotes article{border-left:2px solid var(--gem,#bba778);padding:.3em .5em;background:#14221b;min-width:0}
+#app .spellForgeNotes article:only-child{grid-column:1/-1}
+#app .spellForgeNotes small{font:650 .75em/1.2 var(--text);color:var(--gem,#e1c694);letter-spacing:0}
+#app .spellForgeNotes p{font:.84em/1.35 var(--text);color:#e8ddc6;margin:.18em 0}
+#app .prizeInfo .prizeSpellEffect{font:.84em/1.3 var(--text);white-space:normal;color:#efe1bb}
+@container(max-height:460px){#app .spellRankChoices{gap:.2em}#app #box .spellRankChoices button.spellRankChoice{min-height:2.85em;padding:.19em .15em}#app .spellForgeTop{gap:.4em}#app .spellForgeNotes{gap:.25em}}
+
+.fx.spellLightning121,.fx.spellPulse121{pointer-events:none;background:none!important;mix-blend-mode:screen}
+.fx.spellLightning121 svg,.fx.spellPulse121 svg{width:100%;height:100%;display:block;overflow:visible;background:transparent}
+.fx.spellLightning121 svg{filter:drop-shadow(0 0 .3em #b3a4ff) drop-shadow(0 0 .7em #88acff)}
+.fx.spellPulse121 svg{filter:drop-shadow(0 0 .45em currentColor)}
+
+#app .spellForgeDelta em.loss{color:#f0ba8e}
