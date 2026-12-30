@@ -7,6 +7,9 @@ const dialogue=(()=>{
  const hasVoice=id=>cast.includes(id)||Object.hasOwn(shared,id)
  function recording(id,cue){return shared[id]?.[cue]??[id,cue]}
  function voiceUrl(id,cue){
+  if(id>=12&&id<22&&cue===0&&globalThis.roars108?.[id-12])return window.roars108[id-12]
+  if(cue===0&&id===8)return 'voices/commander-f6-6.mp3'
+  if(cue===0&&id===11)return 'voices/commander-f1-6.mp3'
   const female=femaleVoices[id]
   if(female)return 'voices/commander-f'+female[0]+'-'+(female[1]+cue)+'.mp3'
   const [sourceId,sourceCue]=recording(id,cue)
@@ -47,7 +50,13 @@ const dialogue=(()=>{
   if(!data||!enabled()||performance.now()-now>(priority<2?850:3500)){stop();return}
   const src=ticket.src=ac.createBufferSource(),gain=ac.createGain()
   gain.gain.value=(p.speech??85)/100
-  src.buffer=data;src.connect(gain).connect(ac.destination)
+  src.buffer=data
+  if(id<12&&src.playbackRate&&ac.createBiquadFilter){
+   src.playbackRate.value=[.96,1.04,.93,.96,.98,1.06,.97,.94,.94,1.03,.95,1.08][id]
+   const eq=ac.createBiquadFilter()
+   eq.type='peaking';eq.frequency.value=3100;eq.Q.value=.85;eq.gain.value=2.8
+   src.connect(eq).connect(gain).connect(ac.destination)
+  }else src.connect(gain).connect(ac.destination)
   last.set(id,j);quiet=performance.now()+data.duration*1000+900
   src.onended=()=>{if(live===ticket){live=null;mix()}}
   mix();src.start()
@@ -128,7 +137,7 @@ const dialogue=(()=>{
   track(true)
   if(isBoss(g.i)&&hasVoice(12+chap(g.i)))boss(0)
   else if(isBoss(g.i))cue(29,[7],4)
-  else if(hasVoice(g.hero)&&(femaleVoices[g.hero]||Math.random()<.65))cue(g.hero,[0])
+  else if(hasVoice(g.hero))cue(g.hero,[0])
   else cue(29,[0,1,6])
  }
  function result(win){
