@@ -356,3 +356,36 @@
  box-shadow:0 0 0 .12em #1d1409,0 0 0 .21em #b0884a,0 0 0 .34em #102719,0 .4em 1em #0009;
 }
 #app .atlas .outpost.keep .bossAvatar{border:0}
+
+
+/* Campaign footer: title on the left, three unframed objectives on the right. */
+#app .atlas > footer{
+ grid-template-columns:minmax(0,1fr) 21%;
+ column-gap:2cqw;padding-inline:3cqw;
+}
+#app .atlas > footer .atlasSide:empty{display:none}
+#app .atlas > footer:has(.stageClaim){grid-template-columns:15% minmax(0,1fr) 21%;column-gap:1.3cqw;padding-inline:1.7cqw}
+#app .atlas footer .stageSummary{
+ grid-template-columns:minmax(0,44fr) minmax(0,56fr);align-items:center;
+ column-gap:2.4cqw;text-align:left;justify-items:start;
+}
+#app .atlas footer .stageIdentity{display:grid;gap:.65cqh;min-width:0;width:100%}
+#app .atlas footer .stageStatus{justify-content:flex-start;flex-wrap:wrap;gap:.3em .75em;text-align:left}
+#app .atlas footer .stageSummary h3{line-height:1.16;text-align:left}
+#app .atlas footer .stageGoals{width:100%;grid-template-columns:minmax(0,1fr);gap:.42cqh;align-content:center}
+#app .atlas footer .stageGoal{
+ justify-content:flex-start;align-items:baseline;gap:.55em;padding:0;
+ border:0;border-radius:0;background:none;box-shadow:none;text-align:left;
+ font-size:clamp(10px,min(1.34cqw,2.65cqh),25px);line-height:1.17;
+}
+#app .atlas footer .stageGoal::before,#app .atlas footer .stageGoal::after{content:none;display:none}
+#app .atlas footer .stageGoal span:last-child{text-wrap:wrap}
+@container(max-height:440px){
+ #app .atlas footer .stageSummary{column-gap:1.6cqw}
+ #app .atlas footer .stageGoals{gap:.32cqh}
+ #app .atlas footer .stageIdentity{gap:.45cqh}
+}
+@container(max-height:330px){
+ #app .atlas > footer{padding-inline:2cqw;column-gap:1.4cqw}
+ #app .atlas footer .stageGoal{font-size:clamp(9px,min(1.4cqw,3cqh),12px);line-height:1.12}
+}
