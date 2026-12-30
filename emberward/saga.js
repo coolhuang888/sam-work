@@ -624,10 +624,22 @@ function commandTraining(i=p.hero,upgraded=false){
  if(g||!Number.isInteger(i)||i<0||i>=heroes.length)return
  const rail=$('commanderRail');if(rail&&Number.isFinite(rail.scrollLeft))commanders.railReturn=rail.scrollLeft
  const lv=commandLevel(i),points=commandPoints(),cost=commandCosts[lv],ready=available(i)
- const ranks=commandCosts.map((n,j)=>'<div class="trainRank '+(j<lv?'done':j===lv?'next':'')+'"><strong>Lv.'+(j+1)+'</strong><i>✦</i><small>'+n+'</small></div>').join('')
- const state=lv===6?t('Maximum level','已達最高階'):!ready?t('Commander locked','指揮官尚未解鎖'):points<cost?t('Need '+(cost-points)+' more points','還需 '+(cost-points)+' 點'):t('Train · '+cost+' points','強化 · 消耗 '+cost+' 點')
+ const preview=Math.min(6,lv+1)
+ const ranks=commandCosts.map((n,j)=>'<button type="button" class="trainRank '+(j<lv?'done':j===lv?'next':'')+(j+1===preview?' previewed':'')+'" data-preview-level="'+(j+1)+'" aria-label="'+t('Preview level ','預覽等級 ')+(j+1)+'" aria-pressed="'+(j+1===preview)+'" onclick="previewCommandRank('+i+','+(j+1)+')"><strong>Lv.'+(j+1)+'</strong><i aria-hidden="true">✦</i><small>'+n+'</small></button>').join('')
+ const state=lv===6?t('Maximum level','已達最高階'):!ready?t('Commander locked','指揮官尚未解鎖'):points<cost?t('Need '+(cost-points)+' more points','還需 '+(cost-points)+' 點'):t('Train to Lv.'+(lv+1)+' · '+cost+' points','強化至 Lv.'+(lv+1)+' · 消耗 '+cost+' 點')
  const success=upgraded?'<div class="trainSuccess" role="status">✦ '+t('Training complete','強化成功')+' · Lv.'+lv+'</div>':''
- modal('<section class="commandTraining'+(upgraded?' justTrained':'')+'"><header><h2>'+tr(heroes[i])+' · '+t('Training','強化')+'</h2><div class="trainBalance"><small>'+t('Remaining points','剩餘點數')+'</small><strong>✦ '+points+'</strong></div>'+btn(t('Back','返回'),'commanders()','roundel')+'</header><div class="trainBody"><div class="trainPortrait" style="--hero-accent:'+commanderTones[i]+'">'+face(i)+'<h3>'+tr(heroes[i])+'</h3><b>Lv.'+lv+'</b>'+success+'</div><div class="trainReport"><div class="trainSteps">'+ranks+'</div><h3 class="trainingSkillTitle">'+commanderIcon(i)+tr(powers[i])+' · '+t('Skill progression','技能成長')+'</h3><div class="trainCompare"><article><small>'+t('Current','目前效果')+' · Lv.'+lv+'</small><p>'+commandDescription(i,lv)+'</p></article>'+(lv<6?'<article class="trainNext"><small>'+t('After training','強化後')+' · Lv.'+(lv+1)+'</small><p>'+commandDescription(i,lv+1)+'</p></article>':'')+'</div>'+commandProgress(i)+'<div class="trainActions">'+btn(state,'upgradeCommander('+i+')','gold',!ready||lv===6||points<cost)+'</div></div></div></section>')
+ modal('<section class="commandTraining'+(upgraded?' justTrained':'')+'" data-commander="'+i+'"><header><h2>'+tr(heroes[i])+' · '+t('Training','強化')+'</h2><div class="trainBalance"><small>'+t('Remaining points','剩餘點數')+'</small><strong>✦ '+points+'</strong></div>'+btn(t('Back','返回'),'commanders()','roundel')+'</header><div class="trainBody"><div class="trainPortrait" style="--hero-accent:'+commanderTones[i]+'">'+face(i)+'<h3>'+tr(heroes[i])+'</h3><b>Lv.'+lv+'</b>'+success+'</div><div class="trainReport"><div class="trainSteps">'+ranks+'</div><h3 class="trainingSkillTitle">'+commanderIcon(i)+tr(powers[i])+' · '+t('Skill progression','技能成長')+'</h3><div class="trainCompare"><article><small>'+t('Current','目前效果')+' · Lv.'+lv+'</small><p>'+commandDescription(i,lv)+'</p></article>'+'<article class="trainNext" aria-live="polite"><small>'+t('Preview effect','預覽效果')+' · Lv.'+preview+'</small><p>'+commandDescription(i,preview)+'</p></article>'+'</div>'+commandProgress(i)+'<div class="trainActions">'+btn(state,'upgradeCommander('+i+')','gold',!ready||lv===6||points<cost)+'</div></div></div></section>')
+}
+function previewCommandRank(i,level){
+ if(!Number.isInteger(i)||i<0||i>=heroes.length||!Number.isInteger(level)||level<1||level>6)return
+ const panel=document.querySelector('.commandTraining[data-commander="'+i+'"]')
+ if(!panel)return
+ for(const button of panel.querySelectorAll('.trainSteps button[data-preview-level]')){
+  const chosen=Number(button.dataset.previewLevel)===level
+  button.classList.toggle('previewed',chosen);button.setAttribute('aria-pressed',String(chosen))
+ }
+ const preview=panel.querySelector('.trainNext')
+ if(preview){preview.querySelector('small').textContent=t('Preview effect','預覽效果')+' · Lv.'+level;preview.querySelector('p').textContent=commandDescription(i,level)}
 }
 function upgradeCommander(i){
  if(g||!Number.isInteger(i)||i<0||i>=heroes.length||!available(i))return
