@@ -287,7 +287,7 @@
 #app .prebattle .briefObjectives{min-width:0;border-top:1px solid var(--trim-mid);padding-top:clamp(3px,.65cqh,8px)}
 #app .prebattle .briefObjectives h3{font:700 clamp(12px,min(1.5cqw,3cqh),23px)/1.15 var(--display);color:var(--trim-hi);margin:0 0 .35em}
 #app .prebattle .briefObjectives ol{list-style:none;margin:0;padding:0;display:grid;gap:.28em}
-#app .prebattle .briefObjectives li{display:flex;align-items:center;gap:.6em;min-width:0;border:1px solid color-mix(in srgb,var(--trim-mid) 65%,transparent);border-radius:.2em;padding:.26em .65em;background:linear-gradient(90deg,#342b1cda,#14261bea 72%,#14261b5c);box-shadow:inset 0 0 0 1px #231e13;font:600 clamp(11px,min(1.5cqw,2.8cqh),21px)/1.15 var(--text);color:#fff0cf}
+#app .prebattle .briefObjectives li{display:flex;align-items:center;gap:.6em;min-width:0;border:0;border-radius:0;padding:.26em 0;background:none;box-shadow:none;font:600 clamp(11px,min(1.5cqw,2.8cqh),21px)/1.15 var(--text);color:#fff0cf}
 #app .prebattle .briefObjectives li span:first-child{color:#ffda78;flex:none}
 #app .prebattle .briefObjectives li span:last-child{min-width:0;overflow-wrap:anywhere}
 #app .prebattle .briefActions{display:flex;justify-content:flex-start;gap:clamp(7px,1cqw,16px);margin:0;flex-wrap:nowrap}
@@ -299,7 +299,7 @@
  #app .prebattle .briefInfo{width:58%;gap:clamp(3px,.9cqh,6px)}
  #app .boss.prebattle h2{font-size:clamp(19px,min(4.2cqw,7.7cqh),38px)}
  #app .prebattle .briefStats>div{padding:.28em .5em}
- #app .prebattle .briefObjectives li{padding:.19em .5em}
+ #app .prebattle .briefObjectives li{padding:.19em 0}
  #app .prebattle .briefActions button{padding:.38em 1.1em}
 }
 @container(max-height:330px){
@@ -323,3 +323,36 @@
 }
 #app .prebattle.fieldBrief::before{width:max(48%,82cqh);background-position:center 40%}
 #app .prebattle .briefInfo{position:relative;z-index:1}
+
+/* Pause and guide: same green enamel / gilded finials as other shortcuts. */
+#app #arena .top button.battleUtility{
+ display:grid;place-items:center;min-width:0;width:clamp(30px,4.6cqw,64px);
+ height:clamp(24px,5.55cqh,49px);padding:0;border-radius:.22em;
+ font-size:clamp(13px,2.8cqh,27px);line-height:1;
+ background-size:.55em 86%,.55em 86%,auto,auto;
+}
+#app #arena .top button.battleUtility svg{width:1em;height:1em;display:block}
+
+/* Round boss medallions use a protected face area. Only the lower torso may
+   meet the circular boundary; the source painting is never zoom-cropped. */
+#app .bossAvatar{
+ display:block;position:relative;width:100%;aspect-ratio:1;border-radius:50%;
+ overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 35%,#4c3b30,#181613 72%);
+ --portrait-top:10%;--portrait-width:90%;
+}
+#app .bossAvatar::before{
+ content:"";position:absolute;inset:-8%;background:var(--avatar-art) center/cover;
+ filter:blur(7px) brightness(.42);z-index:-1;pointer-events:none;
+}
+#app .bossAvatar1,#app .bossAvatar4,#app .bossAvatar5,#app .bossAvatar7,#app .bossAvatar8,#app .bossAvatar9,#app .bossAvatar10{--portrait-top:13%;--portrait-width:85%}
+#app .bossAvatar>img,#app #arena .portrait .bossAvatar>img{
+ position:absolute;display:block;top:var(--portrait-top);left:50%;
+ width:var(--portrait-width);height:auto;aspect-ratio:1;max-width:none;object-fit:contain;
+ transform:translateX(-50%);border:0;border-radius:0;box-shadow:none;
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 2.5%,#000 72%,transparent 100%),linear-gradient(to right,transparent 0%,#000 5%,#000 95%,transparent 100%);mask-composite:intersect;
+}
+#app #arena .portrait .bossAvatar{
+ border:.21em ridge #f4cf83;
+ box-shadow:0 0 0 .12em #1d1409,0 0 0 .21em #b0884a,0 0 0 .34em #102719,0 .4em 1em #0009;
+}
+#app .atlas .outpost.keep .bossAvatar{border:0}

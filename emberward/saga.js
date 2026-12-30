@@ -52,7 +52,7 @@ const atk=(i,q=grade(i))=>stats[i][1]+rankAttackBonus(q),life=(i,q=grade(i))=>st
 const face=h=>'<img src="h'+h+'.webp?v=98" alt="">'
 // Boss artwork is independent of the reusable commander and troop portraits.
 const bossPortraitFile=c=>'boss-'+String(c+1).padStart(2,'0')+'.webp'
-const bossFace=c=>'<img src="'+bossPortraitFile(c)+'" alt="'+tr(bosses[c])+'">'
+const bossFace=c=>'<span class="bossAvatar bossAvatar'+(c+1)+'" style="--avatar-art:url('+bossPortraitFile(c)+')"><img src="'+bossPortraitFile(c)+'" alt="'+tr(bosses[c])+'"></span>'
 function migrate(){
  if(!p.version){p.xp=p.stars.length*50;p.hero=0;p.quick={}}
  p.quick??={};p.xp??=0;p.hero??=0
