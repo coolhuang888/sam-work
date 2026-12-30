@@ -1,215 +1,206 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "edition": "08:50 盤前晨報",
-  "headline": "台指期夜盤反彈 644 點｜費半收紅，留意開高後賣壓",
-  "summary": "台指期夜盤從低點反彈逾千點，費半逆勢上漲，美股主要指數小跌。今日台股盤前基調偏向反彈，但地緣政治、晶片出口限制及外資期貨避險仍是風險，須觀察開盤後量價是否跟上。",
-  "statusNote": "以下為台灣時間 12/29 08:50 盤前可得的最近已完成交易時段行情，非即時報價。",
-  "marketNote": "台指期 TX 202701 為 12/28 15:00 至 12/29 05:00 夜盤（交易歸屬日 12/29）。較開盤參考價 37,983 點上漲 644 點（1.70%）；較 12/28 日盤最後成交 37,980 點上漲 647 點（1.70%）。費半以 Nasdaq 12/28 收盤與 YCharts 前一收盤比較。VIX 依 Yahoo Finance 歷史行情及時報交叉核對為 15.43、+0.61（+4.12%），Cboe 歷史 CSV 暫未能直接讀取。TSM 較 12/24 收盤跌 $0.08，NVDA 漲 $0.02。美股為美東 12/28 正式收盤；2330 與 0050 為 12/28 台北正式日盤收盤，非盤中報價。",
+  "headline": "台指期夜盤跌 370 點｜費半下挫，昨日反彈面臨考驗",
+  "summary": "美股主要指數收低，科技股跌勢較重。台指期夜盤較參考價下跌 0.95%，台積電 ADR 下跌 1.56%。高利率、AI 資安疑慮和地緣政治不確定性，使盤前情緒偏謹慎。",
+  "statusNote": "台灣時間 12/30 08:50 盤前資訊；行情為各市場最近已完成交易時段，非即時報價。",
+  "marketNote": "台指期 TX 202701：12/29 15:00–12/30 05:00 夜盤，歸屬 12/30 交易日；較開盤參考價 39,079 下跌 370 點（0.95%），較 12/29 日盤最後成交 39,062 下跌 353 點（0.90%）。費半 Nasdaq 收盤 9,634.80，較 YCharts 前收 9,825.07 減 190.27（來源顯示 -190.28，尾差來自精度）。NVDA 補齊正式收盤 $140.11；VIX 正式收盤 15.55（+0.78%），不同於較早盤中 15.57。Cboe CSV 未能直接讀取，由 Yahoo Finance 收盤與富聯網核對。美股為美東 12/29 正式收盤；2330 與 0050 為 12/29 台北日盤收盤。",
   "quotes": [
     {
       "symbol": "TX",
       "name": "台指期夜盤",
-      "date": "12/29 05:00 台北 · 歸屬 12/29",
-      "close": "38,627",
-      "change": "+644",
-      "pct": 1.7,
-      "source": "期交所行情觀測站／經濟日報",
-      "url": "https://www.taifex.com.tw/eventTaifexTradingCenter/cht/index.do"
+      "date": "12/30 05:00 台北 · 歸屬 12/30",
+      "close": "38,709",
+      "change": "-370",
+      "pct": -0.95,
+      "source": "臺灣期貨交易所",
+      "url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
     },
     {
       "symbol": "SOX",
       "name": "費城半導體",
-      "date": "12/28 美東 · 指數收盤",
-      "close": "9,825.07",
-      "change": "+81.82",
-      "pct": 0.84,
-      "source": "Nasdaq PHLX／YCharts 歷史收盤",
+      "date": "12/29 美東 · 指數收盤",
+      "close": "9,634.80",
+      "change": "-190.27",
+      "pct": -1.94,
+      "source": "Nasdaq PHLX 收盤／YCharts 前收",
       "url": "https://indexes.nasdaqomx.com/Index/History/SOX"
     },
     {
       "symbol": "TSM",
       "name": "台積電 ADR",
-      "date": "12/28 16:00 美東",
-      "close": "$348.03",
-      "change": "-$0.08",
-      "pct": -0.02,
-      "source": "Investing.com／Barchart 歷史行情",
-      "url": "https://www.investing.com/equities/taiwan-semicond.manufacturing-co-historical-data?_pmch=1663441383275"
+      "date": "12/29 16:00 美東",
+      "close": "$342.59",
+      "change": "-$5.44",
+      "pct": -1.56,
+      "source": "玉山銀行／Stock Analysis",
+      "url": "https://wealth.esunbank.com.tw/usstock/esun/basic0002.xdjhtm?a=TSM"
     },
     {
       "symbol": "NVDA",
       "name": "NVIDIA 輝達",
-      "date": "12/28 16:00 美東",
-      "close": "$141.85",
-      "change": "+$0.02",
-      "pct": 0.01,
-      "source": "Yahoo Finance／Investing.com",
-      "url": "https://uk.finance.yahoo.com/quote/NVDA/history/"
+      "date": "12/29 16:00 美東",
+      "close": "$140.11",
+      "change": "-$1.74",
+      "pct": -1.23,
+      "source": "Yahoo Finance／Stock Analysis",
+      "url": "https://finance.yahoo.com/quote/NVDA/history/"
     },
     {
       "symbol": "VIX",
       "name": "恐慌指數",
-      "date": "12/28 16:15 美東",
-      "close": "15.43",
-      "change": "+0.61",
-      "pct": 4.12,
-      "source": "Yahoo Finance／時報行情",
-      "url": "https://au.finance.yahoo.com/quote/%5EVIX/history/"
+      "date": "12/29 16:15 美東",
+      "close": "15.55",
+      "change": "+0.12",
+      "pct": 0.78,
+      "source": "Yahoo Finance／富聯網正式收盤",
+      "url": "https://hk.finance.yahoo.com/quote/%5EVIX/history/"
     },
     {
       "symbol": "2330",
       "name": "台積電（台股）",
-      "date": "12/28 台北 · 日盤收盤",
-      "close": "NT$2,120",
-      "change": "NT$0",
-      "pct": 0,
+      "date": "12/29 台北 · 日盤收盤",
+      "close": "NT$2,140",
+      "change": "+NT$20",
+      "pct": 0.94,
       "source": "臺灣證券交易所 · 個股日成交",
-      "url": "https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=html&stockNo=2330"
+      "url": "https://www.twse.com.tw/exchangeReport/STOCK_DAY?date=202609&response=html&stockNo=2330"
     },
     {
       "symbol": "0050",
       "name": "元大台灣50 ETF",
-      "date": "12/28 台北 · 日盤收盤",
-      "close": "NT$88.85",
-      "change": "-NT$0.40",
-      "pct": -0.45,
+      "date": "12/29 台北 · 日盤收盤",
+      "close": "NT$90.80",
+      "change": "+NT$1.95",
+      "pct": 2.19,
       "source": "臺灣證券交易所 · ETF 日成交",
       "url": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261217&response=html&stockNo=0050"
     },
     {
       "symbol": "DJIA",
       "name": "道瓊工業",
-      "date": "12/28 美東 · 正式收盤",
-      "close": "50,481.92",
-      "change": "-57.23",
-      "pct": -0.11,
-      "source": "AP／時報行情",
-      "url": "https://apnews.com/article/a810c9f2147ee8a8e9b1cfc45771f3fe"
+      "date": "12/29 美東 · 正式收盤",
+      "close": "50,455.94",
+      "change": "-25.98",
+      "pct": -0.05,
+      "source": "AP／經濟日報",
+      "url": "https://money.udn.com/money/story/123398/9969928"
     },
     {
       "symbol": "SPX",
       "name": "S&P 500",
-      "date": "12/28 美東 · 正式收盤",
-      "close": "7,418.97",
-      "change": "-11.96",
-      "pct": -0.16,
-      "source": "AP／時報行情",
-      "url": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?PU=0010&SN=6404136001"
+      "date": "12/29 美東 · 正式收盤",
+      "close": "7,393.40",
+      "change": "-25.57",
+      "pct": -0.34,
+      "source": "AP／經濟日報",
+      "url": "https://money.udn.com/money/story/123398/9969928"
     },
     {
       "symbol": "IXIC",
       "name": "Nasdaq",
-      "date": "12/28 美東 · 正式收盤",
-      "close": "25,090.63",
-      "change": "-96.52",
-      "pct": -0.38,
-      "source": "AP／時報行情",
-      "url": "https://apnews.com/article/a810c9f2147ee8a8e9b1cfc45771f3fe"
+      "date": "12/29 美東 · 正式收盤",
+      "close": "24,936.33",
+      "change": "-154.30",
+      "pct": -0.61,
+      "source": "AP／經濟日報",
+      "url": "https://money.udn.com/money/story/123398/9969928"
     }
   ],
   "vix": {
-    "value": 15.43,
-    "previous": "14.82",
-    "label": "波動預期回升，仍未高度恐慌",
-    "analysis": "VIX 較平安夜收盤上升 4.12%，表示市場對未來約 30 天波動的預期增加，但 15.43 尚非高度緊張的水準。留意地緣政治和科技政策是否讓波動升溫。",
-    "url": "https://au.finance.yahoo.com/quote/%5EVIX/history/"
+    "value": 15.55,
+    "previous": "15.43",
+    "label": "風險情緒略升，未見高度恐慌",
+    "analysis": "VIX 上升 0.78%，代表預期波動略為增加，但仍處於相對溫和區域。高利率和科技股賣壓仍值得注意。",
+    "url": "https://hk.finance.yahoo.com/quote/%5EVIX/history/"
   },
-  "outlook": "昨日加權指數收 37,870.34 點（-169.68，-0.45%），台積電平盤，盤中曾跌到 37,208.29。台指期夜盤和費半反彈有利今日開盤氣氛，仍非中期反轉確認。外資現貨買超 14.66 億元，但日盤期貨淨空單仍達 98,632 口（國泰期貨盤後資料）。若開高後台積電及成交量跟上，觀察反彈延續；若量縮又跌回 38,000 附近，留意賣壓。",
-  "outlookSource": "https://www.cna.com.tw/news/afe/202612280108.aspx",
+  "outlook": "12/29 台股加權指數收 38,774.44 點（+904.10，+2.39%），台積電收 2,140 元。隔夜晶片股走弱、美光下跌約 4.5%，短線可能壓抑記憶體與半導體族群。永豐期貨盤後資料顯示三大法人買超 378.42 億元，外資台指期淨空單 101,994 口；避險單不代表必跌。週選結算也可能放大盤中波動。",
+  "outlookSource": "https://www.spf.com.tw/upload/sinopac/researchContent/1a2c0cf2a9500000bb82.pdf#page=1",
   "factors": [
     {
       "tone": "up",
-      "label": "夜盤收 38,627",
-      "detail": "較參考價 +644，夜盤低點 37,490，反彈幅度 1,137 點。"
-    },
-    {
-      "tone": "up",
-      "label": "費半逆勢反彈",
-      "detail": "費半 +0.84%，台積電期貨夜盤收 2,156，較參考價 +27。"
+      "label": "昨日台股反彈",
+      "detail": "現貨上漲 904.10 點，台積電 +0.94%、0050 +2.19%。"
     },
     {
       "tone": "down",
-      "label": "美股主要指數收低",
-      "detail": "道瓊 -0.11%、標普 -0.16%、Nasdaq -0.38%，VIX +4.12%。"
-    },
-    {
-      "tone": "flat",
-      "label": "外資現貨與期貨分歧",
-      "detail": "國泰期貨 12/28 盤後報告：外資現貨買超 14.66 億元、台指期淨空單 98,632 口；避險部位不等於必跌。"
+      "label": "夜盤回落",
+      "detail": "38,709 點，較日盤最後成交少 353 點，夜盤低點 38,613。"
     },
     {
       "tone": "down",
-      "label": "地緣政治與晶片政策",
-      "detail": "古巴與美國關係急遽惡化，出口管制也增加半導體供應鏈政策不確定性。"
+      "label": "半導體賣壓",
+      "detail": "費半 -1.94%，台積電 ADR -1.56%，輝達 -1.23%。"
     },
     {
       "tone": "flat",
-      "label": "年底量能",
-      "detail": "假期前後交投偏淡，美股上日成交量低於近 20 日均量，觀察台股開盤量價。"
+      "label": "現貨買超與期貨避險",
+      "detail": "永豐期貨 12/29 盤後：法人買超 378.42 億元，外資台指期淨空單 101,994 口。不同口徑統計可能有差異。"
+    },
+    {
+      "tone": "down",
+      "label": "美債利率高檔",
+      "detail": "美國 10 年期公債殖利率約 5.06%，對高估值成長股形成壓力。"
     }
   ],
   "levels": [
     {
-      "value": "38,675",
-      "label": "12/28–29 台指期夜盤最高"
+      "value": "39,303",
+      "label": "12/29–30 台指期夜盤最高"
     },
     {
-      "value": "38,627",
-      "label": "12/29 台指期夜盤收盤"
+      "value": "39,079",
+      "label": "夜盤開盤參考價（12/29 日盤結算價）"
     },
     {
-      "value": "38,220.84",
-      "label": "12/28 台股現貨盤中最高"
+      "value": "39,062",
+      "label": "12/29 台指期日盤最後成交"
     },
     {
-      "value": "38,000",
-      "label": "整數心理關卡（非確定支撐）"
+      "value": "39,000",
+      "label": "台指期整數心理關卡"
     },
     {
-      "value": "37,870.34",
-      "label": "12/28 加權指數現貨收盤"
+      "value": "38,709",
+      "label": "12/30 台指期夜盤收盤"
     },
     {
-      "value": "37,490",
-      "label": "12/28–29 台指期夜盤最低"
-    },
-    {
-      "value": "37,208.29",
-      "label": "12/28 台股現貨盤中最低"
+      "value": "38,613",
+      "label": "12/29–30 台指期夜盤最低"
     }
   ],
   "news": [
     {
-      "category": "國際／地緣政治",
-      "title": "美國對古巴採取軍事行動，古巴宣布斷交",
-      "summary": "12/28 古巴政府宣布中斷與美國的外交關係，並要求聯合國召開緊急會議。",
-      "impact": "留意後續外交與區域風險對全球資金避險需求的影響。",
-      "source": "中央社",
-      "url": "https://www.cna.com.tw/news/aopl/202612280317.aspx"
-    },
-    {
-      "category": "科技／政策",
-      "title": "晶片出口限制消息引發科技股重新定價",
-      "summary": "川普表示不簽署但容許限制先進 AI 晶片出口的法案成為法律；12/28 科技股承壓，市場關注中國可能的反制。",
-      "impact": "關注實際法律生效和執行細節，避免將可能的反制等同已實施的禁令。",
+      "category": "美股／AI",
+      "title": "科技股走弱，美股主要指數收低",
+      "summary": "年底交投較淡，AI 相關疑慮與殖利率上升使大型科技股承壓。",
+      "impact": "台股半導體及高估值科技族群短線承受壓力。",
       "source": "Reuters",
-      "url": "https://www.reuters.com/business/us-stock-futures-fall-cuba-strikes-looming-chip-curbs-sap-risk-appetite-2026-12-28/"
+      "url": "https://www.reuters.com/business/us-stock-futures-slip-ai-trade-cuba-jitters-persist-yields-jump-2026-12-29/"
     },
     {
-      "category": "半導體／市場",
-      "title": "費半收紅，美股整體仍偏弱",
-      "summary": "週一美股大型科技股走弱，但半導體指數在早段下跌後回升，最後漲 0.84%。",
-      "impact": "對台灣半導體供應鏈情緒有短線支撐，仍須觀察出口政策。",
-      "source": "時報／Reuters",
-      "url": "https://ww2.money-link.com.tw/RealtimeNews/NewsContent.aspx?PU=0010&SN=6404136001"
+      "category": "科技／資安",
+      "title": "Google 確認測試環境遭入侵",
+      "summary": "Google 12/29 公告兩款 Gemini 模型的程式碼副本遭外流，並稱已阻斷入侵、未見其他模型或正常營運受影響。",
+      "impact": "AI 智財與雲端測試環境的資安治理受到關注。",
+      "source": "Google 官方公告",
+      "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/"
     },
     {
       "category": "總體經濟",
-      "title": "本週聯準會會議紀要將成焦點",
-      "summary": "美國 12 月利率會議紀要按例在決策後三週公布；市場關注未來利率路徑。",
-      "impact": "利率預期變動可能影響科技股估值及美元走勢。",
-      "source": "Federal Reserve",
-      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      "title": "美國長天期債券殖利率上升",
+      "summary": "美國 10 年期公債殖利率在市場交易中升至約 5.06%，投資人等待聯準會會議紀要。",
+      "impact": "利率預期影響股票估值，尤其高成長類股。",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-29/"
+    },
+    {
+      "category": "地緣政治",
+      "title": "美古緊張情勢令風險偏好受壓",
+      "summary": "市場仍關注美國近期對古巴採取軍事行動後的外交發展。",
+      "impact": "可能影響能源、旅遊與避險資產，須以後續事實為準。",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/business/us-stock-futures-slip-ai-trade-cuba-jitters-persist-yields-jump-2026-12-29/"
     }
   ],
   "calendar": [
@@ -224,6 +215,6 @@
       "url": "https://www.nyse.com/trade/hours-calendars"
     }
   ],
-  "conclusion": "短線偏向反彈，但留意開高走低風險。現貨需觀察昨日高點 38,220.84 與 38,000 心理關卡附近的成交量；期貨與現貨點位不可直接等同。別把夜盤大漲當成中期反轉的保證。",
-  "disclaimer": "公開市場資訊及情境分析，非投資建議或即時報價。漲跌幅按前一正式收盤（台指期夜盤相較開盤參考價）計算；參考點位非保證支撐或壓力。"
+  "conclusion": "盤前偏謹慎；觀察台指期夜盤低點 38,613 及 39,000 心理關卡，並觀察台積電與昨日反彈買盤是否延續。期貨點位與現貨指數不可直接等同。",
+  "disclaimer": "公開市場資訊及情境分析，非投資建議或即時報價。漲跌幅依前一正式收盤（期貨夜盤以開盤參考價）計算；參考點位非保證支撐或壓力。"
 }
