@@ -425,7 +425,7 @@ main [data-view=level] .artCard:lang(en) span{font-size:1.3cqw}
 main [data-view=level] .arts~p{margin:0;line-height:1.35}
 main [data-view=level] .arts~.reward{margin:0;height:4.4cqw;padding:0 2.5cqw;font-size:1.6cqw}
 
-/* AFK movement is available only when replaying a cleared stage 10+. */
+/* AFK: cleared Normal stage 10+; cleared Nightmare and Hell stages 1–30. */
  #afkWalk{position:absolute;right:1%;top:8.9%;z-index:3;min-width:9.6cqw;height:3.45cqw;min-height:24px;padding:0 .9cqw;margin:.55cqw;font:bold clamp(10px,1.34cqw,19px)/1 Georgia,"Noto Serif CJK TC",serif;color:#ffe3ad;background:linear-gradient(#282e39,#121823);border-color:#b69861;box-shadow:inset 0 0 0 .18cqw #111928,inset 0 0 0 .26cqw #6c573d,0 2px 5px #0009;white-space:nowrap}
  #afkWalk[aria-pressed=true]{color:#d9ffea;border-color:#d8e6a7;background:linear-gradient(#345e4c,#102c25);box-shadow:inset 0 0 0 .18cqw #122d25,inset 0 0 0 .26cqw #a7b986,0 0 .5cqw #91d89d66}
  #afkWalk:hover{transform:none;filter:brightness(1.12)}
@@ -648,7 +648,7 @@ function giftDialog(){
    input.value=''
    input.blur()
    out.style.color='#83f6ce'
-   out.textContent=tr('兌換成功，全部英雄已解鎖 · Lv.120 突破 +12 · 惡夢及地獄第 1 層全開','All generals Lv.120 +12 · Nightmare and Hell 1 unlocked')
+   out.textContent=tr('兌換成功，全部英雄已解鎖 · Lv.120 突破 +12 · 普通、惡夢及地獄第 1 層全開','All generals Lv.120 +12 · Normal, Nightmare and Hell 1 unlocked')
    menu();jingle()
    return
   }
@@ -1764,7 +1764,7 @@ function selectStage(page){
  })
 }
 // Auto-walk uses the same movement input path as keyboard/touch, without changing combat.
- function replayWalkAllowed(s=stage,wins=mapWins()){return s>=9&&!!(wins&(1<<s))}
+ function replayWalkAllowed(s=stage,wins=mapWins(),r=realm){return (r>0||s>=9)&&s>=0&&s<30&&!!(wins&(1<<s))}
  function syncAFK(){
   const active=mode==='play'&&p?.afkAllowed
   afkWalk.hidden=!active
@@ -4320,7 +4320,7 @@ let realm=0,highestRealm=0,realmWins=0,deputy=1,awakePills=0
 const fullMap=2**30-1
 let previewWins=[0,0,0]
 const realmLimit=()=>testRoster?Math.max(2,highestRealm):highestRealm
-const stageLimit=()=>testRoster&&(realm===1||realm===2)?29:frontier()
+const stageLimit=()=>testRoster&&realm<=2?29:frontier()
 const mapWins=()=>realm>highestRealm?(previewWins[realm]||0):realm<highestRealm?fullMap:realm?realmWins:cleared
 const realmName=i=>i===0?tr('普通','Normal'):i===1?tr('惡夢','Nightmare'):tr('地獄','Hell')+' '+(i-1)
 function moveRealm(i){
