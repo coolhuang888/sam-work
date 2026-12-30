@@ -47,3 +47,16 @@
 .supremeConfirmCards>span{color:#f4c875;text-align:center;font-size:1.4em}.supremeEmpty{padding:.6em;color:#cab28b}
 @container(max-height:350px){#app .leaders{--info-h:calc(var(--skill-fs)*1.5 + var(--body-fs)*3.3 + 6px)}#app .supremeScreen{font-size:clamp(9px,2.8cqh,13px)}.supremeCard,.supremeSlot.empty{aspect-ratio:1.06}.supremeAltar,.supremeCollection{gap:.3em;padding:.45em}}
 @media(prefers-reduced-motion:reduce){#app .commanderSkill.cooldownReady .commanderStatus,.supremeSigil b{animation:none}}
+/* Two royal transmutation contracts: chance or precision. */
+.supremeModes{display:grid;grid-template-columns:1fr 1fr;gap:.5em;flex:0 0 auto}
+#app .supremeModes button{min-width:0;padding:.35em .4em;font-size:.9em;white-space:nowrap;border:1px solid #a67b47;border-radius:3px;background:linear-gradient(#3b2a20,#171a16);color:#d8c19a;box-shadow:inset 0 0 0 2px #201a13}
+#app .supremeModes button b{color:#dfb76d;margin-right:.35em}
+#app .supremeModes button[aria-pressed=true]{background:linear-gradient(135deg,#8c5a2d,#442a1b 65%,#221d16);border-color:#ffde9d;color:#fff1be;box-shadow:inset 0 0 0 2px #56351b,0 0 6px #e7ae4b44}
+.supremeScreen.mode5 .supremeRitual{grid-template-columns:minmax(0,5fr) minmax(0,.72fr) minmax(0,1fr)}
+.supremeScreen.mode5 .supremeInputs{grid-template-columns:repeat(5,minmax(0,1fr));gap:.25em}
+.supremeScreen.mode5 .supremeCard{padding:.16em;gap:.08em}
+.supremeScreen.mode5 .supremeSlot.empty small{font-size:.65em}
+.supremeMystery{border-color:var(--sq)!important;background:radial-gradient(ellipse at center,#b58b3e29,transparent 65%),linear-gradient(145deg,#382a20,#151d18)!important}
+.supremeMystery i{font-size:2.5em!important;font-style:normal;color:var(--sq);text-shadow:0 0 9px var(--sq);line-height:1.1}
+.supremeConfirmCards.count5{grid-template-columns:repeat(5,minmax(0,1fr)) .3fr minmax(0,1fr);gap:.25em}
+@container(max-height:350px){.supremeScreen.mode5 .supremeCard,.supremeScreen.mode5 .supremeSlot.empty{aspect-ratio:1.04}.supremeModes{gap:.3em}#app .supremeModes button{padding:.23em .35em}}

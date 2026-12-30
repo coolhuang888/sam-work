@@ -1,58 +1,66 @@
 // Supreme Forge — exact physical copies, with the same saved-deck protection as normal fusion.
-let supremeState={q:0,materials:[],target:null,query:''}
+let supremeState={q:0,n:3,materials:[],target:null,query:''}
 const supremeFree=(i,q)=>Math.max(0,actualStock(i,q)-reservedRank(i,q))
-function supremeAllowed(q,materials,target){
- if(!Number.isInteger(q)||q<0||q>=ranks.length||!Array.isArray(materials)||materials.length!==3||!roster.includes(target)||materials.includes(target)||materials.some(i=>!roster.includes(i)))return false
+const supremePool=materials=>roster.filter(i=>!materials.includes(i))
+function supremeAllowed(q,materials,target,n=3){
+ if(!Number.isInteger(q)||q<0||q>=ranks.length||![3,5].includes(n)||!Array.isArray(materials)||materials.length!==n||materials.some(i=>!roster.includes(i)))return false
+ const pool=supremePool(materials)
+ if(n===3?target!==null||!pool.length:!pool.includes(target))return false
  return [...new Set(materials)].every(i=>materials.filter(x=>x===i).length<=supremeFree(i,q))
 }
 function supremeForge(q=forgeRank){
  if(typeof forgeCinemaSession!=='undefined'&&forgeCinemaSession)return
  if(typeof dialogue!=='undefined')dialogue.prepareForge()
- closeBox();supremeState={q:Number.isInteger(q)&&q>=0&&q<6?q:0,materials:[],target:null,query:''}
+ closeBox();supremeState={q:Number.isInteger(q)&&q>=0&&q<6?q:0,n:3,materials:[],target:null,query:''}
  renderSupreme()
 }
-function supremeRank(q){if(!Number.isInteger(q)||q<0||q>=6||forgeCinemaSession)return;supremeState={q,materials:[],target:null,query:''};renderSupreme()}
+function supremeRank(q){if(!Number.isInteger(q)||q<0||q>=6||forgeCinemaSession)return;supremeState={q,n:supremeState.n,materials:[],target:null,query:''};renderSupreme()}
+function supremeMode(n){
+ if(forgeCinemaSession||![3,5].includes(n)||supremeState.n===n)return
+ supremeState.n=n;supremeState.materials=supremeState.materials.slice(0,n);supremeState.target=null;renderSupreme()
+}
 function supremeSelect(i){
  const s=supremeState
- if(forgeCinemaSession||s.materials.length>=3||!roster.includes(i)||s.materials.filter(x=>x===i).length>=supremeFree(i,s.q))return
+ if(forgeCinemaSession||s.materials.length>=s.n||!roster.includes(i)||s.materials.filter(x=>x===i).length>=supremeFree(i,s.q))return
  s.materials.push(i);if(s.target===i)s.target=null;renderSupreme()
 }
 function supremeRemove(j){if(forgeCinemaSession||!Number.isInteger(j)||j<0||j>=supremeState.materials.length)return;supremeState.materials.splice(j,1);renderSupreme()}
-function supremeTarget(i){if(forgeCinemaSession||!roster.includes(i)||supremeState.materials.includes(i))return;supremeState.target=i;renderSupreme()}
+function supremeTarget(i){if(forgeCinemaSession||supremeState.n!==5||!roster.includes(i)||supremeState.materials.includes(i))return;supremeState.target=i;renderSupreme()}
 function supremeSearch(value){supremeState.query=String(value).slice(0,40);const el=$('supremeChoices');if(el){el.innerHTML=supremeChoices();el.scrollTop=0}}
 function supremeChoices(){
- const {q,materials,query}=supremeState,match=i=>N(i).toLowerCase().includes(query.toLowerCase())
+ const {q,n,materials,query}=supremeState,match=i=>N(i).toLowerCase().includes(query.toLowerCase())
  const cards=roster.filter(i=>actualStock(i,q)>0&&match(i)).map(i=>{
   const remaining=supremeFree(i,q)-materials.filter(x=>x===i).length
-  return '<button type="button" class="supremeChoice q'+q+'" onclick="supremeSelect('+i+')" '+(remaining<=0||materials.length===3?'disabled':'')+'>'+img(i)+'<div><strong>'+N(i)+'</strong><small>'+t('Available','可用')+' '+Math.max(0,remaining)+' / '+actualStock(i,q)+'</small></div><b aria-hidden="true">+</b></button>'
+  return '<button type="button" class="supremeChoice q'+q+'" onclick="supremeSelect('+i+')" '+(remaining<=0||materials.length===n?'disabled':'')+'>'+img(i)+'<div><strong>'+N(i)+'</strong><small>'+t('Available','可用')+' '+Math.max(0,remaining)+' / '+actualStock(i,q)+'</small></div><b aria-hidden="true">+</b></button>'
  }).join('')
  return cards||'<p class="supremeEmpty">'+t('No matching cards at this rank.','此品質沒有符合條件的卡牌。')+'</p>'
 }
 function supremeCard(i,q,extra=''){return '<div class="supremeCard q'+q+'">'+img(i)+'<strong>'+N(i)+'</strong><small>'+tr(ranks[q])+'</small>'+extra+'</div>'}
 function renderSupreme(){
- const {q,materials,target,query}=supremeState,old=$('supremeChoices')?.scrollTop||0
+ const {q,n,materials,target,query}=supremeState,old=$('supremeChoices')?.scrollTop||0
  const rankTabs=ranks.map((r,j)=>'<button type="button" class="q'+j+'" aria-pressed="'+(j===q)+'" onclick="supremeRank('+j+')">◆ '+tr(r)+'</button>').join('')
- const slots=range(3).map(j=>materials[j]===undefined?'<div class="supremeSlot empty"><i>◇</i><small>'+t('Material','素材')+' '+(j+1)+'</small></div>':'<button type="button" class="supremeSlot q'+q+'" onclick="supremeRemove('+j+')" aria-label="'+t('Remove ','移除 ')+N(materials[j])+'">'+supremeCard(materials[j],q,'<b class="supremeRemove">−</b>')+'</button>').join('')
- const options=roster.filter(i=>!materials.includes(i)).map(i=>'<option value="'+i+'" '+(target===i?'selected':'')+'>'+N(i)+'</option>').join('')
- const dest=target===null?'<div class="supremeSlot empty"><i>✧</i><small>'+t('Choose a reward','選擇產出卡牌')+'</small></div>':supremeCard(target,q)
- app.innerHTML='<section class="forgeScreen supremeScreen"><header>'+btn(t('Royal Forge','王室鍛造'),'forge()','roundel')+'<h2>'+t('Supreme Forge','至尊鍛造')+'</h2><div class="forgeFunds">◈ '+p.gold+'</div></header><div class="supremeRanks" aria-label="'+t('Quality','品質')+'">'+rankTabs+'</div><div class="supremeLayout"><aside class="supremeCollection"><h3>'+t('Select three cards','選擇三張卡牌')+' <b>'+materials.length+' / 3</b></h3><input id="supremeSearch" type="search" maxlength="40" placeholder="'+t('Search card name','搜尋卡名')+'" aria-label="'+t('Search material cards','搜尋素材卡')+'" oninput="supremeSearch(this.value)"><div id="supremeChoices">'+supremeChoices()+'</div></aside><main class="supremeAltar"><p class="supremeRule">'+t('Exchange any three cards of the same rank for one different card of your choice at that rank. Success is guaranteed. Cards reserved by decks cannot be consumed.','任意三張同品質卡牌，可指定兌換一張其他同品質卡牌。必定成功。已編入牌組的卡牌不可消耗。')+'</p><div class="supremeRitual"><div class="supremeInputs">'+slots+'</div><div class="supremeSigil" aria-hidden="true"><i></i><b>✦</b></div><div class="supremeOutput">'+dest+'</div></div><label class="supremeTargetLabel">'+t('Reward card','指定產出卡牌')+'<select id="supremeTarget" onchange="if(this.value!==&quot;&quot;)supremeTarget(Number(this.value))"><option value="" '+(target===null?'selected':'')+' disabled>'+t('Choose a different card','請選擇其他卡牌')+'</option>'+options+'</select></label><div class="supremeActions"><strong>'+t('Success chance','成功率')+' <b>100%</b></strong>'+btn(t('Supreme forge','至尊鍛造'),'confirmSupreme()','gold',!supremeAllowed(q,materials,target))+'</div></main></div></section>'
+ const slots=range(n).map(j=>materials[j]===undefined?'<div class="supremeSlot empty"><i>◇</i><small>'+t('Material','素材')+' '+(j+1)+'</small></div>':'<button type="button" class="supremeSlot q'+q+'" onclick="supremeRemove('+j+')" aria-label="'+t('Remove ','移除 ')+N(materials[j])+'">'+supremeCard(materials[j],q,'<b class="supremeRemove">−</b>')+'</button>').join('')
+ const options=supremePool(materials).map(i=>'<option value="'+i+'" '+(target===i?'selected':'')+'>'+N(i)+'</option>').join('')
+ const mystery='<div class="supremeSlot empty supremeMystery q'+q+'"><i>?</i><small>'+t('Random card','隨機卡牌')+'</small><small>'+tr(ranks[q])+'</small></div>'
+ const dest=n===3?mystery:target===null?'<div class="supremeSlot empty"><i>✧</i><small>'+t('Choose a reward','選擇產出卡牌')+'</small></div>':supremeCard(target,q)
+ app.innerHTML='<section class="forgeScreen supremeScreen mode'+n+'"><header>'+btn(t('Royal Forge','王室鍛造'),'forge()','roundel')+'<h2>'+t('Supreme Forge','至尊鍛造')+'</h2><div class="forgeFunds">◈ '+p.gold+'</div></header><div class="supremeRanks" aria-label="'+t('Quality','品質')+'">'+rankTabs+'</div><div class="supremeLayout"><aside class="supremeCollection"><h3>'+t('Select materials','選擇素材卡牌')+' <b>'+materials.length+' / '+n+'</b></h3><input id="supremeSearch" type="search" maxlength="40" placeholder="'+t('Search card name','搜尋卡名')+'" aria-label="'+t('Search material cards','搜尋素材卡')+'" oninput="supremeSearch(this.value)"><div id="supremeChoices">'+supremeChoices()+'</div></aside><main class="supremeAltar"><div class="supremeModes" role="group" aria-label="'+t('Forge mode','鍛造模式')+'">'+[3,5].map(count=>'<button type="button" aria-pressed="'+(count===n)+'" onclick="supremeMode('+count+')"><b>'+count+' ◆</b> '+(count===3?t('Random','隨機兌換'):t('Choose','指定兌換'))+'</button>').join('')+'</div><p class="supremeRule">'+(n===3?t('Trade 3 cards for one random different card of the same rank.','消耗 3 張同品質卡牌，隨機獲得一張其他同品質卡牌。'):t('Trade 5 cards for one different card of your choice at the same rank.','消耗 5 張同品質卡牌，指定獲得一張其他同品質卡牌。'))+' '+t('Deck-reserved copies are protected.','牌組內的卡牌不可消耗。')+'</p><div class="supremeRitual"><div class="supremeInputs">'+slots+'</div><div class="supremeSigil" aria-hidden="true"><i></i><b>✦</b></div><div class="supremeOutput">'+dest+'</div></div>'+(n===5?'<label class="supremeTargetLabel">'+t('Reward card','指定產出卡牌')+'<select id="supremeTarget" onchange="if(this.value!==&quot;&quot;)supremeTarget(Number(this.value))"><option value="" '+(target===null?'selected':'')+' disabled>'+t('Choose a different card','請選擇其他卡牌')+'</option>'+options+'</select></label>':'')+'<div class="supremeActions"><strong>'+t('Success chance','成功率')+' <b>100%</b></strong>'+btn(t('Supreme forge','至尊鍛造'),'confirmSupreme()','gold',!supremeAllowed(q,materials,target,n))+'</div></main></div></section>'
  if($('supremeSearch'))$('supremeSearch').value=query
  if($('supremeChoices'))$('supremeChoices').scrollTop=old
 }
 function confirmSupreme(){
- const {q,materials,target}=supremeState
- if(forgeCinemaSession||!supremeAllowed(q,materials,target))return
- modal('<section class="forgeConfirmDialog supremeConfirm"><header><div class="forgeConfirmCrest">✦</div><h2>'+t('Confirm supreme forge','確認至尊鍛造')+'</h2><p>'+t('Three materials will be permanently consumed.','將永久消耗以下三張素材卡。')+'</p></header><div class="supremeConfirmCards">'+materials.map(i=>supremeCard(i,q)).join('')+'<span>➜</span>'+supremeCard(target,q)+'</div><footer>'+btn(t('Cancel','取消'),'closeBox()','roundel')+btn(t('Exchange · 100%','確定兌換 · 100%'),'commitSupreme()','gold')+'</footer></section>')
+ const {q,n,materials,target}=supremeState
+ if(forgeCinemaSession||!supremeAllowed(q,materials,target,n))return
+ modal('<section class="forgeConfirmDialog supremeConfirm"><header><div class="forgeConfirmCrest">✦</div><h2>'+t('Confirm supreme forge','確認至尊鍛造')+'</h2><p>'+t(n+' materials will be permanently consumed.','將永久消耗以下 '+n+' 張素材卡。')+'</p></header><div class="supremeConfirmCards count'+n+'">'+materials.map(i=>supremeCard(i,q)).join('')+'<span>➜</span>'+(n===3?'<div class="supremeCard supremeMystery q'+q+'"><i>?</i><strong>'+t('Random','隨機卡牌')+'</strong><small>'+tr(ranks[q])+'</small></div>':supremeCard(target,q))+'</div><footer>'+btn(t('Cancel','取消'),'closeBox()','roundel')+btn(t('Exchange · 100%','確定兌換 · 100%'),'commitSupreme()','gold')+'</footer></section>')
 }
 function commitSupreme(){
  if(forgeCinemaSession)return false
- const {q,materials,target}=supremeState
- if(!supremeAllowed(q,materials,target))return false
- const consumed=materials.slice()
+ const {q,n,materials,target}=supremeState
+ if(!supremeAllowed(q,materials,target,n))return false
+ const consumed=materials.slice(),pool=supremePool(consumed),reward=n===3?pool[Math.floor(Math.random()*pool.length)]:target
  for(const id of consumed)p.copies[id][q]--
- give(target,q);save()
- closeBox();supremeState={q,materials:[],target:null,query:''};renderSupreme()
- playForgeAnimation(target,{win:true,q,n:3,supreme:true,materials:consumed})
+ give(reward,q);save()
+ closeBox();supremeState={q,n:supremeState.n,materials:[],target:null,query:''};renderSupreme()
+ playForgeAnimation(reward,{win:true,q,n,supreme:true,materials:consumed})
  return true
 }
 
