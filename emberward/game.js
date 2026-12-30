@@ -155,7 +155,14 @@ function loadSceneImage(url,priority='low'){
    else complete(image.naturalWidth>0)
   }
   image.onerror=()=>complete(false)
-  image.src=url
+  const key=typeof hdSource108==='function' && hdSource108(url)
+  if(key)asset108(key).then(ok=>{
+   if(finished)return
+   const src=ok&&hd108[key]
+   if(src&&key.startsWith('land'))routesBackground[+key.split('-')[1]-1]=src
+   image.src=src||url
+  })
+  else image.src=url
  })
  sceneImages.set(url,record)
  return record
@@ -182,9 +189,10 @@ function home(){dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW"
 function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
 function launch(i){return launchConfirmed(i)}
 function launchConfirmed(i){if(!Number.isInteger(i)||i<0||i>=stages.length||(!testActive()&&i>p.stars.length))return;return intro(false,i)}
-function bossSceneArt(i){return bossPortraitFile(chap(i))}
+function bossSceneArt(i){return typeof hd108!=='undefined'&&hd108['lord108-'+(chap(i)+1)]||bossPortraitFile(chap(i))}
 function briefingArt(i){return isBoss(i)?bossSceneArt(i):'camp.webp'}
 function intro(test,i=9){
+ if(typeof prepare108==='function')prepare108(chap(i))
  return transitionScene(briefingArt(i),()=>renderIntro(test,i))
 }
 function renderIntro(test,i){
@@ -237,7 +245,17 @@ const copy=x=>JSON.parse(JSON.stringify(x))
 function start(i,test=false){
  return transitionScene(typeof sceneArt==='function'?sceneArt(i):null,()=>startBattle(i,test))
 }
-function startBattle(i,test=false){let pile=p.deck.flatMap((n,id)=>Array(n).fill(id));for(let j=29;j;j--){let k=Math.floor(Math.random()*(j+1));[pile[j],pile[k]]=[pile[k],pile[j]]}
+function startBattle(i,test=false){
+ if(window.foes108&&!window.foes108[chap(i)]){
+  const nav=sceneNavigation,first=app.firstElementChild
+  asset108('foe108-'+chap(i)).then(ok=>{
+   if(nav===sceneNavigation&&first===app.firstElementChild)begin108(i,test)
+  })
+  return
+ }
+ begin108(i,test)
+}
+function begin108(i,test=false){let pile=p.deck.flatMap((n,id)=>Array(n).fill(id));for(let j=29;j;j--){let k=Math.floor(Math.random()*(j+1));[pile[j],pile[k]]=[pile[k],pile[j]]}
 for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){let k=pile.indexOf(id,j);if(k>=0)[pile[j],pile[k]]=[pile[k],pile[j]]}
 g={i,test,hero:p.hero,report:{hits:[]},hand:pile.splice(0,4),pile,units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function')warmSceneChapter(i)}
 
@@ -273,7 +291,7 @@ function refreshTiles(){
   cell.dataset.pose=stamp
  }
 }
-function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):img(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
+function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):typeof enemy108==='function'?enemy108(g.i):img(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
 function commanderSkillControl(){
  const inactive=lock||g.power||g.mana<commanderMana||g.discard
  const status=g.power?t('Used this round','本輪已使用'):g.mana<commanderMana?t('Not enough mana','法力不足'):select===-2?t('Select target','選擇目標'):t('Once per round','每輪一次')
