@@ -26,7 +26,7 @@ function book(){
 function changed(){return editing.cards.some((v,i)=>editing.base[i]!==v)}
 function navigateDeck(fn){
  if(!changed())return fn()
- modal('<h2>'+t('Discard edits?','放棄本次編輯？')+'</h2><p>'+t('Your saved decks will stay unchanged.','已儲存的牌組會保留。')+'</p><div class="row">'+btn(t('Keep editing','繼續編輯'),'closeBox()')+btn(t('Discard','放棄'),'discardDraft()','gold')+'</div>')
+ modal('<section class="draftSeal" role="dialog" aria-modal="true" aria-labelledby="draftTitle"><div class="draftSigil">'+icon(2)+'</div><h2 id="draftTitle">'+t('Discard changes?','放棄本次編輯？')+'</h2><div class="draftRule" aria-hidden="true"><i></i></div><p>'+t('Your saved deck will remain unchanged.','已儲存的牌組會保留。')+'</p><div class="draftActions">'+btn(t('Keep editing','繼續編輯'),'closeBox()','gold')+btn(t('Discard','放棄'),'discardDraft()','discardChoice')+'</div></section>')
  window.discardDraft=()=>{closeBox();editing.cards=editing.base.slice();fn()}
 }
 function switchDeck(k){
@@ -39,6 +39,31 @@ function switchDeck(k){
 }
 function validBuild(a){
  return a.length===p.deck.length&&deckSum(a)===30&&a.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=3&&(!n||roster.includes(i)&&owned(i)))&&roster.reduce((n,i)=>n+(troop(i)?a[i]:0),0)>=18
+}
+// Select owned card types under the existing three-per-type rule.
+function recommendedBuild(){
+ const a=p.deck.map(()=>0),available=roster.filter(owned),units=available.filter(troop),spells=available.filter(spell)
+ const targetUnits=Math.min(units.length*3,Math.max(21,30-spells.length*3))
+ const targetSpells=Math.min(spells.length*3,30-targetUnits)
+ const cost=i=>stats[i][0]
+ const score=i=>grade(i)*100+(7-cost(i))*3-a[i]*7
+ function fill(ids,n){
+  for(let k=0;k<n;k++){
+   const best=ids.filter(i=>a[i]<3).sort((x,y)=>score(y)-score(x)||x-y)[0]
+   if(best===undefined)break
+   a[best]++
+  }
+ }
+ const cheap=units.filter(i=>cost(i)<=2),cheapSpells=spells.filter(i=>cost(i)<=3)
+ fill(cheap,Math.min(9,targetUnits))
+ fill(units,targetUnits-deckSum(a))
+ const before=deckSum(a)
+ fill(cheapSpells,Math.min(3,targetSpells))
+ fill(spells,targetSpells-(deckSum(a)-before))
+ return a
+}
+function recommendDeck(){
+ editing.cards=recommendedBuild();uiCue('place');deck();$('lineup').scrollTop=0
 }
 function equip(){
  const {cards,slot}=editing
@@ -59,25 +84,21 @@ function filterSelect(k,label,items){
 function poolGroups(a){
  const ids=roster.filter(i=>(!filterMode||[false,troop(i),spell(i),a[i]>0][filterMode])&&(!pool.stock||owned(i)===(pool.stock===1))&&names[i].toLowerCase().includes(pool.query.trim().toLowerCase()))
  const groups=ids.flatMap(i=>owned(i)?ranks.flatMap((r,q)=>{const n=Math.max(0,Math.floor(Number(p.copies[i][q])||0));return n&&(!pool.quality||q===pool.quality-1)?[{i,q,n}]:[]}):pool.quality?[]:[{i,q:-1,n:1}])
- const by=[(a,b)=>Number(b.q>=0)-Number(a.q>=0),(a,b)=>b.q-a.q,(a,b)=>a.q-b.q,(a,b)=>stats[a.i][0]-stats[b.i][0],(a,b)=>stats[b.i][0]-stats[a.i][0],(a,b)=>(troop(b.i)?atk(b.i,b.q):0)-(troop(a.i)?atk(a.i,a.q):0),(a,b)=>N(a.i).localeCompare(N(b.i),p.zh?'zh-TW':'en')]
+ const by=[(a,b)=>Number(b.q>=0)-Number(a.q>=0),(a,b)=>Number(troop(b.i))-Number(troop(a.i))||b.q-a.q,(a,b)=>a.q-b.q,(a,b)=>stats[a.i][0]-stats[b.i][0],(a,b)=>stats[b.i][0]-stats[a.i][0],(a,b)=>(troop(b.i)?atk(b.i,b.q):0)-(troop(a.i)?atk(a.i,a.q):0),(a,b)=>N(a.i).localeCompare(N(b.i),p.zh?'zh-TW':'en')]
  return groups.sort(by[pool.order])
 }
 function setPoolPage(page){pool.page=page;refreshPool();$('pool').scrollTop=0}
 function refreshPool(){
  const a=editing.cards,full=deckSum(a)>=30,groups=poolGroups(a)
  const count=groups.reduce((n,g)=>n+g.n,0),collected=groups.reduce((n,g)=>n+(g.q>=0?g.n:0),0)
- const pages=Math.max(1,Math.ceil(count/poolPageSize));pool.page=Math.max(0,Math.min(pages-1,pool.page))
+ const pages=Math.max(1,Math.ceil(groups.length/poolPageSize));pool.page=Math.max(0,Math.min(pages-1,pool.page))
  const begin=pool.page*poolPageSize,end=begin+poolPageSize
- let offset=0,html=''
- for(const {i,q,n} of groups){
-  const from=Math.max(0,begin-offset),to=Math.min(n,end-offset);offset+=n
-  if(from>=to)continue
+ let html=''
+ for(const {i,q,n} of groups.slice(begin,end)){
   const have=q>=0,rank=' q'+q+' '
-  for(let copy=from;copy<to;copy++){
    const inDeck=t('In deck: ','已編入 ')+a[i]
-   html+='<div class="bundle '+rank+'" data-card="'+i+'" data-rank="'+q+'" data-copy="'+copy+'">'+btn('<div class="art">'+img(i)+lineageCrest(i)+skillPips(i,q)+'</div><i>'+stats[i][0]+'</i><strong>'+N(i)+'</strong><span>'+(troop(i)?t('ATK ','攻擊 ')+atk(i,q)+' · '+t('HP ','生命 ')+life(i,q):'✧ '+t('Spell','法術'))+'</span><em class="copyDeckBadge" title="'+inDeck+'">'+(have?'<small>'+t('Deck','牌組')+'</small>×'+a[i]:'◇')+'</em>','manage('+i+','+q+')','folio '+rank+(have?'':'reserve'))+
-   (have?'<div class="copies">'+btn('−','adjust('+i+',-1)','',!a[i])+'<small>'+tr(ranks[q])+'</small>'+btn('+','adjust('+i+',1)','',full||a[i]===3)+'</div>':'<small>'+t('Locked','未取得')+'</small>')+'</div>'
-  }
+   html+='<div class="bundle '+rank+'" data-card="'+i+'" data-rank="'+q+'" data-stock="'+(have?n:0)+'">'+btn('<div class="art">'+img(i)+lineageCrest(i)+skillPips(i,q)+'</div><i>'+stats[i][0]+'</i><strong>'+N(i)+'</strong><span>'+(troop(i)?t('ATK ','攻擊 ')+atk(i,q)+' · '+t('HP ','生命 ')+life(i,q):'✧ '+t('Spell','法術'))+'</span><em class="copyDeckBadge" title="'+inDeck+'">'+(have?'<small>'+t('Deck','牌組')+'</small>×'+a[i]:'◇')+'</em>','manage('+i+','+q+')','folio '+rank+(have?'':'reserve'))+
+   (have?'<div class="copies">'+btn('−','adjust('+i+',-1)','',!a[i])+'<div class="copyStock"><small>'+tr(ranks[q])+'</small><b>'+t('Owned','持有')+' ×'+n+'</b></div>'+btn('+','adjust('+i+',1)','',full||a[i]===3)+'</div>':'<small>'+t('Locked','未取得')+'</small>')+'</div>'
  }
  $('hits').textContent=t(collected+' cards',collected+' 張')+' · '+t(new Set(groups.map(g=>g.i)).size+' types',new Set(groups.map(g=>g.i)).size+' 種')
  $('pool').innerHTML=(html||'<p class="nothing">'+t('No matches. Try another filter.','查無卡牌，請調整篩選條件。')+'</p>')+(pages>1?'<div class="poolPager">'+btn('‹','setPoolPage('+(pool.page-1)+')','',!pool.page)+'<span>'+(pool.page+1)+' / '+pages+'</span>'+btn('›','setPoolPage('+(pool.page+1)+')','',pool.page>=pages-1)+'</div>':'')
@@ -90,9 +111,10 @@ function deck(mode=filterMode,id=focusID){
  const tabs=[t('All','全部'),t('Units','士兵'),t('Spells','法術'),t('In deck','已編入')]
  const order=[t('Owned first','持有優先'),t('Rank ↓','品質 ↓'),t('Rank ↑','品質 ↑'),t('Mana ↑','費用 ↑'),t('Mana ↓','費用 ↓'),t('Attack ↓','攻擊 ↓'),t('Name','名稱')]
  const active=(p.slot??0)===slot&&!changed()
- const curve=range(7).map(k=>{const n=roster.reduce((v,i)=>v+(stats[i][0]===k+1?a[i]:0),0);return '<div title="'+n+'"><i style="height:'+Math.min(100,n*7)+'%"></i><b>'+(k+1)+'</b></div>'}).join('')
- let rows=roster.filter(i=>a[i]).sort((x,y)=>stats[x][0]-stats[y][0]).map(i=>'<div class="deckrow '+rankClass(i)+'">'+btn('<div class="deckThumb">'+img(i)+'</div><b class="deckCost">'+stats[i][0]+'</b><span class="deckIdentity"><strong>'+N(i)+'</strong><small><i aria-hidden="true"></i>'+tr(ranks[grade(i)])+'</small></span><small class="deckQuantity">×'+a[i]+'</small>','manage('+i+')','peek')+btn('−','adjust('+i+',-1)')+btn('+','adjust('+i+',1)','',count>=30||a[i]>=3)+'</div>').join('')
- app.innerHTML='<div class="library workbench"><header>'+btn(t('‹ Home','‹ 首頁'),'navigateDeck(home)')+'<div>'+icon(2)+t('Deck Builder','牌組編輯')+'</div><b>◈ '+p.gold+'</b>'+btn(t('Forge','鍛造'),'navigateDeck(forge)')+'</header><div class="shelf"><div class="catalog"><nav>'+tabs.map((s,i)=>btn(s,'deck('+i+')',i===mode?'current':'')).join('')+'<b id="hits"></b></nav><div class="filters"><label class="filterField searchField"><small>'+t('Card name','卡牌名稱')+'</small><input id="query" maxlength="36" placeholder="'+t('Search','搜尋卡名')+'" oninput="pool.query=this.value;setPoolPage(0)"></label>'+filterSelect('quality',t('Rank','品質'),[t('All ranks','全部品質'),...ranks.map(tr)])+filterSelect('stock',t('Collection','持有'),[t('Collection','全部卡牌'),t('Owned','已持有'),t('Locked','未取得')])+filterSelect('order',t('Sort','排序'),order)+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 9a8 8 0 1 1 1 8M5 3v6h6"/></svg><small>'+t('Reset','重設')+'</small>','clearPool()','resetFilters')+'</div><div id="pool" class="folios"></div></div><aside><div class="slots">'+range(3).map(i=>btn('<span>'+t('Deck ','牌組 ')+(i+1)+'</span><small>'+(i===(p.slot??0)?t('Equipped','出戰中'):i===slot?t('Editing','編輯中'):'&nbsp;')+'</small>','switchDeck('+i+')','deckSlot'+(i===slot?' selected':'')+(i===(p.slot??0)?' equipped':''))).join('')+'</div><div class="tally"><b>'+count+' / 30</b><span>'+units+' '+tabs[1]+' · '+(count-units)+' '+tabs[2]+'</span></div><div id="lineup">'+(rows||t('Add cards from the left','從左側選卡加入'))+'</div><div class="hist"><small>'+t('Mana curve','費用分布')+'</small><div class="curve">'+curve+'</div></div><small class="ruleText">'+(units<18?t('At least 18 units','至少需要 18 張士兵'):count===30?t('Remove a copy to swap cards','先按 − 移出，再按 + 加入'):t('Add ','還需加入 ')+(30-count)+t(count===29?' card':' cards',' 張'))+'</small><div class="apply">'+btn('<svg class="undoMark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 10h11a5 5 0 0 1 0 10h-3M5 10l5-5M5 10l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+t('Undo edits','還原')+'</span>','editing.cards=editing.base.slice();deck()','deckUndo',!changed())+btn(active?t('Equipped','出戰中'):t('Save & equip','儲存並出戰'),'equip()','gold',active||!validBuild(a))+'</div></aside></div></div>'
+ const avg=count?(roster.reduce((v,i)=>v+stats[i][0]*a[i],0)/count).toFixed(1):'—'
+ const curve=range(7).map(k=>{const n=roster.reduce((v,i)=>v+(stats[i][0]===k+1?a[i]:0),0);return '<div class="manaStep '+(n?'hasMana':'')+'" title="'+t('Mana ','法力 ')+(k+1)+' · '+n+'"><i>'+(k+1)+'</i><b>'+n+'</b></div>'}).join('')
+ let rows=roster.filter(i=>a[i]).sort((x,y)=>Number(troop(y))-Number(troop(x))||grade(y)-grade(x)||stats[x][0]-stats[y][0]||x-y).map(i=>'<div class="deckrow '+rankClass(i)+'">'+btn('<div class="deckThumb">'+img(i)+'</div><b class="deckCost">'+stats[i][0]+'</b><span class="deckIdentity"><strong>'+N(i)+'</strong><small><i aria-hidden="true"></i>'+tr(ranks[grade(i)])+'</small></span><small class="deckQuantity">×'+a[i]+'</small>','manage('+i+')','peek')+btn('−','adjust('+i+',-1)')+btn('+','adjust('+i+',1)','',count>=30||a[i]>=3)+'</div>').join('')
+ app.innerHTML='<div class="library workbench"><header>'+btn(t('‹ Home','‹ 首頁'),'navigateDeck(home)')+'<div>'+icon(2)+t('Deck Builder','牌組編輯')+'</div><b>◈ '+p.gold+'</b>'+btn(t('Forge','鍛造'),'navigateDeck(forge)')+'</header><div class="shelf"><div class="catalog"><nav>'+tabs.map((s,i)=>btn(s,'deck('+i+')',i===mode?'current':'')).join('')+'<b id="hits"></b></nav><div class="filters"><label class="filterField searchField"><small>'+t('Card name','卡牌名稱')+'</small><input id="query" maxlength="36" placeholder="'+t('Search','搜尋卡名')+'" oninput="pool.query=this.value;setPoolPage(0)"></label>'+filterSelect('quality',t('Rank','品質'),[t('All ranks','全部品質'),...ranks.map(tr)])+filterSelect('stock',t('Collection','持有'),[t('Collection','全部卡牌'),t('Owned','已持有'),t('Locked','未取得')])+filterSelect('order',t('Sort','排序'),order)+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 9a8 8 0 1 1 1 8M5 3v6h6"/></svg><small>'+t('Reset','重設')+'</small>','clearPool()','resetFilters')+'</div><div id="pool" class="folios"></div></div><aside><div class="slots">'+range(3).map(i=>btn('<span>'+t('Deck ','牌組 ')+(i+1)+'</span><small>'+(i===(p.slot??0)?t('Equipped','出戰中'):i===slot?t('Editing','編輯中'):'&nbsp;')+'</small>','switchDeck('+i+')','deckSlot'+(i===slot?' selected':'')+(i===(p.slot??0)?' equipped':''))).join('')+'</div><div class="tally"><b>'+count+' / 30</b><span>'+units+' '+tabs[1]+' · '+(count-units)+' '+tabs[2]+'</span></div><div id="lineup">'+(rows||t('Add cards from the left','從左側選卡加入'))+'</div><div class="manaLedger"><div class="manaHeading"><span>'+t('Mana distribution','法力分布')+'</span><small>'+t('Average','平均')+' <b>'+avg+'</b></small></div><div class="manaSteps">'+curve+'</div></div><small class="ruleText">'+(units<18?t('At least 18 units','至少需要 18 張士兵'):count===30?t('Remove a copy to swap cards','先按 − 移出，再按 + 加入'):t('Add ','還需加入 ')+(30-count)+t(count===29?' card':' cards',' 張'))+'</small><div class="apply">'+btn(icon(4)+'<span>'+t('Recommend','一鍵推薦')+'</span>','recommendDeck()','deckRecommend')+btn(active?t('Equipped','出戰中'):t('Save & equip','儲存並出戰'),'equip()','gold',active||!validBuild(a))+'</div></aside></div></div>'
  $('query').value=pool.query;filterMode=mode;focusID=id;refreshPool()
  $('pool').scrollTop=mode===deck.last?prev:0;deck.last=mode;$('lineup').scrollTop=scroll
 }
