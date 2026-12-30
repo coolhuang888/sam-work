@@ -1,7 +1,14 @@
 const ranks=split('Common/普通|Fine/精良|Rare/稀有|Epic/史詩|Legendary/傳說|Mythic/神話')
 const chances=[50,30,15,4,.9,.1]
-const lootBands=[[100,0,0,0,0,0],[82,18,0,0,0,0],[58,30,12,0,0,0],[38,32,22,8,0,0],[30.5,30,25,14,.5,0],[26.1,28,25,20,.7,.2]]
-function dropOdds(i){return lootBands[[0,1,1,2,2,3,3,4,4,5][chap(i)]]}
+// Campaign-only drop distribution. Anchor weights are in tenths of a percent.
+const lootBands=[[0,1000,0,0,0],[4,1000,0,0,0],[19,760,240,0,0],[39,520,340,140,0],[59,380,350,220,50],[79,260,340,270,130],[99,150,300,300,250]]
+function dropOdds(i){
+ i=Math.max(0,Math.min(99,Math.floor(i)||0))
+ const k=lootBands.findIndex(b=>b[0]>=i),b=lootBands[k],a=lootBands[Math.max(0,k-1)]
+ const t=b[0]===a[0]?0:(i-a[0])/(b[0]-a[0])
+ const high=[2,3,4].map(j=>Math.round(a[j]+(b[j]-a[j])*t))
+ return [(1000-high.reduce((x,y)=>x+y,0))/10,...high.map(n=>n/10),0,0]
+}
 function chooseRank(weights){
  let roll=Math.floor(Math.random()*1000)
  for(let j=0;j<6;j++){roll-=Math.round(weights[j]*10);if(roll<0)return j}
@@ -55,8 +62,11 @@ function pityDisplay(){
  }).join('')+'</div>'
 }
 function campaignDrop(i,first){
- const loot=[randomCard(dropOdds(i))]
- if(first)for(let id of roster)if(gate[id]===i+1)loot.push(give(id,0))
+ // Preserve progression unlock cards inside the 1–3 drop allowance.
+ const unlocked=first?roster.filter(id=>gate[id]===i+1):[]
+ const count=Math.min(3,Math.max(1+Math.floor(Math.random()*3),unlocked.length))
+ const loot=unlocked.slice(0,count).map(id=>give(id,chooseRank(dropOdds(i))))
+ while(loot.length<count)loot.push(randomCard(dropOdds(i)))
  return loot
 }
 const fusionOdds=[0,0,2.5,6,12,20,32,47,65,82,100]
