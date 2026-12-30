@@ -130,7 +130,7 @@ document.addEventListener('pointerdown',e=>{
  let rail=e.target.closest('#handRail');if(!rail)return
  let card=e.target.closest('.card'),a=local(e.clientX,e.clientY)
  let j=card?[...rail.children].indexOf(card):-1
- drag={card,rail,j,x:a.x,y:a.y,id:e.pointerId,scroll:rail.scrollLeft,canPlay:card&&!card.disabled&&!card.classList.contains('unaffordable')&&!g.discard&&!lock}
+ drag={card,rail,j,x:a.x,y:a.y,id:e.pointerId,scroll:rail.scrollLeft,canPlay:card&&!card.disabled&&cardPlayState(g.hand[j])==='playable'}
  ;(card||rail).setPointerCapture(e.pointerId)
 })
 function locate(e){let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');return el&&legal(+el.id.slice(1))?el:null}
@@ -142,7 +142,7 @@ document.addEventListener('pointermove',e=>{
  if(Math.hypot(dx,dy)<7)return
  if((Math.abs(dx)>Math.abs(dy)*1.1&&d.rail.scrollWidth>d.rail.clientWidth)||!d.canPlay){d.mode='scroll';d.rail.scrollLeft=d.scroll-dx;return}
  if(!d.canPlay)return
- play();uiCue('select');d.ghost=d.card.cloneNode(true);d.ghost.removeAttribute('onclick');d.ghost.classList.remove('sel');d.ghost.classList.add('ghost');d.ghost.style.fontSize=getComputedStyle(d.card).fontSize;d.ghost.style.width=d.card.offsetWidth+'px';d.ghost.style.height=d.card.offsetHeight+'px';for(let j=0;j<d.card.children.length;j++){
+ play();uiCue('select');d.ghost=d.card.cloneNode(true);d.ghost.removeAttribute('onclick');d.ghost.classList.remove('sel','playable');d.ghost.classList.add('ghost');d.ghost.style.fontSize=getComputedStyle(d.card).fontSize;d.ghost.style.width=d.card.offsetWidth+'px';d.ghost.style.height=d.card.offsetHeight+'px';for(let j=0;j<d.card.children.length;j++){
  const a=d.card.children[j],b=d.ghost.children[j]
  b.style.fontSize=getComputedStyle(a).fontSize
  if(a.tagName==='SPAN')Object.assign(b.style,{position:'absolute',left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'})

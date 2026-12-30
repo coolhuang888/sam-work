@@ -486,3 +486,32 @@
  #app #box .cardinfo .skillExplanation p{font-size:clamp(12px,2.1cqh,21px)}
  #app #box .cardinfo .skillExplanation small{font-size:clamp(11px,1.6cqh,16px)}
 }
+
+/* The hand reserves headroom so playable cards lift without clipping the
+   rarity frame, mana medallion, or scroll/drag hit targets. */
+#app #arena #handRail{padding-top:1.9cqh;padding-bottom:.55cqh;align-items:flex-end}
+#app #arena #handRail>.card{height:98%;transform:none;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+#app #arena #handRail>.card.playable{transform:translateY(-1.30cqh);filter:saturate(1.03) brightness(1.04);z-index:2;box-shadow:0 0 .35em var(--gem),0 .22em .8em #0009}
+#app #arena #handRail>.card.playable.sel{transform:translateY(-1.30cqh);filter:saturate(1.03) brightness(1.10);outline:2px solid #fff2ad;outline-offset:-2px;z-index:4}
+#app #arena #handRail>.card:is(.unaffordable,.noTarget,.waiting){transform:none;filter:saturate(.63) brightness(.55);box-shadow:0 0 .16em color-mix(in srgb,var(--gem,#b8bec0) 50%,transparent);cursor:pointer;z-index:1}
+#app #arena #handRail>.card:is(.unaffordable,.noTarget):is(:hover,.sel,:focus-visible){transform:none;filter:saturate(.75) brightness(.68);outline:1px solid #d3b275;outline-offset:-2px;z-index:3}
+#app #arena #handRail>.card.waiting{cursor:default}
+#app #arena #handRail>.card.discardChoice{filter:brightness(.92)}
+#app #arena #handRail>.card.dragging{opacity:.35}
+@media(prefers-reduced-motion:reduce){#app #arena #handRail>.card{transition:none}}
+
+/* Six physical card qualities are identical on the battlefield and in decks.
+   Rim stays at the feet, behind the scale-faithful original character art. */
+#app #arena .unit[data-quality="0"]{--quality-ring:#c2cbd1}
+#app #arena .unit[data-quality="1"]{--quality-ring:#5ded96}
+#app #arena .unit[data-quality="2"]{--quality-ring:#5cbaff}
+#app #arena .unit[data-quality="3"]{--quality-ring:#cf8aff}
+#app #arena .unit[data-quality="4"]{--quality-ring:#ff5256}
+#app #arena .unit[data-quality="5"]{--quality-ring:#ffce38}
+#app #arena .cell .unit[data-quality]::before{
+ bottom:5%;left:6%;width:88%;height:15%;
+ border:max(2px,.33cqh) solid var(--quality-ring);box-sizing:border-box;
+ background:radial-gradient(ellipse at center,#0b141765 10%,color-mix(in srgb,var(--quality-ring) 20%,#142019b3) 62%,color-mix(in srgb,var(--quality-ring) 65%,transparent) 92%);
+ box-shadow:0 0 0 1px #111b14,0 0 .4em color-mix(in srgb,var(--quality-ring) 90%,transparent),inset 0 0 .35em color-mix(in srgb,var(--quality-ring) 70%,transparent);
+ pointer-events:none
+}

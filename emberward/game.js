@@ -280,10 +280,10 @@ function readoutIcon(kind){
 }
 function cardHint(i,u=null,cardRank=null){
  const q=u?unitRank(u):cardRank??Math.max(0,grade(i)),skill=troop(i)?btn(t('Skills','技能')+' '+skillCount(i,q)+'/6 · '+tr(baseAbility(i)[0]),'viewSkillTree('+i+','+q+')','battleSkillButton'):spellDescription(i,q)
- const blocked=!u&&g&&!g.discard&&stats[i][0]>g.mana
+ const status=!u&&g?cardPlayState(i):'',blocked=status==='unaffordable'||status==='noTarget'
  const metric=(css,label,value,title='')=>'<div class="readoutMetric '+css+'"'+(title?' title="'+title+'"':'')+'>'+readoutIcon(css)+'<div class="readoutText"><small>'+label+'</small><strong>'+value+'</strong></div></div>'
  const identity=metric('readoutRace',u?N(i):troop(i)?t('Race','種族'):t('Type','卡種'),troop(i)?tr(races[tribes[i]])+' · '+tr(ranks[q]):t('Spell','法術')+' · '+tr(ranks[q]))
- const effect='<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+t('Not enough mana','法力不足')+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
+ const effect='<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
  if(!troop(i))return '<div class="tacticalReadout spellReadout">'+identity+effect+'</div>'
  return '<div class="tacticalReadout">'+identity+
   metric('readoutAttack',t('Attack','攻擊'),u?effectiveAttack(u):atk(i,q))+
@@ -328,10 +328,29 @@ function help(){if(lock)return
 const at=k=>g.units.find(u=>u.k===k),lane=k=>Math.floor(k/9),row=k=>g.i===0?lane(k)===1:g.i===2||g.i>=40&&g.i%10===2?lane(k)!==1:true,max=()=>Math.min(g.round,g.i%10===6||g.i===35?6:10),wait=n=>new Promise(r=>setTimeout(r,fast?20:n))
 function add(i,k,e,q=e?0:Math.max(0,grade(i)),aiCard=false){let [,a,h,m,r]=stats[i];if(!e){a=atk(i,q);h=life(i,q)}else if(aiCard){a+=rankAttackBonus(q);h+=rankHealthBonus(q)}const u={i,k,e,a,h,m,r,full:h,s:i===1?1:0,first:true,q,aiCard};g.units.push(u);enter(u);rankDeploy(u);return u}
 let from=-1
-function legal(k){if(lock||g.discard||!row(k)||select===-1)return false;let u=at(k),i=select<0?8:g.hand[select];if(select>=0&&(!stats[i]||stats[i][0]>g.mana))return false;if(select===-2&&(g.power||g.mana<commanderMana))return false;if(select<-2)return false
-return allowed(select===-2?-2:i,u,k)}
+// A single target predicate drives both actual placement and the hand's playable cue.
+function legalTarget(i,k){return Number.isInteger(k)&&k>=0&&k<27&&row(k)&&!!allowed(i,at(k),k)}
+function cardPlayState(i){
+ if(!g||lock||g.finished)return 'waiting'
+ if(g.discard)return 'discardChoice'
+ if(!stats[i]||stats[i][0]>g.mana)return 'unaffordable'
+ if(!Array.isArray(g.units))return 'waiting'
+ return range(27).some(k=>legalTarget(i,k))?'playable':'noTarget'
+}
+function legal(k,selected=select){
+ if(lock||g.finished||g.discard||selected===-1||selected<-2)return false
+ if(selected===-2)return !g.power&&g.mana>=commanderMana&&legalTarget(-2,k)
+ const i=g.hand[selected]
+ return !!stats[i]&&stats[i][0]<=g.mana&&legalTarget(i,k)
+}
+function handCardMarkup(i,j){
+ const q=handRank(j),state=cardPlayState(i),unit=troop(i)
+ const label={playable:t('Playable','可以出牌'),unaffordable:t('Not enough mana','法力不足'),noTarget:t('No legal target','沒有合法出牌目標'),discardChoice:t('Choose a card to discard','選擇要丟棄的卡牌'),waiting:t('Turn in progress','回合進行中')}[state]
+ const content=(unit?img(i).replace('style="','style="height:54%;object-position:center 38%;'):img(i))+skillPips(i,q)+'<span>'+stats[i][0]+'</span><div class="cardName">'+N(i)+'</div><div'+(unit?' class="cardMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(unit?compactStats(i,q):t('Spell','法術'))+'</div>'
+ return btn(content,'choose('+j+')','card '+rankClass(i,q)+(unit?' unitCard':'')+(j===select?' sel':'')+' '+state,lock).replace('<button ','<button data-playstate="'+state+'" title="'+label+'" ')
+}
 function choose(j){if(lock||j<-2)return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
-function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" >'+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
+function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" >'+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
 function unitStamp(u){return u?[u.i,u.e,effectiveAttack(u),u.h,u.s,u.q,!!u.root,!!u.burn,!!(u.ice||u.iced||u.frozen)].join('|'):''}
 function board(){return range(27).map(k=>{let u=at(k);return '<button aria-label="Tile '+k+'" onclick="tile('+k+')" id="k'+k+'" class="cell '+(!row(k)?'off':k%9<2?'home':k%9>=7?'away':'')+(legal(k)?' lit':'')+'" '+(!row(k)?'disabled':'')+' data-pose="'+unitStamp(u)+'">'+(u?unitMarkup(u):'')+'</button>'}).join('')}
 function refreshTiles(){
@@ -352,7 +371,7 @@ function commanderSkillControl(){
  return '<button type="button" class="commanderSkill'+(select===-2?' selected':'')+'" style="--commander-accent:'+commanderTones[g.hero]+'" aria-pressed="'+(select===-2)+'" onclick="choose(-2)" '+(inactive?'disabled':'')+'><div class="commanderSkillTop"><div class="commanderSeal skillSeal">'+commanderIcon(g.hero)+'</div><div class="commanderSkillLabel"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+(commandLevel(g.hero)?' · Lv.'+commandLevel(g.hero):'')+'</strong></div><span class="commanderCost"><i aria-hidden="true">◆</i><b>'+commanderMana+'</b><small>'+t('Mana','法力')+'</small></span></div><div class="commanderEffect"><small>'+t('Effect','效果')+'</small><p>'+commandDescription(g.hero)+'</p></div><div class="commanderStatus">'+status+'</div></button>'
 }
 function draw(note=''){const scroll=$('handRail')?.scrollLeft||0;let hint=note||(g.discard?t('Select a card to discard','選一張手牌丟棄'):select>=0?cardHint(g.hand[select],null,handRank(select)):select===-2?commandHint():intel())
-const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map((i,j)=>btn((troop(i)?img(i).replace('style="','style="height:54%;object-position:center 38%;'):img(i))+skillPips(i,handRank(j))+'<span>'+stats[i][0]+'</span><div class="cardName">'+N(i)+'</div><div'+(troop(i)?' class="cardMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(troop(i)?compactStats(i,handRank(j)):t('Spell','法術'))+'</div>','choose('+j+')','card '+rankClass(i,handRank(j))+(troop(i)?' unitCard':'')+(j===select?' sel':'')+(!g.discard&&stats[i][0]>g.mana?' unaffordable':''),lock)).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
+const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map(handCardMarkup).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
 const arena=$('arena')
 if(arena && arena.battleState===g && arena.parentNode===app){
  if(arena.lastTop!==topHTML){arena.querySelector('.top').innerHTML=topHTML;arena.lastTop=topHTML}
