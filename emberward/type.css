@@ -664,3 +664,37 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .quickReward .starBundle .starCardPrize{--reward:var(--gem,#d4adf2);--rewardBg:#332b43}
 #app .quickReward .starCardPrize>img{width:clamp(38px,12cqh,95px);aspect-ratio:1;object-fit:cover;border:1px solid var(--reward);border-radius:.28em}
 #app .quickReward footer{display:flex;justify-content:center;gap:.65em}
+
+/* V114: four visible unit attributes; leave spell faces and mana badges unchanged. */
+#app #arena .card.unitCard,.card.unitCard.ghost{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;box-sizing:border-box;text-align:center}
+#app #arena .card.unitCard>img,.card.unitCard.ghost>img{height:0;min-height:0;flex:1 1 0;width:100%;object-fit:cover;object-position:center 37%;margin:0}
+#app #arena .card.unitCard>.cardName,.card.unitCard.ghost>.cardName{flex:none;font-size:clamp(7px,2.08cqh,24px);line-height:1.12;padding:.12em .08em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #arena .card.unitCard>.cardMetrics,.card.unitCard.ghost>.cardMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:.08em .08em;flex:none;padding:.16em .16em .28em;font-family:var(--text);font-size:clamp(6px,1.64cqh,19px);line-height:1.13;letter-spacing:0;word-spacing:0;white-space:nowrap;color:#372108;overflow:visible}
+.cardMetrics>b,.folioMetrics>b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0;line-height:inherit;text-align:center}
+#app .workbench .folio span.folioMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15em .12em;text-align:center;line-height:1.15;padding:.28em .15em;font-size:.69em;flex:none}
+
+/* V115: always two explicit rows, no auto-flow or truncation. */
+#app #arena .card.unitCard>.cardMetrics,.card.unitCard.ghost>.cardMetrics,
+#app .workbench .folio span.folioMetrics{display:block;white-space:normal;overflow:visible;text-overflow:clip}
+.statPair{color:inherit;font-size:inherit}
+#app .workbench .copyStock .deckCopyCount{color:#e5c884;font-size:.66em;font-weight:400;white-space:nowrap}
+#app .workbench .copies{min-height:3.15em}
+#app .workbench .copyStock{gap:.08em}
+#app .workbench .copyStock small{font-size:.72em}
+#app .workbench .copyStock b{font-size:.65em}
+#app .workbench .ruleText{font-size:.66em;letter-spacing:0}
+#app #forgeWork .forgeCodex .compareCard:only-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"label stats" "portrait stats" "rank stats";align-items:center;gap:.24em .65em;text-align:center;max-width:100%}
+#app #forgeWork .forgeCodex .compareCard:only-child>small{grid-area:label}
+#app #forgeWork .forgeCodex .compareCard:only-child>.compareArt{grid-area:portrait;width:min(100%,18cqh);margin:.15em 0}
+#app #forgeWork .forgeCodex .compareCard:only-child>strong{grid-area:rank}
+#app #forgeWork .forgeCodex .compareCard:only-child>.compareStats{grid-area:stats;display:grid;grid-template-columns:minmax(0,1fr);align-self:center;gap:.16em;width:100%;font-size:clamp(10px,1.55cqw,18px)}
+#app #forgeWork .forgeStat{display:flex;justify-content:space-between;align-items:center;gap:.22em;border-bottom:1px solid #ba92564f;padding:.3em .18em;color:#e8d2ab;white-space:nowrap}
+#app #forgeWork .forgeStat small{font-size:.92em;color:#d8c2a0}
+#app #forgeWork .forgeStat b{font:600 1.12em Chronicle,serif;font-variant-numeric:tabular-nums;color:#ffdf92}
+#app #forgeWork .prizeMetrics{display:block;color:#f4dda9;font-size:.83em;min-width:0;line-height:1.2}
+#app #forgeWork .prizeMetrics .statPair{gap:.25em!important}
+
+/* Finished summons only: discover the drawn card without changing the reveal sequence. */
+#app .summonResults .inspectablePrize{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app .summonResults .inspectablePrize:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+@media(hover:hover){#app .summonResults .inspectablePrize:hover{outline:1px solid var(--gem,#cfb274);outline-offset:2px;filter:brightness(1.09)}}
