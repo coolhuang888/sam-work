@@ -12,7 +12,7 @@ function pause(confirming=false){
  const exit=g.test?t('Leave practice','離開練習'):t('Abandon battle','放棄戰鬥')
  const action=(i,title,fn,style='')=>btn(campGlyph(i)+'<span>'+title+'</span>',fn,style)
  const menu=confirming?
- '<p>'+t('Restart this battle from the first round? Current battle progress will be lost.','要從第一輪重新開始嗎？本場的戰鬥進度將會清除。')+'</p>'+action(0,t('Cancel','取消'),'pause(false)','primary')+action(1,t('Restart','重新開始'),'start('+g.i+','+g.test+')'):
+ '<p>'+t('Restart this battle from the first round? Current battle progress will be lost.','要從第一輪重新開始嗎？本場的戰鬥進度將會清除。')+'</p>'+action(0,t('Cancel','取消'),'pause(false)','primary')+action(1,t('Restart','重新開始'),'intro('+g.test+','+g.i+')'):
  action(0,t('Resume','繼續戰鬥'),'returnToBattle()','primary')+action(1,t('Restart','重新開始'),'pause(true)')+action(2,exit,'leaveCamp()')
  closeBox()
  $('arena').inert=true
