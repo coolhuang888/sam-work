@@ -337,7 +337,7 @@ select=-1;draw();effect('k'+k,'✦')}
 function result(win){
  const checks=[win,win&&g.hp[0]>=12,win&&goal(g.i)[1](g.report)],stars=checks.filter(Boolean).length
  if(g.finished)return;g.finished=true;const first=!p.stars[g.i],drops=win&&!g.test?campaignDrop(g.i,first):[]
- const before=Object.fromEntries(['gold','xp'].map(k=>[k,p[k]||0]))
+ const before=Object.fromEntries(['gold'].map(k=>[k,p[k]||0]))
  if(!g.test&&win){payout(first,g.i);p.stars[g.i]=Math.max(stars,p.stars[g.i]||0);save()}
  const gained=Object.fromEntries(Object.keys(before).map(k=>[k,(p[k]||0)-before[k]]))
  if(win&&!g.test&&first)gained.training=1
@@ -352,7 +352,7 @@ function result(win){
 function victoryPanel(checks,drops,gained,first){
  const n=checks.filter(Boolean).length
  const loot=drops.length?'<div class="victoryGroup"><h3>'+t('Cards obtained','獲得卡牌')+'</h3><div class="drops victoryDrops">'+drops.map(({i,q})=>'<span class="q'+q+'">'+img(i)+'<div><small>'+tr(ranks[q])+'</small><strong>'+N(i)+'</strong></div></span>').join('')+'</div></div>':''
- const kinds=[['gold','Gold','金幣','◈'],['xp','XP','經驗','✦'],['training','Training point','強化點數','✦']]
+ const kinds=[['gold','Gold','金幣','◈'],['training','Training point','強化點數','✦']]
  const rewards=kinds.filter(([k])=>gained[k]>0).map(([k,en,zh,mark])=>'<div class="victoryReward"><i aria-hidden="true">'+mark+'</i><span>'+t(en,zh)+'</span><b>+'+gained[k]+'</b></div>').join('')
  return '<section class="victoryReport" aria-label="'+t('Battle results','戰鬥結果')+'"><header class="victoryHeader"><div class="victoryCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 51 13V34Q49 47 32 57 15 47 13 34V13Z" fill="#183c2d" stroke="#f7cf78" stroke-width="2"/><path d="m32 14 3.6 10.8H47L38 31.5 41.5 43 32 36 22.5 43 26 31.5 17 24.8h11.4Z" fill="#f9db88"/><path d="M7 16q-8 28 22 44M57 16q8 28-22 44" fill="none" stroke="#bc8e47" stroke-width="2"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Victory','勝利')+'</h2></div><div class="victoryScore"><b>'+n+' / 3</b><small>'+t('Stars','星數')+'</small></div></header>'+starRows(checks)+loot+(g.test?'<p class="victoryNotice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':rewards?'<div class="victoryGroup"><h3>'+t('Rewards earned','獲得獎勵')+'</h3><div class="victoryRewards">'+rewards+'</div></div>':'')+('<footer class="victoryActions">'+battleActions(true)+'</footer>')+'</section>'
 }
