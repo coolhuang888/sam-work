@@ -31,9 +31,9 @@ function resetTestMode(){
 }
 
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{alert('Storage unavailable')}}
-// Campaign attempts are stored separately from the save, so restart, reload,
- // abandoning a battle and toggling test mode cannot refund a spent attempt.
-const attemptKey=key+'.dailyAttempts',dailyAttemptLimit=3
+// One daily clear is recorded only when a campaign victory is settled.
+// Use a new ledger so the superseded V123 entry counts never become clears.
+const attemptKey=key+'.dailyClears',dailyAttemptLimit=3
 let attemptMemory=null
 function attemptDate(now=new Date()){return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
 function dailyAttemptState(){
@@ -45,7 +45,7 @@ function dailyAttemptState(){
  return {day:latest,used}
 }
 function attemptsLeft(i){return Math.max(0,dailyAttemptLimit-(dailyAttemptState().used[i]||0))}
-function spendAttempt(i){
+function recordStageClear(i){
  if(!Number.isInteger(i)||i<0||i>=100)return false
  const state=dailyAttemptState()
  if(state.used[i]>=dailyAttemptLimit)return false
@@ -55,16 +55,16 @@ function spendAttempt(i){
 }
 function attemptBadge(i,compact=false){
  const n=attemptsLeft(i)
- return '<div class="dailyAttempts'+(n===0?' exhausted':'')+(compact?' compact':'')+'" data-attempt-stage="'+i+'" data-attempt-left="'+n+'" role="status" title="'+t('3 attempts per stage; resets at local midnight.','每關每日限挑戰 3 次，當地時間午夜 00:00 重置。')+'"><div class="attemptMarks" aria-hidden="true">'+range(dailyAttemptLimit).map(j=>'<i class="'+(j<n?'available':'spent')+'"></i>').join('')+'</div><span>'+t('Attempts left','今日剩餘')+'</span><strong>'+n+'<small> / '+dailyAttemptLimit+'</small></strong>'+(compact?'<small class="attemptReset">'+t('Resets at 00:00','00:00 重置')+'</small>':'')+'</div>'
+ return '<div class="dailyAttempts'+(n===0?' exhausted':'')+(compact?' compact':'')+'" data-attempt-stage="'+i+'" data-attempt-left="'+n+'" role="status" title="'+t('3 successful clears per stage. Defeat and abandonment do not count. Resets at local midnight.','每關每日最多成功通關 3 次，失敗與放棄不扣次數，當地時間午夜 00:00 重置。')+'"><div class="attemptMarks" aria-hidden="true">'+range(dailyAttemptLimit).map(j=>'<i class="'+(j<n?'available':'spent')+'"></i>').join('')+'</div><span>'+t('Clears left','今日可通關')+'</span><strong>'+n+'<small> / '+dailyAttemptLimit+'</small></strong>'+(compact?'<small class="attemptReset">'+t('Resets at 00:00','00:00 重置')+'</small>':'')+'</div>'
 }
 function attemptAction(i,test=false,brief=false,locked=false){
- const n=attemptsLeft(i),label=locked?t('Locked','未解鎖'):!n?t('Daily limit reached','今日次數已用完'):brief?t('Start battle','開始戰鬥'):t('Battle','開始戰鬥')
+ const n=test?dailyAttemptLimit:attemptsLeft(i),label=locked?t('Locked','未解鎖'):!n?t('Clear limit reached','今日通關已滿'):brief?t('Start battle','開始戰鬥'):t('Battle','開始戰鬥')
  return '<div class="stageAttemptAction" data-attempt-action="'+i+'" data-attempt-brief="'+brief+'" data-attempt-test="'+test+'" data-attempt-locked="'+locked+'">'+(!brief?attemptBadge(i):'')+btn(label,brief?'start('+i+','+test+')':'launch('+i+')',brief?'gold stageLaunchButton':'crestbtn stageLaunchButton',locked||!n)+'</div>'
 }
 function refreshAttemptDisplay(){
  if(!app.querySelectorAll)return
  for(const el of app.querySelectorAll('.stageAttemptAction')){
-  const i=Number(el.dataset.attemptAction),brief=el.dataset.attemptBrief==='true',test=el.dataset.attemptTest==='true',locked=el.dataset.attemptLocked==='true',button=el.querySelector('button'),n=attemptsLeft(i)
+  const i=Number(el.dataset.attemptAction),brief=el.dataset.attemptBrief==='true',test=el.dataset.attemptTest==='true',locked=el.dataset.attemptLocked==='true',button=el.querySelector('button'),n=test?dailyAttemptLimit:attemptsLeft(i)
   if(button&&button.disabled!==(locked||!n)){el.outerHTML=attemptAction(i,test,brief,locked)}
  }
  for(const el of app.querySelectorAll('.dailyAttempts[data-attempt-stage]')){
@@ -248,7 +248,7 @@ function renderIntro(test,i){
  const heading=t('Chapter ','章節 ')+(c+1)+' · '+tr(campaign[c])
  const stage=t('Stage ','關卡 ')+String(i+1).padStart(2,'0')
  const goals=goalLabels(i).map(label=>'<li><span aria-hidden="true">★</span><span>'+label+'</span></li>').join('')
- app.innerHTML='<section class="boss prebattle '+(boss?'bossBrief':'fieldBrief')+'"><article class="briefInfo"><header><small class="briefChapter">'+heading+'</small><small class="briefStage">'+stage+'</small>'+attemptBadge(i,true)+'<h2>'+tr(stages[i])+'</h2></header><div class="briefStats"><div class="bar"><span>'+t('Enemy HP','敵軍生命')+'</span><strong>♥ '+enemyHP(i)+'</strong></div><div class="enemyRankBrief"><small>'+t('Enemy peak rank','敵軍最高品質')+'</small><b class="q'+q+'">◆ '+tr(ranks[q])+'</b></div></div>'+(boss?'<div class="briefSkill"><small>'+t('Boss ability','頭目技能')+'</small><p>'+tr(lore[c])+'</p></div>':'')+'<section class="briefObjectives" aria-label="'+t('Three-star objectives','三星條件')+'"><h3>'+t('Three-star objectives','三星條件')+'</h3><ol>'+goals+'</ol></section><div class="row briefActions">'+btn(t('Back','返回'),'map('+i+')','roundel')+attemptAction(i,test,true)+'</div></article></section>'
+ app.innerHTML='<section class="boss prebattle '+(boss?'bossBrief':'fieldBrief')+'"><article class="briefInfo"><header><small class="briefChapter">'+heading+'</small><small class="briefStage">'+stage+'</small>'+(test?'':attemptBadge(i,true))+'<h2>'+tr(stages[i])+'</h2></header><div class="briefStats"><div class="bar"><span>'+t('Enemy HP','敵軍生命')+'</span><strong>♥ '+enemyHP(i)+'</strong></div><div class="enemyRankBrief"><small>'+t('Enemy peak rank','敵軍最高品質')+'</small><b class="q'+q+'">◆ '+tr(ranks[q])+'</b></div></div>'+(boss?'<div class="briefSkill"><small>'+t('Boss ability','頭目技能')+'</small><p>'+tr(lore[c])+'</p></div>':'')+'<section class="briefObjectives" aria-label="'+t('Three-star objectives','三星條件')+'"><h3>'+t('Three-star objectives','三星條件')+'</h3><ol>'+goals+'</ol></section><div class="row briefActions">'+btn(t('Back','返回'),'map('+i+')','roundel')+attemptAction(i,test,true)+'</div></article></section>'
  app.firstChild.style.setProperty('--boss','url('+art+')');if(typeof warmSceneChapter==='function')warmSceneChapter(i)
 }
 function detail(i){
@@ -296,7 +296,7 @@ const copy=x=>JSON.parse(JSON.stringify(x))
 
 function start(i,test=false){
  if(!Number.isInteger(i)||i<0||i>=stages.length)return
- if(!attemptsLeft(i))return renderIntro(test,i)
+ if(!test&&!attemptsLeft(i))return renderIntro(test,i)
  return transitionScene(typeof sceneArt==='function'?sceneArt(i):null,()=>startBattle(i,test))
 }
 function startBattle(i,test=false){
@@ -309,7 +309,7 @@ function startBattle(i,test=false){
  }
  begin108(i,test)
 }
-function begin108(i,test=false){if(!spendAttempt(i)){g=null;return renderIntro(test,i)}let physical=physicalPile();for(let j=physical.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[physical[j],physical[k]]=[physical[k],physical[j]]}
+function begin108(i,test=false){if(!test&&!attemptsLeft(i)){g=null;return renderIntro(test,i)}let physical=physicalPile();for(let j=physical.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[physical[j],physical[k]]=[physical[k],physical[j]]}
 for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){if(j>=physical.length)break;let k=physical.findIndex((card,k)=>k>=j&&card.i===id);if(k>=0)[physical[j],physical[k]]=[physical[k],physical[j]]}
 g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function')warmSceneChapter(i)}
 
@@ -390,7 +390,12 @@ async function tile(k){if(lock)return;let u=at(k);if(!legal(k)){if(u)$('hint').i
 select=-1;draw();effect('k'+k,'✦')}
 function result(win){
  const checks=[win,win&&g.hp[0]>=12,win&&goal(g.i)[1](g.report)],stars=checks.filter(Boolean).length
- if(g.finished)return;g.finished=true;if(typeof cleanupBattleFX==='function')cleanupBattleFX();const first=!p.stars[g.i],drops=win&&!g.test?campaignDrop(g.i,first):[]
+ if(g.finished)return;g.finished=true;if(typeof cleanupBattleFX==='function')cleanupBattleFX()
+ if(win&&!g.test&&!recordStageClear(g.i)){
+  lock=false;dialogue.stop()
+  return modal('<section class="quickReward" aria-label="'+t('Daily clear limit','每日通關上限')+'"><header><h2>'+t('Daily clears complete','今日通關次數已滿')+'</h2><p>'+t('This stage already has three successful clears today. No additional rewards or progress were recorded.','本關今日已成功通關三次，本場不再發放獎勵或增加進度。')+'</p></header>'+attemptBadge(g.i,true)+'<footer>'+btn(t('Campaign','返回戰役'),'map('+g.i+')','gold')+'</footer></section>')
+ }
+ const first=!p.stars[g.i],drops=win&&!g.test?campaignDrop(g.i,first):[]
  const before=Object.fromEntries(['gold'].map(k=>[k,p[k]||0]))
  if(!g.test&&win){payout(first,g.i);p.stars[g.i]=Math.max(stars,p.stars[g.i]||0);save()}
  const gained=Object.fromEntries(Object.keys(before).map(k=>[k,(p[k]||0)-before[k]]))
@@ -408,10 +413,10 @@ function victoryPanel(checks,drops,gained,first){
  const loot=drops.length?'<div class="victoryGroup"><h3>'+t('Cards obtained','獲得卡牌')+'</h3><div class="drops victoryDrops">'+drops.map(({i,q})=>'<span class="q'+q+'">'+img(i)+'<div><small>'+tr(ranks[q])+'</small><strong>'+N(i)+'</strong></div></span>').join('')+'</div></div>':''
  const kinds=[['gold','Gold','金幣','◈'],['training','Training point','強化點數','✦']]
  const rewards=kinds.filter(([k])=>gained[k]>0).map(([k,en,zh,mark])=>'<div class="victoryReward"><i aria-hidden="true">'+mark+'</i><span>'+t(en,zh)+'</span><b>+'+gained[k]+'</b></div>').join('')
- return '<section class="victoryReport" aria-label="'+t('Battle results','戰鬥結果')+'"><header class="victoryHeader"><div class="victoryCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 51 13V34Q49 47 32 57 15 47 13 34V13Z" fill="#183c2d" stroke="#f7cf78" stroke-width="2"/><path d="m32 14 3.6 10.8H47L38 31.5 41.5 43 32 36 22.5 43 26 31.5 17 24.8h11.4Z" fill="#f9db88"/><path d="M7 16q-8 28 22 44M57 16q8 28-22 44" fill="none" stroke="#bc8e47" stroke-width="2"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Victory','勝利')+'</h2>'+attemptBadge(g.i,true)+'</div><div class="victoryScore"><b>'+n+' / 3</b><small>'+t('Stars','星數')+'</small></div></header>'+starRows(checks)+loot+(g.test?'<p class="victoryNotice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':rewards?'<div class="victoryGroup"><h3>'+t('Rewards earned','獲得獎勵')+'</h3><div class="victoryRewards">'+rewards+'</div></div>':'')+('<footer class="victoryActions">'+battleActions(true)+'</footer>')+'</section>'
+ return '<section class="victoryReport" aria-label="'+t('Battle results','戰鬥結果')+'"><header class="victoryHeader"><div class="victoryCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 51 13V34Q49 47 32 57 15 47 13 34V13Z" fill="#183c2d" stroke="#f7cf78" stroke-width="2"/><path d="m32 14 3.6 10.8H47L38 31.5 41.5 43 32 36 22.5 43 26 31.5 17 24.8h11.4Z" fill="#f9db88"/><path d="M7 16q-8 28 22 44M57 16q8 28-22 44" fill="none" stroke="#bc8e47" stroke-width="2"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Victory','勝利')+'</h2>'+(g.test?'':attemptBadge(g.i,true))+'</div><div class="victoryScore"><b>'+n+' / 3</b><small>'+t('Stars','星數')+'</small></div></header>'+starRows(checks)+loot+(g.test?'<p class="victoryNotice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':rewards?'<div class="victoryGroup"><h3>'+t('Rewards earned','獲得獎勵')+'</h3><div class="victoryRewards">'+rewards+'</div></div>':'')+('<footer class="victoryActions">'+battleActions(true)+'</footer>')+'</section>'
 }
 function battleActions(win){
- return btn(t('Campaign','戰役'),'map('+g.i+')')+btn(attemptsLeft(g.i)?t('Retry','重試'):t('No attempts left','今日次數用完'),'intro('+g.test+','+g.i+')','gold',!attemptsLeft(g.i))+(win&&!g.test&&g.i<99?btn(t('Next','下一關'),'launch('+(g.i+1)+')','gold'):'')
+ return btn(t('Campaign','戰役'),'map('+g.i+')')+btn(g.test||attemptsLeft(g.i)?t('Retry','重試'):t('Clear limit reached','今日通關已滿'),'intro('+g.test+','+g.i+')','gold',!g.test&&!attemptsLeft(g.i))+(win&&!g.test&&g.i<99?btn(t('Next','下一關'),'launch('+(g.i+1)+')','gold'):'')
 }
 function goalLabels(stage){return [t('Win the battle','贏得戰鬥'),t('Hero HP ≥ 12','英雄生命至少 12'),tr(goal(stage)[0])]}
 function starRows(checks){
@@ -425,7 +430,7 @@ function defeatPanel(){
  const ids=roster.filter(i=>p.deck[i]>0&&grade(i)>=0&&grade(i)<5).sort((a,b)=>grade(a)-grade(b)||stats[a][0]-stats[b][0])
  const rows=ids.map(i=>{const q=grade(i),n=p.copies[i][q]||0;return '<li class="defeatUnit '+rankClass(i)+'"><div class="defeatPortrait">'+img(i)+'</div><div class="defeatUnitName"><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+' → '+tr(ranks[q+1])+'</small></div><div class="defeatLevel"><small>'+t('Copies','持有素材')+'</small><b>'+n+' / 10</b></div></li>'}).join('')
  const list=ids.length?'<div class="defeatMaterials"><span>'+t('Fuse identical cards to unlock higher ranks and skills.','合成同名同品質卡牌，解鎖更高品質及技能。')+'</span></div><ul class="defeatRoster">'+rows+'</ul>':'<p class="defeatEmpty">'+t('Try a different deck or summon more cards.','嘗試調整牌組或召喚更多卡牌。')+'</p>'
- return '<section class="defeatReport" aria-label="'+t('Defeat report','戰敗戰報')+'"><header class="defeatHeader"><div class="defeatCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 52 13V34Q50 47 32 58 14 47 12 34V13Z" fill="#4b2320" stroke="#d9b479" stroke-width="2"/><path d="m33 8-7 18 10 5-9 12 5 15" fill="none" stroke="#d1a773" stroke-width="2.2"/><path d="m15 20 8 9m18-6 8-9M19 42l7-6m13 7 8-6" stroke="#906b49" fill="none" stroke-width="1.7"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Defeat','戰敗')+'</h2>'+attemptBadge(g.i,true)+'</div><div class="defeatSeal"><small>'+t('Round','回合')+'</small><b>'+Math.min(25,g.round)+'</b></div></header>'+(g.test?'<p class="defeatPractice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':'')+'<div class="defeatHeading"><h3>'+t('Fusion recommendations','合成建議')+'</h3><span>'+ids.length+' '+t(ids.length===1?'card':'cards','種卡牌')+'</span></div>'+list+'<footer class="defeatActions">'+btn(t('Forge','鍛造'),'forge()','defeatForge')+battleActions(false)+'</footer></section>'
+ return '<section class="defeatReport" aria-label="'+t('Defeat report','戰敗戰報')+'"><header class="defeatHeader"><div class="defeatCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 52 13V34Q50 47 32 58 14 47 12 34V13Z" fill="#4b2320" stroke="#d9b479" stroke-width="2"/><path d="m33 8-7 18 10 5-9 12 5 15" fill="none" stroke="#d1a773" stroke-width="2.2"/><path d="m15 20 8 9m18-6 8-9M19 42l7-6m13 7 8-6" stroke="#906b49" fill="none" stroke-width="1.7"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Defeat','戰敗')+'</h2>'+(g.test?'':attemptBadge(g.i,true))+'</div><div class="defeatSeal"><small>'+t('Round','回合')+'</small><b>'+Math.min(25,g.round)+'</b></div></header>'+(g.test?'<p class="defeatPractice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':'')+'<div class="defeatHeading"><h3>'+t('Fusion recommendations','合成建議')+'</h3><span>'+ids.length+' '+t(ids.length===1?'card':'cards','種卡牌')+'</span></div>'+list+'<footer class="defeatActions">'+btn(t('Forge','鍛造'),'forge()','defeatForge')+battleActions(false)+'</footer></section>'
 }
 // The results screen is read-only; all upgrades stay in the Forge.
 function strengthen(){modal(defeatPanel())}
