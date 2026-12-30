@@ -698,3 +698,7 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .summonResults .inspectablePrize{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #app .summonResults .inspectablePrize:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
 @media(hover:hover){#app .summonResults .inspectablePrize:hover{outline:1px solid var(--gem,#cfb274);outline-offset:2px;filter:brightness(1.09)}}
+
+/* V117: direct pigment for stat labels on parchment, overriding global small text. */
+#app #arena .card.unitCard>.cardMetrics .statPair>small,
+.card.unitCard.ghost>.cardMetrics .statPair>small{color:#372108;text-shadow:none}
