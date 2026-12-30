@@ -49,7 +49,7 @@ async function strike(u,v){let a=$('k'+u.k),A=center(a),B=center(v?$('k'+v.k):$(
  }
 }
 function spellArt(id,x,y,size){
- const n=fx(x,y,size);n.classList.add('magic');if(id===2){n.classList.add('shieldCast');n.style.backgroundImage='url(shield-glow.png)'}else n.style.backgroundImage='url(v'+id+'.webp)';return n
+ const n=fx(x,y,size);n.classList.add('magic');if(id===0||id===1)n.classList.add('realFire',id?'bolt108':'impact108');else if(id===2){n.classList.add('shieldCast');n.style.backgroundImage='url(shield-glow.png)'}else n.style.backgroundImage='url(v'+id+'.webp)';return n
 }
 async function cast(id,k){
  const {x,y,size:s}=center($('k'+k)),d=fast?320:620,src=center($('hero0'))
@@ -63,7 +63,7 @@ async function cast(id,k){
   window.emberImpact?.(x,y,s,'fire');burst(x,y,s*1.7,'#ff982f',36)
   const boom=spellArt(0,x,y-s*.42,s*2.3)
   animate(boom,[{transform:'scale(.3)',opacity:.95},{transform:'scale(1.12)',offset:.27},{opacity:0,transform:'translateY(-25%)'}],930,true)
-  const ash=fx(x,y,s*1.15,flames());ash.style.mixBlendMode='screen'
+  const ash=fx(x,y,s*1.15,flames())
   animate(ash,[{opacity:1},{opacity:.8,offset:.5},{opacity:0}],1550,true)
   await wait(130)
  }else if(id===10){
