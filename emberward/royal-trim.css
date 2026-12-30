@@ -500,29 +500,32 @@
 #app #arena #handRail>.card.dragging{opacity:.35}
 @media(prefers-reduced-motion:reduce){#app #arena #handRail>.card{transition:none}}
 
-/* Quality is signalled by a fine engraved ground-plane crest, not a glowing
-   magic circle. A soft contact shadow anchors the original sprite to the stone. */
-#app #arena .unit[data-quality="0"]{--quality-ring:#bcc8c9;--crest-width:66%;--crest-opacity:.74}
-#app #arena .unit[data-quality="1"]{--quality-ring:#80d6a1;--crest-width:68%;--crest-opacity:.85}
-#app #arena .unit[data-quality="2"]{--quality-ring:#85c9fa;--crest-width:70%;--crest-opacity:.9}
-#app #arena .unit[data-quality="3"]{--quality-ring:#c7a0f1;--crest-width:72%;--crest-opacity:.94}
-#app #arena .unit[data-quality="4"]{--quality-ring:#fb7975;--crest-width:74%;--crest-opacity:1}
-#app #arena .unit[data-quality="5"]{--quality-ring:#f8d57c;--crest-width:76%;--crest-opacity:1}
+/* Luminous ground crests: a saturated outer rim and hot core, with a broad
+   softly tapered pool of light on the stone. All layers are static on every device. */
+#app #arena .unit[data-quality="0"]{--quality-ring:#e2eaf2;--crest-width:80%;--crest-height:21%;--crest-light:28%;--crest-bloom:.28;--crest-stroke:2.2px}
+#app #arena .unit[data-quality="1"]{--quality-ring:#49ff9b;--crest-width:82%;--crest-height:22%;--crest-light:36%;--crest-bloom:.34;--crest-stroke:2.5px}
+#app #arena .unit[data-quality="2"]{--quality-ring:#42bfff;--crest-width:84%;--crest-height:23%;--crest-light:40%;--crest-bloom:.38;--crest-stroke:2.7px}
+#app #arena .unit[data-quality="3"]{--quality-ring:#d28aff;--crest-width:86%;--crest-height:24%;--crest-light:46%;--crest-bloom:.42;--crest-stroke:2.9px}
+#app #arena .unit[data-quality="4"]{--quality-ring:#ff484f;--crest-width:89%;--crest-height:25%;--crest-light:57%;--crest-bloom:.50;--crest-stroke:3.3px}
+#app #arena .unit[data-quality="5"]{--quality-ring:#ffd44d;--crest-width:92%;--crest-height:26%;--crest-light:65%;--crest-bloom:.56;--crest-stroke:3.6px}
 #app #arena .cell .unit[data-quality]::before{
  bottom:6%;left:14%;width:72%;height:12%;border:0;
  background:radial-gradient(ellipse,#060d0db5 0%,#10181380 40%,#10181325 66%,transparent 76%);
  box-shadow:none;animation:none;opacity:1;pointer-events:none
 }
 #app #arena .qualityAura{
- position:absolute;display:block;left:50%;bottom:4%;width:var(--crest-width);height:16%;
+ position:absolute;display:block;left:50%;bottom:2.5%;width:var(--crest-width);height:var(--crest-height);
  transform:translateX(-50%);color:var(--quality-ring);pointer-events:none;z-index:0;
- opacity:var(--crest-opacity);overflow:visible;
+ opacity:1;overflow:visible;
+ background:radial-gradient(ellipse at 50% 64%,color-mix(in srgb,currentColor var(--crest-light),transparent) 0%,color-mix(in srgb,currentColor 17%,transparent) 52%,transparent 77%);
 }
 #app #arena .qualityAura>svg{display:block;width:100%;height:100%;overflow:visible}
-#app #arena .qualityAura :is(path){vector-effect:non-scaling-stroke}
-#app #arena .qualityAura.auraQ4,#app #arena .qualityAura.auraQ5{
- background:radial-gradient(ellipse at 50% 68%,color-mix(in srgb,currentColor 19%,transparent),transparent 64%);
-}
+#app #arena .qualityAura path{vector-effect:non-scaling-stroke}
+#app #arena .qualityAura .crestBloom{stroke-width:calc(var(--crest-stroke) + 5px);opacity:var(--crest-bloom);stroke-linecap:round}
+#app #arena .qualityAura .crestBack{stroke-width:calc(var(--crest-stroke) * .7);opacity:.65}
+#app #arena .qualityAura .crestRim{stroke-width:var(--crest-stroke);stroke-linecap:round;opacity:1}
+#app #arena .qualityAura .crestCore{stroke:color-mix(in srgb,currentColor 54%,#fff9e5);stroke-width:calc(var(--crest-stroke) * .43);stroke-linecap:round;opacity:.98}
+#app #arena .qualityAura:is(.auraQ4,.auraQ5) .crestCore{stroke:color-mix(in srgb,currentColor 37%,#fff9e5)}
 #app #arena .cell .unit[data-quality]>.miniature{z-index:1}
 
 /* Result dispatch: shared quota typography and a ceremonial victory layout. */

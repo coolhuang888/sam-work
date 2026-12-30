@@ -350,16 +350,18 @@ function handCardMarkup(i,j){
  return btn(content,'choose('+j+')','card '+rankClass(i,q)+(unit?' unitCard':'')+(j===select?' sel':'')+' '+state,lock).replace('<button ','<button data-playstate="'+state+'" title="'+label+'" ')
 }
 function choose(j){if((g.auto&&!g.autoBusy)||lock||j<-2||(j===-2&&!commandCanCast()))return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
-// A restrained, ground-plane rarity crest. The foot shadow is separate from the
-// heraldic rim so the character always reads as standing on the battlefield.
+// Luminous heraldic ground crests: layered solid strokes create a strong
+// coloured glow without SVG filters or an always-running particle system.
 function rankAura(u){
  const q=unitRank(u)
- const rim='<path d="M9 15C9 8 32 3 60 3S111 8 111 15" stroke-width="1" opacity=".28"/><path d="M9 15C9 22 32 28 60 28S111 22 111 15" stroke-width="1.5" opacity=".82" stroke-linecap="round"/>'
- const tips=q>=1?'<path d="M9 12l4 3-4 3-4-3Z M111 12l4 3-4 3-4-3Z" fill="currentColor" opacity=".86" stroke="none"/>':''
- const crest=q>=2?'<path class="groundGem" d="M60 24l5 4-5 4-5-4Z" fill="currentColor" stroke="#231e17" stroke-width=".7"/>':''
- const engraving=q>=3?'<path d="M22 22q11 5 25 5m26 0q14 0 25-5" stroke-width=".8" stroke-linecap="round" opacity=".8"/>':''
- const royal=q>=4?'<path d="M21 23l4 4 7-2m56 0 7 2 4-4" stroke-width="1.2" opacity=".85" stroke-linejoin="round"/>':''
- const myth=q===5?'<path d="M60 25l2.5 3-2.5 3-2.5-3Z" fill="#fff5cf" stroke="none"/><path d="M45 26l-4-2m34 2 4-2" stroke="#fff5cf" opacity=".9"/>':''
+ const front='M9 15C9 22 32 28 60 28S111 22 111 15'
+ const back='M9 15C9 8 32 3 60 3S111 8 111 15'
+ const rim='<path class="crestBloom" d="'+front+'"/><path class="crestBack" d="'+back+'"/><path class="crestRim" d="'+front+'"/><path class="crestCore" d="'+front+'"/>'
+ const tips=q>=1?'<path class="crestTips" d="M9 11l5 4-5 4-5-4Z M111 11l5 4-5 4-5-4Z" fill="currentColor" stroke="none"/>':''
+ const crest=q>=2?'<path class="groundGem" d="M60 23l6 5-6 5-6-5Z" fill="currentColor" stroke="#231e17" stroke-width=".7"/>':''
+ const engraving=q>=3?'<path d="M22 20q11 5 25 5m26 0q14 0 25-5" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>':''
+ const royal=q>=4?'<path d="M21 23l4 4 7-2m56 0 7 2 4-4" stroke-width="1.6" opacity=".95" stroke-linejoin="round"/>':''
+ const myth=q===5?'<path d="M60 25l2.5 3-2.5 3-2.5-3Z" fill="#fff5cf" stroke="none"/><path d="M45 25l-5-3m40 3 5-3" stroke="#fff5cf" opacity="1"/>':''
  return '<span class="qualityAura auraQ'+q+'" aria-hidden="true"><svg viewBox="0 0 120 34" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">'+rim+tips+crest+engraving+royal+myth+'</svg></span>'
 }
 function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" data-actor="'+[u.i,u.e,unitRank(u)].join(':')+'" >'+rankAura(u)+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
