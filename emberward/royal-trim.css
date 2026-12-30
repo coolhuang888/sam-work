@@ -515,3 +515,54 @@
  box-shadow:0 0 0 1px #111b14,0 0 .4em color-mix(in srgb,var(--quality-ring) 90%,transparent),inset 0 0 .35em color-mix(in srgb,var(--quality-ring) 70%,transparent);
  pointer-events:none
 }
+
+/* Persistent rarity sigils: projected to the ground plane, never a flat
+   rectangular texture. Only the luminous vector rings move, not the geometry,
+   stats, or unit hit target. Richer tiers add independent rune paths and motes. */
+#app #arena .unit[data-quality="0"]{--aura-speed:9s;--aura-ray:.78;--aura-size:23%;--aura-width:92%}
+#app #arena .unit[data-quality="1"]{--aura-speed:8s;--aura-ray:.86;--aura-size:25%;--aura-width:94%}
+#app #arena .unit[data-quality="2"]{--aura-speed:7.4s;--aura-ray:.92;--aura-size:26%;--aura-width:96%}
+#app #arena .unit[data-quality="3"]{--aura-speed:6.6s;--aura-ray:1;--aura-size:27%;--aura-width:98%}
+#app #arena .unit[data-quality="4"]{--aura-speed:5.6s;--aura-ray:1;--aura-size:28%;--aura-width:100%}
+#app #arena .unit[data-quality="5"]{--aura-speed:4.8s;--aura-ray:1;--aura-size:30%;--aura-width:102%}
+#app #arena .cell .unit[data-quality]::before{
+ bottom:3%;height:19%;left:5%;width:90%;border-width:max(1px,.18cqh);
+ background:radial-gradient(ellipse at center,#080e101b 10%,color-mix(in srgb,var(--quality-ring) 17%,#13221c88) 60%,color-mix(in srgb,var(--quality-ring) 38%,transparent) 92%);
+ box-shadow:0 0 0 1px #0b1b1480,0 0 .36em color-mix(in srgb,var(--quality-ring) 70%,transparent),inset 0 0 .28em color-mix(in srgb,var(--quality-ring) 58%,transparent);
+}
+#app #arena .qualityAura{
+ position:absolute;display:block;left:50%;bottom:1.2%;width:var(--aura-width);height:var(--aura-size);
+ transform:translateX(-50%);color:var(--quality-ring);pointer-events:none;z-index:0;
+ opacity:var(--aura-ray);overflow:visible;
+}
+#app #arena .qualityAura>svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 1px currentColor)}
+#app #arena .qualityAura :is(.auraOrbit,.auraCounter,.auraCrown){transform-box:view-box;transform-origin:50% 50%;animation-delay:var(--aura-delay)}
+#app #arena .qualityAura .auraOrbit{animation-name:qualityAuraOrbit;animation-duration:var(--aura-speed);animation-timing-function:linear;animation-iteration-count:infinite}
+#app #arena .qualityAura .auraCounter{animation-name:qualityAuraCounter;animation-duration:calc(var(--aura-speed)*1.62);animation-timing-function:linear;animation-iteration-count:infinite}
+#app #arena .qualityAura .auraCrown{animation-name:qualityAuraOrbit;animation-duration:calc(var(--aura-speed)*2.4);animation-timing-function:linear;animation-iteration-count:infinite}
+#app #arena .qualityAura.auraQ5>svg{filter:drop-shadow(0 0 2px currentColor)}
+#app #arena .auraMotes{position:absolute;left:3%;width:94%;height:21%;bottom:3%;pointer-events:none;z-index:2;color:var(--quality-ring);--mote-rise:2.3cqh}
+#app #arena .auraMotes>i{
+ position:absolute;left:var(--mote-x);bottom:24%;width:clamp(2px,.42cqh,5px);height:clamp(2px,.42cqh,5px);
+ background:currentColor;box-shadow:0 0 4px currentColor;transform:rotate(45deg);
+ animation:qualityAuraMote 2.25s linear infinite;
+ animation-delay:calc(var(--aura-delay) + var(--mote-phase));pointer-events:none;
+}
+#app #arena .auraMotes.auraQ4{--mote-rise:2.8cqh}
+#app #arena .auraMotes.auraQ5{--mote-rise:3.3cqh}
+#app #arena .auraMotes.auraQ5>i{box-shadow:0 0 3px #ffe8a6,0 0 6px currentColor;background:#fff0af}
+#app #arena .cell .unit[data-quality]::before{animation:qualityHaloPulse 3s ease-in-out infinite}
+@keyframes qualityHaloPulse{0%,100%{opacity:.65}50%{opacity:1}}
+#app #arena .cell .unit[data-quality]>.miniature{z-index:1}
+@keyframes qualityAuraOrbit{to{transform:rotate(360deg)}}
+@keyframes qualityAuraCounter{to{transform:rotate(-360deg)}}
+@keyframes qualityAuraMote{
+ 0%{opacity:0;transform:translate(0,0) rotate(45deg) scale(.45)}
+ 20%{opacity:.85}
+ 72%{opacity:.58}
+ 100%{opacity:0;transform:translate(var(--mote-drift),calc(-1 * var(--mote-rise))) rotate(135deg) scale(.18)}
+}
+@media(prefers-reduced-motion:reduce){
+ #app #arena .qualityAura :is(.auraOrbit,.auraCounter,.auraCrown),#app #arena .auraMotes>i,#app #arena .cell .unit[data-quality]::before{animation:none!important}
+ #app #arena .auraMotes>i{opacity:.45}
+}

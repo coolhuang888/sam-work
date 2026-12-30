@@ -350,7 +350,24 @@ function handCardMarkup(i,j){
  return btn(content,'choose('+j+')','card '+rankClass(i,q)+(unit?' unitCard':'')+(j===select?' sel':'')+' '+state,lock).replace('<button ','<button data-playstate="'+state+'" title="'+label+'" ')
 }
 function choose(j){if(lock||j<-2)return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
-function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" >'+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
+// Original ground sigils are lightweight vector layers. A stable phase follows
+// each physical unit through redraws; the animated group is carried by walk().
+const auraPhases=new WeakMap()
+let auraSequence=0
+function rankAura(u){
+ const q=unitRank(u)
+ if(!auraPhases.has(u))auraPhases.set(u,(++auraSequence*.731)%13)
+ const clock=typeof performance!=='undefined'?performance.now()/1000:0
+ const phase=-(clock+auraPhases.get(u))
+ const circle=(r,attrs='')=>'<circle cx="80" cy="80" r="'+r+'" '+attrs+' vector-effect="non-scaling-stroke"/>'
+ const marks=range([4,6,8,8,10,12][q]).map((j,_,a)=>{const angle=j*360/a.length;return '<g transform="rotate('+angle+' 80 80)"><path d="M80 12v7" stroke-width="1.45" vector-effect="non-scaling-stroke"/>'+(q>=2?'<path d="m80 21 3 4-3 4-3-4Z" fill="currentColor" stroke="none"/>':'')+'</g>'}).join('')
+ const arcs='<g class="auraOrbit">'+circle(68,'stroke-width="1.7" stroke-dasharray="19 8 3 8" opacity=".94"')+'<path d="M80 10A70 70 0 0 1 143 50M80 150A70 70 0 0 1 17 110" stroke-width="2.8" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'+marks+'</g>'
+ const inner=q>=1?'<g class="auraCounter">'+circle(52,'stroke-width="1.2" stroke-dasharray="'+(q>=3?'6 4 1 5':'21 9')+'" opacity=".85"')+(q>=2?'<path d="M80 28 125 106 35 106Z M80 132 35 54 125 54Z" stroke-width=".9" opacity=".7" vector-effect="non-scaling-stroke"/>':'')+(q>=4?circle(36,'stroke-width="1" stroke-dasharray="2 4" opacity=".8"'):'')+'</g>':''
+ const crown=q>=4?'<g class="auraCrown">'+circle(77,'stroke-width="1.2" stroke-dasharray="10 9"')+range(q===5?8:4).map(j=>'<path transform="rotate('+j*(q===5?45:90)+' 80 80)" d="M80 1 84 8 80 15 76 8Z" fill="currentColor" stroke="none"/>').join('')+'</g>':''
+ const particles=q>=3?'<span class="auraMotes auraQ'+q+'" aria-hidden="true" style="--aura-delay:'+phase.toFixed(3)+'s">'+range(q===5?6:q===4?4:3).map((j,_,a)=>'<i style="--mote-x:'+Math.round(12+j*76/(a.length-1))+'%;--mote-phase:'+(-j*.51)+'s;--mote-drift:'+((j%2?-1:1)*(2+j%3))+'px"></i>').join('')+'</span>':''
+ return '<span class="qualityAura auraQ'+q+'" aria-hidden="true" style="--aura-delay:'+phase.toFixed(3)+'s"><svg viewBox="0 0 160 160" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">'+circle(72,'stroke-width="1.5" opacity=".75"')+arcs+inner+crown+'</svg></span>'+particles
+}
+function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" >'+rankAura(u)+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
 function unitStamp(u){return u?[u.i,u.e,effectiveAttack(u),u.h,u.s,u.q,!!u.root,!!u.burn,!!(u.ice||u.iced||u.frozen)].join('|'):''}
 function board(){return range(27).map(k=>{let u=at(k);return '<button aria-label="Tile '+k+'" onclick="tile('+k+')" id="k'+k+'" class="cell '+(!row(k)?'off':k%9<2?'home':k%9>=7?'away':'')+(legal(k)?' lit':'')+'" '+(!row(k)?'disabled':'')+' data-pose="'+unitStamp(u)+'">'+(u?unitMarkup(u):'')+'</button>'}).join('')}
 function refreshTiles(){
