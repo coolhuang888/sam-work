@@ -1,0 +1,64 @@
+#radiance{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#app :is(.library,.forgeScreen,.summon,.atlas) > header{background:radial-gradient(ellipse at 50% 120%,#78603368,transparent 58%),linear-gradient(#142d25fa,#061611f7);border-bottom:1px solid #b39356;box-shadow:0 3px 12px #0008,inset 0 -4px #030e0c88}
+#app :is(.library,.forgeScreen,.summon,.atlas) > header h2,#app .panel h2{text-shadow:0 2px 2px #120b04,0 0 .52em #e2b56165}
+#app .forgeConfirmArt img{border-radius:0;border:none;object-fit:cover}
+#app .forgeConfirmSeal{position:relative}
+#app .forgeConfirmSeal:after{content:"";position:absolute;inset:-4%;border-radius:50%;background:repeating-conic-gradient(#ffe09b 0deg 1deg,transparent 1deg 9deg);mask:radial-gradient(closest-side,transparent 94%,black 95%);animation:sealOrbit 26s linear infinite}
+#app :is(.forgeEntry,.deckrow,.bundle,.prizeCard){background-image:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--gem,#dec383) 17%,transparent),transparent 78%),linear-gradient(125deg,#152a24,#091512);box-shadow:inset 0 0 0 2px #06100d88,inset 0 0 1.2em #0005,0 2px 5px #0005}
+#app :is(.forgeEntry,.bundle,.deckrow):hover{border-color:var(--gem,#fbd993);box-shadow:inset 0 0 1.2em #dfae532f,0 0 .45em #f7c16155}
+#app .forgeEntry:focus-visible,#app .bundle:focus-visible{outline:2px solid #ffe4a0;outline-offset:-3px}
+#arena #board .cell.lit{background:radial-gradient(ellipse,#74feb842,#2f906a29);box-shadow:inset 0 0 1em #73efbe66;outline:1px solid #b5ffcdab;outline-offset:-2px}
+#arena #board .cell.aim{background:radial-gradient(ellipse,#fff0a798,#e9b54652);outline:2px solid #fff2b0}
+#arena .unit:before{background:radial-gradient(ellipse,#0c100960 18%,#72ffdc50 65%,transparent 75%);box-shadow:0 0 .6em #57e6ce99}
+#arena .unit.red:before{background:radial-gradient(ellipse,#15090960 18%,#ff816150 65%,transparent 75%);box-shadow:0 0 .6em #ff684799}
+#arena .miniature.m7 img{animation:wingSoar 2.6s ease-in-out var(--delay) infinite}
+#arena .march .miniature.m7 img{animation:wingSoar .65s ease-in-out infinite}
+#arena .cast-on .miniature img{animation:attackRecoil .24s ease-out}
+#arena .flash .miniature img{animation:hitRecoil .26s ease-out}
+#stage .emberBolt{background:radial-gradient(ellipse,#fff,#ffd37a 30%,transparent 72%);filter:drop-shadow(0 0 4px #ffb32c)}
+.emberBolt:before{content:"";position:absolute;right:35%;top:35%;width:480%;height:30%;background:linear-gradient(90deg,transparent,#f99d27ae,#fff9c9);clip-path:polygon(0 50%,100% 0,100% 100%)}
+@keyframes sealOrbit{to{transform:rotate(360deg)}}
+@keyframes wingSoar{0%,100%{transform:translateY(-2%) rotate(-2deg)}50%{transform:translateY(-11%) rotate(3deg)}}
+@keyframes attackRecoil{25%{transform:translateX(-7%) rotate(-6deg)}60%{transform:translateX(11%) rotate(9deg)}}
+@keyframes hitRecoil{30%{transform:translateX(-9%) rotate(-7deg);filter:brightness(1.8)}}
+@media(prefers-reduced-motion:reduce){#app .forgeConfirmSeal:after,#arena .miniature img{animation:none!important}#radiance{display:none}}
+#arena .miniature .poseRig{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.poseRig .stance{transform-origin:50% 98%;animation:readyStance var(--cycle) ease-in-out var(--offset) infinite}
+.poseRig .hinge{animation:jointMotion var(--cycle) ease-in-out var(--lag) infinite}
+.poseRig .weaponLight{opacity:0;animation:steelSpark 7s ease-in-out var(--offset) infinite}
+.m6 .poseRig .stance,.m6 .poseRig .hinge{animation:none}
+.m7 .poseRig .stance{animation-name:flightLift}
+.m7 .poseRig .hinge{animation-name:wingStroke}
+.march .poseRig .stance{animation:quickStep .32s ease-in-out infinite}
+.march .m6 .poseRig .stance{animation:none}
+.march .m6 .poseRig .hinge{animation:wheelTurn .52s linear infinite}
+.march .m7 .poseRig .stance{animation:flightLift .65s ease-in-out infinite}
+.march .m7 .poseRig .hinge{animation-duration:.65s}
+.cast-on .poseRig .stance{animation:guardStrike .24s ease-out}
+.cast-on .m6 .poseRig .stance{animation:gunKick .24s ease-out}
+.flash .poseRig .stance{animation:hitRecoil .26s ease-out}
+@keyframes readyStance{0%,100%{transform:rotate(-.72deg)}39%{transform:rotate(.95deg)}67%{transform:rotate(.48deg)}}
+@keyframes jointMotion{0%,100%{transform:rotate(0)}44%{transform:rotate(var(--swing))}73%{transform:rotate(calc(var(--swing)*.37))}}
+@keyframes wingStroke{0%,100%{transform:rotate(0)}35%{transform:rotate(var(--swing))}64%{transform:rotate(calc(var(--swing)*.34))}}
+@keyframes flightLift{0%,100%{transform:translateY(-1%) rotate(-2deg)}49%{transform:translateY(-12%) rotate(3deg)}}
+@keyframes steelSpark{0%,69%,79%,100%{opacity:0;transform:scale(.3)}74%{opacity:.93;transform:scale(1)}}
+@keyframes quickStep{0%,50%,100%{transform:rotate(3deg)}25%{transform:translateY(-5%) rotate(5deg)}75%{transform:translateY(-4%) rotate(1deg)}}
+@keyframes wheelTurn{to{transform:rotate(360deg)}}
+@keyframes guardStrike{22%{transform:rotate(-5deg)}55%{transform:rotate(10deg)}}
+@keyframes gunKick{35%{transform:translateX(-9%) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.poseRig *{animation:none!important}}
+
+/* Native editing stays enabled for search and other form controls. */
+:is(#stage,#prologue),:is(#stage,#prologue) *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+:is(#stage,#prologue) :is(input,textarea,select,[contenteditable]:not([contenteditable="false"])){ -webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+#app .folio .art .lineage{position:absolute;left:4%;bottom:5%;top:auto;width:22%;height:auto;max-height:36%;pointer-events:none;filter:drop-shadow(0 1px 2px #000);z-index:2}
+#app .folio .art,#app .forgeThumb,#app .prizeArt{outline:1px solid color-mix(in srgb,var(--gem,#cba65c) 74%,#37270e);outline-offset:-2px}
+#app .folio .art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#fff2,transparent 27%),linear-gradient(0deg,#07120d70,transparent 30%);box-shadow:inset 0 0 .65em #11090288}
+#app .leaderPortrait img{border-radius:48% 48% 8% 8%;border:2px ridge var(--hero-accent);box-shadow:0 0 0 2px #21170b,0 0 0 3px #c5a15a,0 0 1.1em color-mix(in srgb,var(--hero-accent) 40%,transparent)}
+#app .leaderCard[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #674318,inset 0 0 1.6em #dca85145,0 0 .6em #eac88048}
+#arena .portrait img{aspect-ratio:1;object-fit:cover;border:.21em ridge #f4cf83;box-shadow:0 0 0 .12em #1d1409,0 0 0 .21em #b0884a,0 0 0 .34em #102719,0 .4em 1em #0009}
+#arena .portrait b{font-variant-numeric:tabular-nums;min-width:3.6em;background:linear-gradient(#882f29,#42100f);box-shadow:inset 0 0 0 2px #361209,0 2px 6px #0009}
+#app .study article,#app .panel:has(.leaders),#app .panel:has(.cardinfo),#app .panel:has(.battleGuide){background:radial-gradient(ellipse at 50% -22%,#7558299c,transparent 60%),linear-gradient(135deg,#183a2df7,#061712f7),url(stone.webp) center/cover;border-color:#d7ae69;box-shadow:inset 0 0 0 3px #14221a,inset 0 0 0 4px #b78c4666,0 0 0 2px #352310,0 0 0 3px #ae8346,0 12px 55px #000c}
+#app .study .setting{background:linear-gradient(90deg,transparent,#c5a6630e,transparent);box-shadow:0 1px #caa45c33}
+#app :is(.atlas,.summon,.forgeScreen,.workbench)>footer{box-shadow:inset 0 1px #d7b37688,inset 0 4px #0003,0 -4px 16px #0005}
+#main button:active,#app .roundel:active{filter:brightness(1.18) saturate(1.12)}

@@ -1,0 +1,15 @@
+.study .replay{position:absolute;bottom:7%;left:5%;padding:.65em 1.35em!important;font-size:1.15em!important}
+#prologue{position:absolute;inset:0;isolation:isolate;overflow:clip;z-index:500;touch-action:none;user-select:none;color:#ffe6ab;background:#06090e;--gold:#fdd487;font:600 min(2cqw,3.7cqh)/1.2 var(--display)}
+#prologue canvas{width:100%;height:100%;display:block}
+#prologue>nav{position:absolute;inset:auto 3% max(4%,env(safe-area-inset-bottom));display:flex;justify-content:flex-end;align-items:center;gap:1em}
+#prologue button{border:none;background:#090e1399;border-radius:4em;box-shadow:inset 0 0 0 1px #ffdb994f;color:#fff1cc;padding:.67em 1.25em;min-height:34px;min-width:45px;letter-spacing:.08em;font-size:max(12px,.84em)}
+#prologue button:focus-visible{outline:2px solid #fff}
+#prologue .inscription{position:absolute;inset:auto 15% 14%;text-align:center;font-size:1.3em;text-shadow:0 2px 5px #03070c,0 0 18px #000;letter-spacing:.05em;text-wrap:balance;opacity:0}
+#prologue .signature{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;pointer-events:none;opacity:0}
+.signature svg{width:min(43cqw,86cqh);height:auto;filter:drop-shadow(0 0 9px #f69f4677)}
+.signature strong{font:700 min(11.2cqw,21cqh)/1.16 Regalia,serif;background:linear-gradient(172deg,#b3631d,#fff4b5 23%,#f5b560 42%,#fff3c7 46%,#b5722d 59%,#f9c77b 74%,#fff8dc);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 .035em .01em #5b2605) drop-shadow(0 3px 8px #000);letter-spacing:.032em}
+.signature span{letter-spacing:.42em;margin:.75em 0 1em;text-indent:.42em;display:flex;align-items:center;gap:1.25em;color:#ffe6af;text-shadow:0 1px 8px #e7924c}
+.signature span:before,.signature span:after{content:'';height:1px;width:9cqw;background:linear-gradient(90deg,transparent,#f7bc63)}
+.signature span:after{transform:rotate(180deg)}
+#prologue .wick{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#6d3817,#ffd38b);transform-origin:left;transform:scaleX(0);box-shadow:0 0 8px #e58b33}
+#app[inert]:has(+ #prologue),#stage:has(> #prologue) #app[inert]{visibility:hidden}#stage:has(> #prologue) #app[inert] *{animation-play-state:paused!important}

@@ -1,0 +1,404 @@
+const $=id=>document.getElementById(id),app=$('app'),music=$('bg'),range=n=>Array.from({length:n},(_,i)=>i),key='emberward.alpha1'
+const freshProfile=()=>({zh:false,on:true,voice:true,stars:[],gold:0,deck:range(12).map(i=>i===7||i===11?0:3)})
+const testHost=typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)
+let p=freshProfile(),g,select=-1,lock=false,ac,fast=false
+try{Object.assign(p,JSON.parse(localStorage.getItem(key)))}catch{}
+const testActive=()=>testHost&&p.testMode===true
+function cleanProgress(){
+ const preferences=Object.fromEntries(['zh','on','voice','score','sfx','speech'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))
+ p=Object.assign(freshProfile(),preferences)
+}
+if(!testHost&&p.testMode)cleanProgress()
+function testControl(){
+ if(!testHost)return ''
+ return '<button type="button" id="testMode" role="switch" aria-checked="'+testActive()+'" class="testMode homeControl" onclick="toggleTestMode()"><span>'+t('Test mode','測試模式')+'</span><span class="testTrack" aria-hidden="true"><i></i></span><b>'+ (testActive()?t('ON','開啟'):t('OFF','關閉'))+'</b></button>'
+}
+function toggleTestMode(){
+ if(!testHost||!$('main')||$('box'))return
+ if(testActive()){
+  modal('<h2>'+t('Turn off test mode?','關閉測試模式？')+'</h2><p>'+t('All campaign progress, unlocked heroes, cards and gold will reset. Language and audio preferences will stay.','所有關卡進度、角色、卡牌及金幣都會重置。保留語言及音量設定。')+'</p>'+btn(t('Cancel','取消'),'closeBox()')+btn(t('Reset & turn off','重置並關閉'),'resetTestMode()','gold'))
+  return
+ }
+ p.testMode=true
+ p.gold=(Number(p.gold)||0)+100000000
+ for(const i of roster)if(!owned(i))p.copies[i]=[1,0,0,0,0,0]
+ save();home()
+}
+function resetTestMode(){
+ if(!testActive()||!$('main'))return
+ cleanProgress();g=null;lock=false;select=-1;from=-1;fast=false;shownStage=0;filterMode=0;focusID=0
+ migrate();initCollection();save();home()
+}
+
+function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{alert('Storage unavailable')}}
+const t=(a,b)=>p.zh?b:a, tr=s=>s.split('/')[+p.zh],img=i=>'<img alt="" style="filter:hue-rotate('+tint(i)+'deg)" src="c'+(art[i]??i)+'.webp">',btn=(s,fn,c='',d=false)=>'<button class="'+c+'" '+(d?'disabled':'')+' onclick="'+fn+'">'+s+'</button>',names=['Sentry/哨兵','Tower Guard/塔盾衛','Longbow/長弓手','Wolf Rider/狼騎兵','Cleric/祭司','Axeman/破盾者','Cannon/砲手','Hawk/戰鷹','Ward/聖盾','Fireball/火球','Snare/藤縛','Tempest/雷暴','Orc/獸人','Golem/魔像','Wraith/亡魂','Ash Knight/灰燼騎士'],N=i=>tr(names[i]),stages=['Broken Bridge/斷橋','Orc Patrol/獸人巡邏隊','Twin Banners/雙旗谷','The Rescue/林間救援','Stonebreaker/裂石者','Gale Pass/風嘯峽','Silent Ruins/沉默遺跡','Last Stand/堅守陣線','The Vanguard/先鋒軍','Orc Warlord/獸人督軍'],foes=[12,12,14,12,13,14,13,14,15,12],stats=[[1,1,3,1,1],[2,1,6,1,1],[3,2,3,1,3],[2,2,2,2,1],[3,1,4,1,2],[4,4,5,1,1],[6,5,7,1,3],[2,1,2,3,1],[1],[2],[1],[4],[1,1,2,1,1],[3,2,6,1,1],[2,1,3,1,2],[4,3,6,1,1]],skills=['Blocks the first hit by 1/首次減傷一點','Starts with 1 shield/入場獲得一點護盾','Shoots over allies/可越過友軍射擊','Advances two tiles/前進兩格','Heals a lane ally by 2/治療同路友軍兩點','Breaks shields/擊碎護盾','Cannot fire after moving/移動後不能開砲','Flies three tiles/前進三格','Give an ally 3 shield/友軍獲得三點護盾','Deal 3 to an enemy unit/對敵兵造成三點傷害','Stop one enemy moving this round/定身一名敵兵一輪','Deal 3 to all enemies in one lane/對一路敵兵各造成三點傷害']
+function sound(f=500,len=.12,end=220){if(muted||document.hidden||!p.on||p.sfx===0||!ac)return;let o=ac.createOscillator(),v=ac.createGain(),a=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(end,a+len);v.gain.setValueAtTime(.002*(p.sfx??80)+.00001,a);v.gain.exponentialRampToValueAtTime(.001,a+len);o.connect(v).connect(ac.destination);o.start();o.stop(a+len)}
+// UI cues are short, original game sound effects, independent of the soundtrack.
+const uiBuffers=new Map()
+let audioResume=null
+function audioAllowed(){return !muted&&!document.hidden&&p.on}
+function effectVolume(){return Math.max(0,Math.min(1,(p.sfx??80)/100))}
+function audioContext(){
+ if(!audioAllowed())return null
+ try{
+  const AudioClass=window.AudioContext||window.webkitAudioContext
+  if(!AudioClass)return null
+  ac??=new AudioClass()
+  if(ac.state!=='running'&&!audioResume){
+   const pending=ac.resume()
+   audioResume=Promise.resolve(pending).catch(()=>{}).finally(()=>{audioResume=null})
+  }
+  return ac
+ }catch{return null}
+}
+function uiBuffer(ctx,kind){
+ if(uiBuffers.has(kind))return uiBuffers.get(kind)
+ const duration={button:.073,select:.118,place:.18,flip:.27,flipBright:.29,flipRare:.31}[kind]??.073
+ const peak={button:.36,select:.43,place:.57,flip:.73,flipBright:.77,flipRare:.82}[kind]??.36
+ const buffer=ctx.createBuffer(1,Math.ceil(duration*ctx.sampleRate),ctx.sampleRate),data=buffer.getChannelData(0)
+ let rng=913521,low=0,peakSeen=0
+ for(let j=0;j<data.length;j++){
+  const x=j/ctx.sampleRate
+  rng=(Math.imul(rng,1664525)+1013904223)>>>0
+  const n=rng/2147483648-1
+  low+=.18*(n-low)
+  const grain=n-low,attack=Math.min(1,x/.0018),tail=Math.min(1,(duration-x)/.012)
+  let v
+  if(kind==='flip'||kind==='flipBright'||kind==='flipRare'){
+   // Original cinematic drum impact: falling membrane pitch, warm upper
+   // harmonics for phone speakers, a crisp contact and a short room tail.
+   // Decays before the next card: a distinct "dong, dong, dong", not a melody.
+   const bright=kind==='flipBright',rare=kind==='flipRare'
+   const base=rare?112:bright?135:128,drop=rare?45:49,phase=2*Math.PI*((base-drop)*x+drop*.028*(1-Math.exp(-x/.028)))
+   const body=.94*Math.sin(phase)*Math.exp(-x/.071)
+   const warmth=.48*Math.sin(phase*2.01)*Math.exp(-x/.057)+.24*Math.sin(phase*3.04)*Math.exp(-x/.029)
+   const contact=.20*Math.sin(2*Math.PI*720*x)*Math.exp(-x/.012)+.24*grain*Math.exp(-x/.012)
+   const room=.13*Math.sin(2*Math.PI*(rare?69:84)*x)*Math.exp(-x/.095)
+   v=body+warmth+contact+room
+   if(rare)v+=.15*Math.sin(2*Math.PI*210*x)*Math.exp(-x/.085)
+  }else if(kind==='place'){
+   // Weighted low thump with a small metal/wood contact transient.
+   v=.82*Math.sin(2*Math.PI*(207*x-318*x*x))*Math.exp(-x/.041)+.38*Math.sin(2*Math.PI*470*x)*Math.exp(-x/.019)+.54*grain*Math.exp(-x/.011)
+  }else if(kind==='select'){
+   // A soft card rustle and a brighter, shorter confirmation.
+   v=.55*grain*Math.exp(-x/.025)+.48*Math.sin(2*Math.PI*(630*x+510*x*x))*Math.exp(-x/.036)+.15*Math.sin(2*Math.PI*1160*x)*Math.exp(-x/.018)
+  }else{
+   v=.6*grain*Math.exp(-x/.008)+.55*Math.sin(2*Math.PI*835*x)*Math.exp(-x/.016)+.18*Math.sin(2*Math.PI*372*x)*Math.exp(-x/.023)
+  }
+  data[j]=v*attack*tail;peakSeen=Math.max(peakSeen,Math.abs(data[j]))
+ }
+ for(let j=0;j<data.length;j++)data[j]*=peak/Math.max(.01,peakSeen)
+ uiBuffers.set(kind,buffer)
+ return buffer
+}
+function uiCue(kind='button',stillCurrent=()=>true){
+ if(!audioAllowed()||!effectVolume())return
+ const ctx=audioContext(),requested=performance.now()
+ if(!ctx)return
+ const emit=()=>{
+  if(!audioAllowed()||!effectVolume()||!stillCurrent()||ctx.state!=='running'||performance.now()-requested>700)return
+  try{
+   const source=ctx.createBufferSource(),gain=ctx.createGain()
+   source.buffer=uiBuffer(ctx,kind);gain.gain.value=effectVolume()
+   source.connect(gain).connect(ctx.destination)
+   source.onended=()=>{source.disconnect();gain.disconnect()}
+   source.start()
+  }catch{}
+ }
+ if(ctx.state==='running')emit()
+ else audioResume?.then(emit)
+}
+function play(){if(audioAllowed()){dialogue.mix();music.play().catch(()=>{});audioContext()}else music.pause()}
+function buttonFeedback(e){
+ const control=e.target.closest?.('button,[role="button"]')
+ if(!control||control.disabled||control.getAttribute('aria-disabled')==='true')return
+ if(!$('prologue'))play()
+ // Card placement is sounded in tile(), never twice at the click and drop.
+ if(control.matches('.cell')&&g&&legal(+control.id.slice(1)))return
+ if(control.getAttribute('onclick')?.startsWith('summon('))return
+ if(control.matches('.hand .card'))uiCue('select')
+ else if(!control.getAttribute('onclick')?.includes("toggle('on')"))uiCue('button')
+}
+
+function closeBox(){$('box')?.remove()}
+function modal(s){closeBox();app.insertAdjacentHTML('beforeend','<div class="shade" id="box"><div class="panel">'+s+'</div></div>')}
+function toggle(k){p[k]=!p[k];save();play();if(k==='on'&&p.on)uiCue('button');if(muted||document.hidden||!p.voice||!p.on)dialogue.stop();home()}
+// Hold the previous complete scene until the destination artwork is decoded.
+const sceneImages=new Map()
+let sceneNavigation=0,sceneNotice=null
+function loadSceneImage(url,priority='low'){
+ if(!url||typeof Image==='undefined')return null
+ let cached=sceneImages.get(url)
+ if(cached){
+  sceneImages.delete(url);sceneImages.set(url,cached)
+  if(priority==='high'&&!cached.ready)cached.image.fetchPriority='high'
+  return cached
+ }
+ const image=new Image(),record={image,ready:false,promise:null}
+ image.fetchPriority=priority;image.decoding='async'
+ record.promise=new Promise(resolve=>{
+  let finished=false
+  const complete=ok=>{
+   if(finished)return;finished=true;clearTimeout(timer)
+   image.onload=image.onerror=null;record.ready=ok
+   if(!ok&&sceneImages.get(url)===record)sceneImages.delete(url)
+   // Keep a small working set of decoded images, not all ten chapters.
+   for(const [key,item] of sceneImages){
+    if(sceneImages.size<=5)break
+    if(item.ready&&key!==url)sceneImages.delete(key)
+   }
+   resolve(ok)
+  }
+  const timer=setTimeout(()=>complete(false),6500)
+  image.onload=()=>{
+   if(typeof image.decode==='function')image.decode().then(()=>complete(true),()=>complete(image.naturalWidth>0))
+   else complete(image.naturalWidth>0)
+  }
+  image.onerror=()=>complete(false)
+  image.src=url
+ })
+ sceneImages.set(url,record)
+ return record
+}
+function transitionScene(url,render){
+ const token=++sceneNavigation
+ sceneNotice?.remove();sceneNotice=null
+ const record=loadSceneImage(url,'high')
+ if(!record||record.ready)return render()
+ const first=app.firstElementChild,last=app.lastElementChild
+ const notice=document.createElement('div')
+ notice.className='sceneNotice';notice.setAttribute('role','status')
+ notice.textContent=t('Loading scene…','場景載入中…')
+ app.appendChild(notice);sceneNotice=notice
+ return record.promise.then(()=>{
+  // A later navigation or another screen must never be overwritten by this load.
+  const active=token===sceneNavigation&&app.firstElementChild===first&&app.lastElementChild===notice&&notice.previousElementSibling===last
+  notice.remove()
+  if(sceneNotice===notice)sceneNotice=null
+  if(active)return render()
+ })
+}
+function home(){dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
+function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
+function launch(i){launchConfirmed(i)}
+function launchConfirmed(i){if(isBoss(i))intro(false,i);else start(i)}
+function bossSceneArt(i){return bossPortraitFile(chap(i))}
+function intro(test,i=9){
+ return transitionScene(bossSceneArt(i),()=>renderIntro(test,i))
+}
+function renderIntro(test,i){
+ const c=chap(i)
+ app.innerHTML='<div class="boss"><small>'+t('Chapter ','章節 ')+(c+1)+' · BOSS</small><h2>'+tr(stages[i])+'</h2><div class="bar">♥ '+enemyHP(i)+'</div><p class="enemyRankBrief">'+t('Enemy peak rank: ','敵軍最高品質：')+'<b class="q'+enemyRankCaps[c]+'">'+tr(ranks[enemyRankCaps[c]])+'</b></p><p>'+tr(lore[c])+'<br>☆ '+tr(goal(i)[0])+'</p><div class="row">'+btn(t('Back','返回'),'map('+i+')')+btn(t('Commander','指揮官'),'commanders()')+btn(test?t('Practice','練習戰'):t('Battle','戰鬥'),'start('+i+','+test+')','gold')+'</div></div>'
+ app.firstChild.style.setProperty('--boss','url('+bossSceneArt(i)+')');if(typeof warmSceneChapter==='function')warmSceneChapter(i)
+}
+function detail(i){
+ modal('<div class="forge"><section>'+img(i)+'<h2>'+N(i)+'</h2><p>'+desc(i)+'</p></section><section>'+ (troop(i)?skillTree(i,grade(i)):'<p>'+bonusText(i)+'</p>')+btn(t('Close','關閉'),'closeBox()')+'</section></div>')
+}
+// Use the same explicit stat vocabulary for cards and deployed units.
+function tileCount(n){return n+t(n===1?' tile':' tiles',' 格')}
+function statSummary(a,h,m,r){return [t('Attack ','攻擊 ')+a,t('Health ','生命 ')+h,t('Move ','移動 ')+tileCount(m)+t('/turn','／回合'),t('Range ','射程 ')+tileCount(r)].join(' · ')}
+function compactStats(i){return t('ATK ','攻擊 ')+atk(i)+' · '+t('HP ','生命 ')+life(i)}
+function desc(i){return (troop(i)?tr(races[tribes[i]])+' · '+statSummary(atk(i),life(i),stats[i][3],stats[i][4])+' · ':'')+tr(skills[i])}
+function unitDesc(u){return N(u.i)+' · '+statSummary(u.a,u.h,u.m,u.r)+(troop(u.i)?' · '+tr(skills[u.i]):'')}
+// Heraldic stat icons support the explicit labels; they are decorative only.
+function readoutIcon(kind){
+ const art={
+  readoutRace:'<path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z" fill="none"/><path d="M12 5v14M7 9h10M9 12l3-3 3 3" fill="none"/>',
+  readoutAttack:'<path d="m20 3 1 6-10 10-5-5L16 4z" fill="currentColor" opacity=".3"/><path d="m20 3 1 6-10 10-5-5L16 4zM5 13l6 6M9 17l-5 5M3 19l3 3M16 7l-7 8" fill="none"/>',
+  readoutHealth:'<path d="M12 21C8 17 2 13 2 7a5.5 5.5 0 0 1 10-2 5.5 5.5 0 0 1 10 2c0 6-6 10-10 14z" fill="currentColor" opacity=".32"/><path d="M12 21C8 17 2 13 2 7a5.5 5.5 0 0 1 10-2 5.5 5.5 0 0 1 10 2c0 6-6 10-10 14zM8 11h8M12 7v8" fill="none"/>',
+  readoutMove:'<path d="M6 3h8v8l3 4 4 1v4H3v-4l3-5z" fill="currentColor" opacity=".28"/><path d="M6 3h8v8l3 4 4 1v4H3v-4l3-5zM6 7h8M6 10h8M4 17h15" fill="none"/>',
+  readoutRange:'<circle cx="11" cy="13" r="9" fill="none"/><circle cx="11" cy="13" r="5" fill="none"/><path d="m11 13 10-10M17 3h4v4" fill="none"/><circle cx="11" cy="13" r="1.5" fill="currentColor" stroke="none"/>',
+  readoutMana:'<path d="M12 2 21 10 12 22 3 10z" fill="currentColor" opacity=".28"/><path d="M12 2 21 10 12 22 3 10zM3 10h18M12 2 8 10l4 12 4-12z" fill="none"/>',
+  readoutEffect:'<path d="m12 2 4.2 7.8L22 12l-5.8 2.2L12 22l-4.2-7.8L2 12l5.8-2.2z" fill="currentColor" opacity=".28"/><path d="m12 2 4.2 7.8L22 12l-5.8 2.2L12 22l-4.2-7.8L2 12l5.8-2.2zM12 8l4 4-4 4-4-4z" fill="none"/>'
+ }
+ return '<span class="readoutSeal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+art[kind]+'</svg></span>'
+}
+function cardHint(i,u=null){
+ const q=u?unitRank(u):Math.max(0,grade(i)),skill=troop(i)?btn(t('Skills','技能')+' '+skillCount(i,q)+'/6 · '+tr(baseAbility(i)[0]),'viewSkillTree('+i+','+q+')','battleSkillButton'):skills[i]?tr(skills[i]):'—'
+ const blocked=!u&&g&&!g.discard&&stats[i][0]>g.mana
+ const metric=(css,label,value,title='')=>'<div class="readoutMetric '+css+'"'+(title?' title="'+title+'"':'')+'>'+readoutIcon(css)+'<div class="readoutText"><small>'+label+'</small><strong>'+value+'</strong></div></div>'
+ const identity=metric('readoutRace',u?N(i):troop(i)?t('Race','種族'):t('Type','卡種'),troop(i)?tr(races[tribes[i]])+(u?' · '+tr(ranks[q]):''):t('Spell','法術'))
+ const effect='<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+t('Not enough mana','法力不足')+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
+ if(!troop(i))return '<div class="tacticalReadout spellReadout">'+identity+effect+'</div>'
+ return '<div class="tacticalReadout">'+identity+
+  metric('readoutAttack',t('Attack','攻擊'),u?u.a:atk(i))+
+  metric('readoutHealth',t('Health','生命'),u?u.h:life(i))+
+  metric('readoutMove',t('Move','移動'),u?u.m:stats[i][3],t('Maximum tiles per turn','每回合前進格數上限'))+
+  metric('readoutRange',t('Range','射程'),u?u.r:stats[i][4],t('Tiles forward on the same lane','同一路線前方可攻擊格數'))+effect+'</div>'
+}
+
+const copy=x=>JSON.parse(JSON.stringify(x))
+
+function start(i,test=false){
+ return transitionScene(typeof sceneArt==='function'?sceneArt(i):null,()=>startBattle(i,test))
+}
+function startBattle(i,test=false){let pile=p.deck.flatMap((n,id)=>Array(n).fill(id));for(let j=29;j;j--){let k=Math.floor(Math.random()*(j+1));[pile[j],pile[k]]=[pile[k],pile[j]]}
+for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){let k=pile.indexOf(id,j);if(k>=0)[pile[j],pile[k]]=[pile[k],pile[j]]}
+g={i,test,hero:p.hero,report:{hits:[]},hand:pile.splice(0,4),pile,units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function')warmSceneChapter(i)}
+
+function help(){if(lock)return
+ const steps=[
+  [t('Deploy cards','出牌佈陣'),t('Drag a card to a glowing tile, or select the card and then tap the tile.','拖曳手牌到發光格子，或先點選手牌，再點選格子。')],
+  [t('Spend mana','消耗法力'),t('The number on each card is its mana cost. Mana refills and its cap grows each round.','卡牌左上角的數字代表法力消耗。每回合法力補滿並提高上限。')],
+  [t('End the turn','結束回合'),t('Your units advance and attack automatically, then the enemy acts. Draw a card at the next round.','我方士兵自動前進及攻擊，再由敵方行動。下一輪抽取一張牌。')],
+  [t('Commander skill','指揮官技能'),t('Choose the commander skill, spend 2 mana and select a valid target. Once per round.','點選指揮官技能，消耗 2 點法力並選擇目標。每輪可用一次。')],
+  [t('Win the battle','勝利條件'),t('Reduce enemy hero health to zero. Defense stages can also be won by surviving eight rounds.','使敵方英雄生命歸零。防守關卡也可撐過八輪獲勝。')]
+ ]
+ const guideIcons=["M3 5l6-2 4 15-6 2z M12 4h8v15h-4 M15 8h2 M16 11h1","M12 2l8 10-8 10-8-10z M12 2l-3 10 3 10 3-10z M4 12h16","M4 4l8 8-8 8 4-8z M12 4l8 8-8 8 4-8z","M12 2l8 3v6q0 6-8 11-8-5-8-11V5z M12 7v8 M8 11h8","M4 17L2 6l6 5 4-8 4 8 6-5-2 11z M5 20h14"]
+ const statsHelp=[[t('Attack','攻擊'),t('Damage per normal hit','每次普通攻擊的傷害')],[t('Health','生命'),t('Remaining hit points','目前剩餘生命值')],[t('Move','移動'),t('Base maximum tiles per turn','每回合基礎前進格數上限')],[t('Range','射程'),t('Tiles forward in the same lane','同一路線前方可攻擊格數')]]
+ modal('<section class="battleGuide" aria-label="'+t('Battle guide','戰鬥指南')+'"><header><small>'+t('Battle guide','戰鬥指南')+'</small><h2>'+t('Break their line','突破防線')+'</h2></header><div class="guidePages"><ol class="guideSteps">'+steps.map(([label,body],i)=>'<li><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+guideIcons[i]+'"/></svg></b><h3>'+label+'</h3><p>'+body+'</p></li>').join('')+'</ol><div class="guideStats">'+statsHelp.map(([label,body])=>'<article><h3>'+label+'</h3><p>'+body+'</p></article>').join('')+'</div><small class="guideNote">'+t('Skills may modify these values.','技能可能改變這些數值。')+'</small></div>'+btn(t('To battle','進入戰場'),'closeBox()','gold guideEnter')+'</section>')
+}
+const at=k=>g.units.find(u=>u.k===k),lane=k=>Math.floor(k/9),row=k=>g.i===0?lane(k)===1:g.i===2||g.i>=40&&g.i%10===2?lane(k)!==1:true,max=()=>Math.min(g.round,g.i%10===6||g.i===35?6:10),wait=n=>new Promise(r=>setTimeout(r,fast?20:n))
+function add(i,k,e,q=e?0:Math.max(0,grade(i)),aiCard=false){let [,a,h,m,r]=stats[i];if(!e){a=atk(i,q);h=life(i,q)}else if(aiCard){a+=rankAttackBonus(q);h+=rankHealthBonus(q)}const u={i,k,e,a,h,m,r,full:h,s:i===1?1:0,first:true,q,aiCard};g.units.push(u);enter(u);rankDeploy(u);return u}
+let from=-1
+function legal(k){if(lock||g.discard||!row(k)||select===-1)return false;let u=at(k),i=select<0?8:g.hand[select];if(select>=0&&(!stats[i]||stats[i][0]>g.mana))return false;if(select===-2&&(g.power||g.mana<commanderMana))return false;if(select<-2)return false
+return allowed(select===-2?-2:i,u,k)}
+function choose(j){if(lock||j<-2)return;if(g.discard){if(j<0)return;g.hand.splice(j,1);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
+function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" >'+actor(u)+'<b class="stat atk">'+u.a+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
+function unitStamp(u){return u?[u.i,u.e,u.a,u.h,u.s,u.q,!!u.root,!!u.burn,!!(u.ice||u.iced||u.frozen)].join('|'):''}
+function board(){return range(27).map(k=>{let u=at(k);return '<button aria-label="Tile '+k+'" onclick="tile('+k+')" id="k'+k+'" class="cell '+(!row(k)?'off':k%9<2?'home':k%9>=7?'away':'')+(legal(k)?' lit':'')+'" '+(!row(k)?'disabled':'')+' data-pose="'+unitStamp(u)+'">'+(u?unitMarkup(u):'')+'</button>'}).join('')}
+function refreshTiles(){
+ const cells=$('board').children
+ for(let k=0;k<27;k++){
+  const cell=cells[k],u=at(k),stamp=unitStamp(u)
+  cell.classList.remove('cast-on','flash','aim')
+  cell.classList.toggle('lit',!!legal(k))
+  if(cell.dataset.pose===stamp)continue
+  cell.innerHTML=u?unitMarkup(u):''
+  cell.dataset.pose=stamp
+ }
+}
+function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):img(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
+function commanderSkillControl(){
+ const inactive=lock||g.power||g.mana<commanderMana||g.discard
+ const status=g.power?t('Used this round','本輪已使用'):g.mana<commanderMana?t('Not enough mana','法力不足'):select===-2?t('Select target','選擇目標'):t('Once per round','每輪一次')
+ return '<button type="button" class="commanderSkill'+(select===-2?' selected':'')+'" style="--commander-accent:'+commanderTones[g.hero]+'" aria-pressed="'+(select===-2)+'" onclick="choose(-2)" '+(inactive?'disabled':'')+'><div class="commanderSkillTop"><div class="commanderSeal skillSeal">'+commanderIcon(g.hero)+'</div><div class="commanderSkillLabel"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+(commandLevel(g.hero)?' · Lv.'+commandLevel(g.hero):'')+'</strong></div><span class="commanderCost"><i aria-hidden="true">◆</i><b>'+commanderMana+'</b><small>'+t('Mana','法力')+'</small></span></div><div class="commanderEffect"><small>'+t('Effect','效果')+'</small><p>'+commandDescription(g.hero)+'</p></div><div class="commanderStatus">'+status+'</div></button>'
+}
+function draw(note=''){const scroll=$('handRail')?.scrollLeft||0;let hint=note||(g.discard?t('Select a card to discard','選一張手牌丟棄'):select>=0?cardHint(g.hand[select]):select===-2?commandHint():intel())
+const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','',lock)+btn('?','help()','',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map((i,j)=>btn(img(i)+skillPips(i,grade(i))+'<span>'+stats[i][0]+'</span><div>'+N(i)+'</div><div>'+(troop(i)?compactStats(i):t('Spell','法術'))+'</div>','choose('+j+')','card '+rankClass(i)+(j===select?' sel':'')+(!g.discard&&stats[i][0]>g.mana?' unaffordable':''),lock)).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
+const arena=$('arena')
+if(arena && arena.battleState===g && arena.parentNode===app){
+ if(arena.lastTop!==topHTML){arena.querySelector('.top').innerHTML=topHTML;arena.lastTop=topHTML}
+ refreshTiles()
+ if(!lock||arena.lastHint!==hint){$('hint').innerHTML=hint;arena.lastHint=hint}
+ if(arena.lastBottom!==bottomHTML){
+ arena.lastBottom=bottomHTML
+ const fragment=document.createElement('template')
+ fragment.innerHTML=bottomHTML
+ const bottom=arena.querySelector('.bottom'),skill=bottom.querySelector('.commanderSkill'),nextSkill=fragment.content.querySelector('.commanderSkill')
+ skill.disabled=nextSkill.disabled
+ skill.className=nextSkill.className
+ skill.setAttribute('aria-pressed',nextSkill.getAttribute('aria-pressed'))
+ for(const selector of ['.mana','.commanderStatus'])bottom.querySelector(selector).textContent=fragment.content.querySelector(selector).textContent
+ bottom.querySelector('.handFrame').replaceWith(fragment.content.querySelector('.handFrame'))
+ bottom.lastElementChild.replaceWith(fragment.content.lastElementChild)
+ }
+ for(let side=0;side<2;side++){
+  const hp=$('hero'+side).querySelector('b'),label='♥ '+g.hp[side]
+  if(hp.textContent!==label)hp.textContent=label
+ }
+}else{
+ app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+sceneArt(g.i)+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
+ const mounted=$('arena');if(mounted)mounted.battleState=g
+};if($('handRail'))$('handRail').scrollLeft=scroll}
+function hurt(u,n){if(!g.units.includes(u))return;if(g.i===69&&g.round%2===0&&u.e&&select>=0)n=Math.max(0,n-2);if(u.first&&u.i===0&&n>0){n=Math.max(0,n-1);showAbility(u,'base')}u.first=false;n=rankIncoming(u,n);let x=Math.min(n,u.s),oldHP=u.h;u.s-=x;if(u.e&&x&&!u.s)inc('shields');u.h-=n-x;if(u.h<=0)fallen(u);else rankHurt(u,oldHP);effect('k'+u.k,'−'+(n-x));sound(180,.18,40)}
+async function tile(k){if(lock)return;let u=at(k);if(!legal(k)){if(u)$('hint').innerHTML=cardHint(u.i,u);return}
+ let i=select<0?-2:g.hand[select]
+ uiCue('place')
+ if(i===-2)dialogue.cue(g.hero,[1,2],4)
+ if(!troop(i)){lock=true;try{await cast(i===-2?[8,9,8,8,8,10,8,11,8,9,8,10][g.hero]:art[i]??i,k)}finally{lock=false}}
+ if(select>=0)g.hand.splice(select,1);else g.power=true
+ g.mana-=select<0?commanderMana:stats[i][0]
+ if(troop(i)){add(i,k,0);dialogue.soldier(i,0)}else {useMagic(i,k,u);if(i>=0&&grade(i)>0){let f=g.units.filter(x=>!x.e).sort((a,b)=>b.k%9-a.k%9)[0];if(f)f.s+=grade(i)}}
+select=-1;draw();effect('k'+k,'✦')}
+function result(win){
+ const checks=[win,win&&g.hp[0]>=12,win&&goal(g.i)[1](g.report)],stars=checks.filter(Boolean).length
+ if(g.finished)return;g.finished=true;const first=!p.stars[g.i],drops=win&&!g.test?campaignDrop(g.i,first):[]
+ const before=Object.fromEntries(['gold','xp'].map(k=>[k,p[k]||0]))
+ if(!g.test&&win){payout(first,g.i);p.stars[g.i]=Math.max(stars,p.stars[g.i]||0);save()}
+ const gained=Object.fromEntries(Object.keys(before).map(k=>[k,(p[k]||0)-before[k]]))
+ if(win&&!g.test&&first)gained.training=1
+ lock=false
+ dialogue.result(win)
+ if(!win){dialogue.fx(7);sound(240,.8,40);return strengthen()}
+ modal(victoryPanel(checks,drops,gained,first))
+ const box=$('box')
+ victoryCue()
+ checks.forEach((ok,i)=>{if(ok)setTimeout(()=>{if(box.isConnected)sound(780+i*180,.22,1460+i*230)},180+350*i)})
+}
+function victoryPanel(checks,drops,gained,first){
+ const n=checks.filter(Boolean).length
+ const loot=drops.length?'<div class="victoryGroup"><h3>'+t('Cards obtained','獲得卡牌')+'</h3><div class="drops victoryDrops">'+drops.map(({i,q})=>'<span class="q'+q+'">'+img(i)+'<div><small>'+tr(ranks[q])+'</small><strong>'+N(i)+'</strong></div></span>').join('')+'</div></div>':''
+ const kinds=[['gold','Gold','金幣','◈'],['xp','XP','經驗','✦'],['training','Training point','強化點數','✦']]
+ const rewards=kinds.filter(([k])=>gained[k]>0).map(([k,en,zh,mark])=>'<div class="victoryReward"><i aria-hidden="true">'+mark+'</i><span>'+t(en,zh)+'</span><b>+'+gained[k]+'</b></div>').join('')
+ return '<section class="victoryReport" aria-label="'+t('Battle results','戰鬥結果')+'"><header class="victoryHeader"><div class="victoryCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 51 13V34Q49 47 32 57 15 47 13 34V13Z" fill="#183c2d" stroke="#f7cf78" stroke-width="2"/><path d="m32 14 3.6 10.8H47L38 31.5 41.5 43 32 36 22.5 43 26 31.5 17 24.8h11.4Z" fill="#f9db88"/><path d="M7 16q-8 28 22 44M57 16q8 28-22 44" fill="none" stroke="#bc8e47" stroke-width="2"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Victory','勝利')+'</h2></div><div class="victoryScore"><b>'+n+' / 3</b><small>'+t('Stars','星數')+'</small></div></header>'+starRows(checks)+loot+(g.test?'<p class="victoryNotice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':rewards?'<div class="victoryGroup"><h3>'+t('Rewards earned','獲得獎勵')+'</h3><div class="victoryRewards">'+rewards+'</div></div>':'')+('<footer class="victoryActions">'+battleActions(true)+'</footer>')+'</section>'
+}
+function battleActions(win){
+ return btn(t('Campaign','戰役'),'map('+g.i+')')+btn(t('Retry','重試'),'start('+g.i+','+g.test+')','gold')+(win&&!g.test&&g.i<99?btn(t('Next','下一關'),'launch('+(g.i+1)+')','gold'):'')
+}
+function goalLabels(stage){return [t('Win the battle','贏得戰鬥'),t('Hero HP ≥ 12','英雄生命至少 12'),tr(goal(stage)[0])]}
+function starRows(checks){
+ const labels=goalLabels(checks?g.i:shownStage)
+ return '<div class="merit">'+labels.map((label,i)=>'<div><b style="--i:'+i+'" class="'+(checks&&checks[i]?'earned':'')+'">'+(!checks||checks[i]?'★':'☆')+'</b>'+label+'</div>').join('')+'</div>'
+}
+function starGuide(){
+ modal('<h2>'+t('Campaign stars','戰役星數')+'</h2>'+starRows()+'<p>'+t('Each goal awards one star on victory. Your best total per stage is saved.','勝利時每達成一項得一星，每關保留最高星數。')+'</p>'+btn(t('Close','關閉'),'closeBox()','gold'))
+}
+function defeatPanel(){
+ const ids=roster.filter(i=>p.deck[i]>0&&grade(i)>=0&&grade(i)<5).sort((a,b)=>grade(a)-grade(b)||stats[a][0]-stats[b][0])
+ const rows=ids.map(i=>{const q=grade(i),n=p.copies[i][q]||0;return '<li class="defeatUnit '+rankClass(i)+'"><div class="defeatPortrait">'+img(i)+'</div><div class="defeatUnitName"><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+' → '+tr(ranks[q+1])+'</small></div><div class="defeatLevel"><small>'+t('Copies','持有素材')+'</small><b>'+n+' / 10</b></div></li>'}).join('')
+ const list=ids.length?'<div class="defeatMaterials"><span>'+t('Fuse identical cards to unlock higher ranks and skills.','合成同名同品質卡牌，解鎖更高品質及技能。')+'</span></div><ul class="defeatRoster">'+rows+'</ul>':'<p class="defeatEmpty">'+t('Try a different deck or summon more cards.','嘗試調整牌組或召喚更多卡牌。')+'</p>'
+ return '<section class="defeatReport" aria-label="'+t('Defeat report','戰敗戰報')+'"><header class="defeatHeader"><div class="defeatCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 52 13V34Q50 47 32 58 14 47 12 34V13Z" fill="#4b2320" stroke="#d9b479" stroke-width="2"/><path d="m33 8-7 18 10 5-9 12 5 15" fill="none" stroke="#d1a773" stroke-width="2.2"/><path d="m15 20 8 9m18-6 8-9M19 42l7-6m13 7 8-6" stroke="#906b49" fill="none" stroke-width="1.7"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Defeat','戰敗')+'</h2></div><div class="defeatSeal"><small>'+t('Round','回合')+'</small><b>'+Math.min(25,g.round)+'</b></div></header>'+(g.test?'<p class="defeatPractice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':'')+'<div class="defeatHeading"><h3>'+t('Fusion recommendations','合成建議')+'</h3><span>'+ids.length+' '+t(ids.length===1?'card':'cards','種卡牌')+'</span></div>'+list+'<footer class="defeatActions">'+btn(t('Forge','鍛造'),'forge()','defeatForge')+battleActions(false)+'</footer></section>'
+}
+// The results screen is read-only; all upgrades stay in the Forge.
+function strengthen(){modal(defeatPanel())}
+
+
+
+
+
+async function end(){if(lock||g.discard)return;lock=true;select=-1;for(let e of [0,1]){let label=e?t('Enemy turn','敵方回合'):t('Advancing','我方推進');if(e){if(g.i===15&&g.round%2)for(let k of [8,17,26])if(!g.units.some(v=>v.e&&lane(v.k)===lane(k)))reinforce(0,k)
+if(g.i>=10){enemyPlayTurn()}else{let budget=Math.min(max(),g.i<3?2:7),count=g.round%(g.i<3?2:4)===0?0:g.i>=4&&g.round%3===0?2:1
+if(!g.i&&g.round!==1&&g.round<8)count=0;for(let j=0;j<count;j++){let choices=range(27).filter(k=>row(k)&&k%9===8&&!at(k));if(!choices.length)break;let target=choices.sort((a,b)=>g.units.filter(u=>!u.e&&lane(u.k)===lane(b)).length-g.units.filter(u=>!u.e&&lane(u.k)===lane(a)).length)[0];let targetId=({0:12,2:3,5:2,10:g.round%2?0:smith,12:g.round%2?1:2,20:4,22:g.round%2?3:lancer,32:g.round%2?6:4,35:g.round%2?smith:2})[g.i]
+if(g.i===2||g.i%10===1)target=choices.at(-1)
+ if(g.i>=40&&targetId==null)targetId=waveUnit(g.i,g.round,j)
+if([5,12,32].includes(g.i)&&choices.includes(g.i===12?26:17))target=g.i===12?26:17
+let i=[targetId??foes[g.i],foes[g.i],14,13,12].find(id=>stats[id][0]<=budget&&(id!==14||g.i>1));if(i===undefined)break;budget-=stats[i][0];add(i,target,1);if(!g.i&&g.round===1){const recruit=at(target);recruit.h=recruit.full=1}if(i===smith){let ally=g.units.find(x=>x.e&&x.k!==target);if(ally)ally.s+=2}}
+}if(g.i>=40&&g.i%10===4&&g.round%2===0)g.units.filter(x=>x.e).forEach(x=>x.s++);if(g.i===9&&g.round%2===0){let f=g.units.filter(u=>u.e).sort((a,b)=>a.k%9-b.k%9)[0];if(f){f.s+=2;dialogue.boss(1)}}}
+draw(label);await wait(300)
+for(let u of g.units.filter(x=>x.e===e).sort((a,b)=>lane(a.k)-lane(b.k)||(e?1:-1)*(a.k-b.k))){
+if(g.units.includes(u))rankActionStart(u);if(!g.units.includes(u)||u.ice||u.iced||u.frozen){u.frozen=Math.max(0,(+u.frozen||0)-1);continue}
+let dir=e?-1:1,target=()=>g.units.filter(v=>v.e!==e&&lane(v.k)===lane(u.k)&&(v.k-u.k)*dir>0).sort((a,b)=>(a.k-b.k)*dir)[0],dist=()=>target()?Math.abs(target().k-u.k):e?u.k%9+1:9-u.k%9,old=u.k
+for(let j=0;j<u.m+(u.i===3&&!target()?1:0)&&!u.root&&dist()>u.r&&!at(u.k+dir);j++){u.k+=dir;if((g.i===25||g.i>=40&&g.i%10===5)&&u.k%9===4){hurt(u,1);if(!g.units.includes(u))break}}
+if(!g.units.includes(u)){draw(label);continue}u.root=Math.max(0,(+u.root||0)-1);if(old!==u.k){await walk(old,u.k);rankMoved(u,Math.abs(u.k-old));draw(label)}
+if(dist()<=u.r&&(u.i!==6||old===u.k)){
+ let v=target(),amount=u.a+(Math.abs(u.k-old)>=2?((u.i===lancer?2:0)+(g.i===30&&g.round%3===0?1:0)):0)
+ const distance=dist();amount=rankAttackDamage(u,v,amount,Math.abs(u.k-old),distance);if(u.i===lancer&&Math.abs(u.k-old)>=2)showAbility(u,'base');if(!e)dialogue.soldier(u.i,1)
+ dialogue.fx(u.i===6?2:u.r>1?1:0)
+ await strike(u,v)
+ if(v){
+ const beforeHP=v.h,targetK=v.k;if(u.i===5&&v.s){if(v.e)inc('shields');v.s=0;showAbility(u,'base')}
+ hurt(v,amount)
+ if(v.counter&&amount)hurt(u,v.counter===true?2:v.counter)
+ if(u.i===bolt||tribes[u.i]===5){let rear=at(v.k+dir);if(rear&&rear.e!==u.e&&lane(rear.k)===lane(v.k)){hurt(rear,1);showAbility(u,'base')}}
+ rankAfterHit(u,v,distance,beforeHP,targetK)
+ }else heroHit(u,amount)
+ await wait(235);draw(label);if(g.hp[1-e]<=0)return result(!e)
+}
+if(u.i===4){let f=g.units.find(v=>v!==u&&v.e===e&&v.h<v.full&&lane(v.k)===lane(u.k));if(f){f.h=Math.min(f.full,f.h+2);effect('k'+f.k,'+');showAbility(u,'base');await wait(170)}}rankAfterAction(u);draw(label)}}
+bossTick();rankRoundEnd();g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++;if(u.burn)u.burn--});if(defend(g.i)&&g.round>=8)return result(true);if(++g.round>25)return result(false);g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false);lock=false;draw()}
+
+var rewardAudio=new Audio('victory.mp3')
+rewardAudio.preload='auto'
+function victoryCue(){
+ if(muted||document.hidden||!p.on||p.sfx===0)return
+ rewardAudio.currentTime=0
+ rewardAudio.volume=Math.min(1,(p.sfx??80)/100)
+ rewardAudio.play().catch(()=>sound(330,.6,880))
+}
+new MutationObserver(()=>{if(!document.querySelector('.merit .earned'))rewardAudio.pause()}).observe(app,{subtree:true,childList:true})
+
+window.syncAudio=silent=>{
+ if(silent){music.pause();ac?.suspend().catch(()=>{})}
+ else if(ac&&p.on&&!$("prologue"))play()
+}

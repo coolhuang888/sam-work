@@ -1,0 +1,369 @@
+/* Royal menu: five separate destinations, same hand-crafted gilded frames. */
+#app>#main button{height:min(5.8cqw,10.2cqh);margin:.22cqh 0}
+#app>#main .brand{margin-bottom:1cqh}
+@container(max-height:420px){#app>#main button{height:min(5.8cqw,9.9cqh);margin:.15cqh 0}}
+/* Ten chapter scenes, all with a distinct arena material and edge lighting. */
+#arena.battleChapter{background:linear-gradient(180deg,#08120fc9 0%,transparent 20%,#050b0a22 63%,#06100df0 100%),var(--battle-art) var(--scene-position,50%) center/cover no-repeat}
+.battleChapter{--stoneTint:#78915a;--floorShade:#233a20;--edge:#b1c985;--seam:#253826}
+.scene-2{--stoneTint:#b18c59;--floorShade:#523524;--edge:#e3b577;--seam:#6a4329}
+.scene-3{--stoneTint:#627a77;--floorShade:#152c2b;--edge:#a4bfb7;--seam:#283d3c}
+.scene-4{--stoneTint:#877977;--floorShade:#3d2828;--edge:#e5ad88;--seam:#4c3431}
+.scene-5{--stoneTint:#4c3733;--floorShade:#1b1718;--edge:#f19146;--seam:#bd4426;--vein:repeating-linear-gradient(147deg,transparent 0 13%,#f76b3233 13.3% 13.7%,transparent 14% 28%)}
+.scene-6{--stoneTint:#68405d;--floorShade:#26172e;--edge:#d98dd3;--seam:#8e376b;--vein:repeating-linear-gradient(27deg,transparent 0 26%,#e2499233 26.4% 27%,transparent 28% 47%)}
+.scene-7{--stoneTint:#8f8272;--floorShade:#3d3630;--edge:#d5a96c;--seam:#4c3f33;--vein:repeating-linear-gradient(90deg,transparent 0 23%,#ffd29926 23.4% 24%,transparent 24.4% 49%)}
+.scene-8{--stoneTint:#96bcd9;--floorShade:#335776;--edge:#c8ecff;--seam:#638eab;--vein:repeating-linear-gradient(136deg,transparent 0 18%,#efffff55 18.5% 19%,transparent 20% 40%)}
+.scene-9{--stoneTint:#dbd4b9;--floorShade:#827d74;--edge:#fff1bc;--seam:#b5a37e;--vein:repeating-linear-gradient(110deg,transparent 0 38%,#b8a47944 38.4% 39%,transparent 39.5% 58%)}
+.scene-10{--stoneTint:#372d36;--floorShade:#130e16;--edge:#ffbf65;--seam:#c45c25;--vein:repeating-linear-gradient(56deg,transparent 0 25%,#ff8b404d 25.5% 26.4%,transparent 27% 50%)}
+#arena.battleChapter #board{background:var(--vein,linear-gradient(transparent,transparent)),linear-gradient(145deg,var(--stoneTint),var(--floorShade)),url(stone.webp) center/100% 100%;background-blend-mode:screen,color,normal;box-shadow:0 0 0 .16em var(--floorShade),0 0 0 .23em var(--edge),0 0 0 .48em var(--floorShade),0 0 0 .56em var(--edge),0 .8em 1.1em #000c}
+#arena.battleChapter #board .cell{border-color:var(--seam);box-shadow:inset 0 0 .45em #0005,inset .045em .045em #ffffff55}
+#arena.battleChapter #board .lit{box-shadow:inset 0 0 1.2em #ffd952;outline:2px solid #ffe695}
+#arena.battleChapter #board .aim{box-shadow:inset 0 0 14px white;outline:3px solid white}
+#arena.battleChapter #board:before,#arena.battleChapter #board:after{background:radial-gradient(closest-side,var(--edge),var(--floorShade) 68%,transparent 74%) center top/1em 1em repeat-y}
+/* Scrollable hand. No card is compressed below readable size. */
+#arena .handFrame{width:63%;height:96%;display:flex;flex-direction:column;justify-content:center;min-width:0;gap:.15cqh}
+.handCaption{display:flex;justify-content:space-between;align-items:center;padding:0 2.3%;color:#e9cf8c;height:2.75cqh;font-size:clamp(8px,1.75cqh,15px);line-height:1;white-space:nowrap}
+.handCaption small{font-size:.88em;color:#c7bf9f}
+.handNav{flex:1;min-height:0;display:flex;align-items:center;gap:.25cqw}
+#arena #handRail{width:0;flex:1;height:100%;min-width:0;overflow-x:auto;overflow-y:hidden;justify-content:safe center;align-items:center;scrollbar-width:thin;scrollbar-color:#b69b62 #10221b;overscroll-behavior:contain;padding:.55cqh .4cqw .9cqh;touch-action:none}
+#arena #handRail>.card{flex:0 0 min(11.3cqw,16.5cqh);height:94%;max-width:none;min-width:0;transform:none}
+#arena #handRail>.card.sel{outline:2px solid #fff2ad;outline-offset:-2px;filter:brightness(1.2)}
+#arena #handRail>.card:not(:first-child){margin-left:-.45cqw}
+#arena #handRail>.card:hover,#arena #handRail>.card.sel{z-index:2}
+#app #arena .handArrow{flex:0 0 1.55cqw;min-width:12px;height:55%;padding:0;font-size:clamp(13px,3.5cqh,28px);border:1px solid #bda069;border-radius:.25em;box-shadow:none;background:linear-gradient(#324a36,#111b16);color:#ffeac1}
+@container(max-height:420px){#arena .handFrame{width:61.5%}#arena #handRail>.card{flex-basis:min(11.5cqw,17.6cqh)}.handCaption{height:2.5cqh}}
+/* Forge: gilded blacksmith's workbench and collection, no deck composition controls. */
+.forgeScreen{height:100%;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 76% 38%,#a2672644,transparent 58%),linear-gradient(#071410dd,#0a1715f4),url(stone.webp) center/cover;color:#f8e5b1;font-size:clamp(11px,2.35cqh,24px)}
+.forgeScreen>header{display:flex;align-items:center;justify-content:space-between;gap:1cqw;padding:1.1cqh 3cqw;border-bottom:1px solid #bf9b56;background:#071510f0;flex:0 0 auto;min-height:11cqh}
+.forgeScreen h2,.forgeScreen h3,.forgeScreen p{margin:0}
+.forgeScreen>header h2{font-size:1.55em;letter-spacing:.04em;color:#f4d68b;text-shadow:0 .1em .2em #000}
+.forgeScreen>header button{font-size:.82em;white-space:nowrap}
+.forgeFunds{font-size:.78em;white-space:nowrap}
+.forgeLayout{display:grid;grid-template-columns:minmax(0,29%) minmax(0,1fr);gap:1.6cqw;padding:1.5cqh 3cqw;flex:1;min-height:0}
+.forgeLayout>aside,.forgeWork{border:1px solid #aa8748;box-shadow:inset 0 0 0 2px #382c19,0 3px 12px #0008;background:#0b1c17df;min-height:0;min-width:0}
+.forgeLayout>aside{display:flex;flex-direction:column;padding:.6em}
+.forgeLayout>aside h3{font-size:.8em;padding:.2em .2em .7em;color:#e0c487}
+#forgeRoster{overflow:auto;flex:1;display:flex;flex-direction:column;gap:.32em;scrollbar-width:thin}
+#forgeRoster .forgeEntry{display:flex;text-align:left;align-items:center;padding:.25em;gap:.46em;border:1px solid var(--gem,#908769);box-shadow:none;background:#13251f;min-height:0;flex-shrink:0;width:100%;font-size:.83em}
+.forgeEntry.chosen{outline:1px solid #ffe3a0;background:linear-gradient(105deg,#584221,#243a28)!important}
+.forgeThumb{width:4em;height:3em;overflow:hidden;border:1px solid #bca66a;flex-shrink:0}
+.forgeThumb img,.forgeArt img{width:100%;height:100%;object-fit:cover}
+.forgeEntry strong,.forgeEntry small{display:block;line-height:1.25;overflow-wrap:anywhere}
+.forgeEntry small{color:var(--gem,#d5c399);font-size:.71em}
+.forgeWork{padding:.7em;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:.55em}
+.forgeHero{display:grid;grid-template-columns:minmax(0,22%) minmax(0,1fr);gap:.65em;align-items:center}
+.forgeArt{aspect-ratio:1.16;border:2px solid var(--gem,#cbb78e);box-shadow:0 0 10px var(--gem,#cbb78e);border-radius:.35em;overflow:hidden}
+.forgeHero h2{font-size:1.38em;color:#ffe9ae}
+.forgeHero p,.fusionPanel p{font-size:.76em;color:#d1c2a1;line-height:1.35;margin:.23em 0}
+.forgeRankList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.22em;margin-top:.35em}
+#app .forgeRank{display:flex;align-items:center;justify-content:space-between;gap:.22em;border:1px solid var(--gem,#b5b5aa);background:#0f231c;box-shadow:none;font-size:.69em;padding:.35em .45em;color:var(--gem,#eee)}
+.forgeRank i{font-style:normal}.forgeRank.chosen{outline:1px solid #ffe8af;background:#3e3826!important}
+.forgeUpgrade,.fusionConfirm,.fusionHeader{display:flex;align-items:center;justify-content:space-between;gap:.55em}
+.forgeUpgrade{border:1px solid #94733e;background:linear-gradient(90deg,#28341c,#15251b);padding:.45em .65em}
+.forgeUpgrade small,.fusionConfirm small{display:block;font-size:.72em;color:#cfc19d}
+.forgeUpgrade strong{font-size:1em}.forgeUpgrade button,.fusionConfirm button{font-size:.78em;padding:.55em .85em}
+.fusionPanel{border-top:1px solid #a9874c;padding-top:.52em}
+.fusionHeader h3{font-size:1em}.fusionHeader b{font-size:.76em;color:var(--gem,#f4d68b)}
+.fusionChoices{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.2em;margin:.45em 0}
+#app .fusionChoice{padding:.3em .1em;box-shadow:none;background:#142920;border:1px solid #927544;line-height:1.05;font-size:.8em;min-width:0}
+.fusionChoice b,.fusionChoice small{display:block}.fusionChoice small{font-size:.73em;color:#c7b37e;margin-top:.22em}
+#app .fusionChoice.chosen{border-color:#ffda75;background:linear-gradient(#6e4b1d,#263322);box-shadow:0 0 .5em #dcaa6666}
+.fusionConfirm strong,.fusionDialog strong{font-size:1.4em;color:#ffe3a0;font-variant-numeric:tabular-nums}
+.forgeWarning{color:#ffc887!important}
+.forgeOutcome{padding:.38em .55em;border:1px solid #62b98b;background:#174e35;color:#bfffd0;font-size:.8em}
+.forgeOutcome.failed{border-color:#bb725a;background:#45251e;color:#ffd0ac}
+.fusionDialog{text-align:center}.fusionDialog p{max-width:48ch}
+@container(max-height:440px){.forgeScreen{font-size:clamp(10px,2.4cqh,14px)}.forgeWork{padding:.45em;gap:.4em}.forgeHero{grid-template-columns:20% 1fr}.forgeLayout{gap:1cqw;padding:1cqh 2cqw}.forgeScreen>header{padding:.7cqh 2cqw}.forgeEntry{min-height:0}}
+/* Dealing and reveals: light leaks from the unrevealed high-rank card itself. */
+.dealtBack{animation-duration:.86s;animation-delay:calc(var(--order)*85ms)}
+.turning .gridFlip{animation-duration:1.4s}
+.dealtBack.charged{--backLight:#ff4641;--backCore:#ffd0b5;z-index:1}
+.dealtBack.charged.q5{--backLight:#ffcb35;--backCore:#ffffba;z-index:2}
+.dealtBack.charged .cardBack{border-color:var(--backCore);box-shadow:inset 0 0 1em var(--backLight),0 0 .9em .19em var(--backLight),0 0 1.65em .16em var(--backLight);animation:backCharge 1.65s ease-in-out infinite alternate}
+.dealtBack.charged::after{content:"";pointer-events:none;position:absolute;inset:-8%;border-radius:20%;background:radial-gradient(circle at 8% 17%,var(--backCore) 0 1.5%,transparent 3%),radial-gradient(circle at 91% 28%,var(--backCore) 0 1.2%,transparent 2.5%),radial-gradient(circle at 15% 85%,var(--backLight) 0 1.8%,transparent 3.1%),radial-gradient(circle at 87% 92%,var(--backCore) 0 1.1%,transparent 2%);filter:drop-shadow(0 0 .4em var(--backLight));animation:chargeMotes 2s ease-in-out infinite alternate}
+.gridReverse::after,.rareReverse::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:.45em;background:linear-gradient(120deg,transparent 19%,#fff6c659 37%,transparent 53%);background-size:300% 100%;mix-blend-mode:screen;animation:backSweep 3s infinite}
+.rareShow.q4 .rareReverse .cardBack{border-color:#ffac8a;box-shadow:0 0 1em #ff463d,inset 0 0 1em #e93e2d}
+.rareShow.q5 .rareReverse .cardBack{border-color:#fff5af;box-shadow:0 0 1.5em #ffcc35,inset 0 0 1em #ffcc35}
+.rareTurn{animation-duration:2s}
+.rareFlash{animation-delay:1.12s;animation-duration:1.2s}
+.rareTitle{animation-delay:1.6s}
+.rareSpark{animation-delay:calc(1.15s + var(--delay));animation-duration:2s}
+.q5 .rareSpark{animation-duration:2.8s}
+.goldWave,.redWave{animation-delay:1.1s;animation-duration:1.85s}.goldWave.second{animation-delay:1.65s}
+@keyframes backCharge{from{filter:brightness(.92)}to{filter:brightness(1.23)}}
+@keyframes chargeMotes{from{opacity:.4;transform:scale(.94)}to{opacity:1;transform:scale(1.12)}}
+@keyframes backSweep{from{background-position:120% 0}to{background-position:-120% 0}}
+@media(prefers-reduced-motion:reduce){.dealtBack.charged .cardBack,.dealtBack.charged::after,.gridReverse::after,.rareReverse::after{animation:none}}
+.forgePreview{display:flex;justify-content:center;align-items:center;gap:2.8cqw;min-height:13cqh;flex:1;padding:.45em;background:radial-gradient(ellipse at center,#e7b55718,transparent 65%);border-top:1px solid #7a6336}
+.forgePreviewCard{width:min(12cqw,17cqh);text-align:center;color:var(--gem,#ddd);font-size:.73em}
+.forgePreviewCard>div{height:min(12cqw,15cqh);border:2px solid var(--gem,#bbb);border-radius:.3em;overflow:hidden;box-shadow:0 0 .7em var(--gem,#777);background:#0e2119}
+.forgePreviewCard img{height:100%;width:100%;object-fit:cover}.forgePreviewCard small{display:block;margin-top:.3em}
+.forgePath{display:grid;text-align:center;color:#f4d895;line-height:1.1;place-items:center;text-shadow:0 0 .5em #e3ae54}
+.forgePath i{font-style:normal;color:#ffe4a0}.forgePath strong{font-family:Numeral,Georgia,serif}.forgePath span{font-size:1.5em}
+@container(max-height:440px){.forgePreview{flex:none;min-height:9cqh;padding:.2em}.forgePreviewCard>div{height:9cqh}.forgePreviewCard{width:10cqh}}
+
+
+/* A missing/decoding scene may never reveal the home illustration underneath. */
+#app:has(> .atlas),#app:has(> #arena),#app:has(> .boss){background:#0c1513}
+#app>.atlas,#app>#arena.battleChapter,#app>.boss{background-color:#0c1513}
+.sceneNotice{position:absolute;bottom:2cqh;left:50%;transform:translateX(-50%);z-index:400;pointer-events:none;padding:.5em 1.3em;border:1px solid #a98951;border-radius:.4em;background:#091411f4;color:#f2dca5;font-size:clamp(12px,2.2cqh,21px);box-shadow:0 4px 18px #0009;white-space:nowrap;animation:sceneNoticeIn .18s .18s both}
+@keyframes sceneNoticeIn{from{opacity:0}to{opacity:1}}
+
+/* Rank ability dossier: rank, unlock state, and exact effect. */
+.skillTree{min-width:0;display:grid;gap:.55cqh;margin:.6cqh 0;color:#efdfb1}
+.skillTreeHead{display:flex;align-items:center;justify-content:space-between;gap:.5em;font-size:clamp(10px,1.9cqh,18px)}
+.skillTreeHead b{font-size:.85em;color:#c8b773}
+.skillNodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55cqh}
+.skillNode{min-width:0;min-height:7.1cqh;padding:.45cqh .3cqw!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:.15cqh;border:1px solid var(--gem,#b8a66b)!important;background:linear-gradient(145deg,#1c2c2c,#091515)!important;box-shadow:none!important;line-height:1.15;text-align:center;color:#efdca7!important;border-radius:5px!important}
+.skillNode i{font-style:normal;color:var(--gem,#e8ca78);font-size:2.1cqh}
+.skillNode strong{font-size:clamp(9px,1.65cqh,15px);overflow-wrap:anywhere}
+.skillNode small{font-size:clamp(8px,1.3cqh,12px);color:#a9b6ae}
+.skillNode.locked{background:#0b1718!important;opacity:.67}
+.skillNode.selected,.skillNode.chosen,.skillNode[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 1px var(--gem,#ffdc7b),inset 0 0 15px #b6a26522!important}
+.skillExplanation{border:1px solid var(--gem,#b6a265);background:#101e1e;border-radius:5px;padding:.7cqh .7cqw;min-width:0}
+.skillExplanation>div{display:flex;align-items:center;gap:.5cqw;flex-wrap:wrap}
+.skillExplanation i{color:var(--gem,#e8ca78);font-style:normal}
+.skillExplanation strong{font-size:clamp(10px,2cqh,18px);color:#f6e6bd}
+.skillExplanation small{font-size:clamp(8px,1.45cqh,13px);color:#babeac}
+.skillExplanation p,.forgeSkillPreview p{margin:.35cqh 0;line-height:1.35;color:#ddd9c9;font-size:clamp(10px,1.8cqh,16px)}
+.skillStatus{color:var(--gem,#d4c07a)!important}
+.skillPips{position:absolute;top:.35cqh;right:.35cqh;background:#071719ed;color:#f3e5b5;border:1px solid var(--gem,#d5ba72);border-radius:4px;padding:.1cqh .35cqh;font-size:clamp(9px,1.65cqh,15px);font-style:normal;line-height:1.25;z-index:3;pointer-events:none}
+.skillPips i{position:static!important;font-style:normal;color:var(--gem,#d5ba72);margin-left:.15em;background:none!important;border:0!important;font-size:inherit!important}
+.folio .art{position:relative}
+.forgeSkillPreview{display:flex;align-items:center;justify-content:space-between;gap:1cqw;background:#0e2020;border:1px solid #b09b5b70;padding:.8cqh .8cqw;border-radius:5px;margin:.65cqh 0}
+.forgeSkillPreview>div{display:grid;gap:.35cqh;min-width:0}
+.forgeSkillPreview small{color:#b9bbab;font-size:1.6cqh}
+.forgeSkillPreview strong{color:#f1d98b;font-size:2cqh}
+.forgeSkillPreview button{flex-shrink:0}
+#box .panel:has(.skillModal){width:min(84cqw,760px);max-height:92cqh;overflow:auto}
+.skillModal{display:grid;gap:1cqh;min-width:0}
+.skillModal header{display:flex;align-items:center;gap:1cqw;text-align:left}
+.skillModal header h2{margin:.2cqh 0;font-size:3cqh}
+.skillModal header button{margin-left:auto}
+.skillModalArt{width:8cqh;height:8cqh;border:1px solid #b7a66e;border-radius:5px;overflow:hidden;flex-shrink:0}
+.skillModalArt img{width:100%;height:100%;object-fit:cover}
+.battleSkillButton{font-size:inherit!important;line-height:1.2!important;padding:.25cqh .5cqw!important;min-height:0!important;white-space:normal!important;text-align:left;max-width:100%;color:#f5dda0!important}
+.unitRank{position:absolute;top:2%;right:0;z-index:6;pointer-events:none;border:1px solid var(--gem,#b3b0a6);color:var(--gem,#e8dbaa);background:#081519e8;font-size:clamp(8px,1.65cqh,14px);font-style:normal;padding:0 .25em;border-radius:3px;text-shadow:0 1px 2px #000}
+.skillFloat{height:auto!important;z-index:47!important;display:grid;place-items:center;white-space:nowrap;color:var(--gem,#ffe3a1);text-shadow:0 1px 3px black,0 0 5px black;font-weight:bold;font-size:clamp(9px,1.8cqh,17px);text-align:center;pointer-events:none;filter:drop-shadow(0 0 4px #02090b)}
+.refundMaterials{display:flex;gap:2cqw;justify-content:center;padding:1cqh;color:#f4d886;font-size:2.5cqh}
+.skillNode.sealed{background:#0b1718!important;opacity:.65}
+.skillNode.current{opacity:1}
+.skillNode>span{display:grid;gap:.2cqh;min-width:0;text-align:center;line-height:1.18}
+.skillNode.q0,.skillExplanation.q0,.unitRank.q0,.skillFloat.q0,.enemyRankBrief .q0{--gem:#c4c9cf}
+.skillNode.q1,.skillExplanation.q1,.unitRank.q1,.skillFloat.q1,.enemyRankBrief .q1{--gem:#5ded96}
+.skillNode.q2,.skillExplanation.q2,.unitRank.q2,.skillFloat.q2,.enemyRankBrief .q2{--gem:#5cbaff}
+.skillNode.q3,.skillExplanation.q3,.unitRank.q3,.skillFloat.q3,.enemyRankBrief .q3{--gem:#cf8aff}
+.skillNode.q4,.skillExplanation.q4,.unitRank.q4,.skillFloat.q4,.enemyRankBrief .q4{--gem:#ff5256}
+.skillNode.q5,.skillExplanation.q5,.unitRank.q5,.skillFloat.q5,.enemyRankBrief .q5{--gem:#ffce38}
+.enemyRankBrief b{color:var(--gem,#e8dbaa)}
+
+/* Summon show: a single measured build-up followed by individual card reveals. */
+.revealHall.phase-ritual{background:radial-gradient(ellipse at 50% 45%,#241b46,#060e12 77%),url(study.webp) center/cover}
+.drawRitual{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#6f46b440,transparent 60%)}
+.drawRitual>*{position:absolute;pointer-events:none}
+.drawVortex{inset:-60%;background:repeating-conic-gradient(from 15deg,transparent 0deg 16deg,#cbb1ff55 19deg,transparent 22deg 37deg);mask-image:radial-gradient(circle,#000 2%,#0008 13%,transparent 42%);animation:ritualVortex 3.6s ease-in both;mix-blend-mode:screen}
+.drawLightPillar{left:44%;top:-10%;height:110%;width:12%;background:linear-gradient(90deg,transparent,#c8b8ff80,#f8e8ffb0,#bfa0ff80,transparent);filter:blur(10px);animation:ritualPillar 3.6s both;mix-blend-mode:screen}
+.drawCircle,.drawRunes,.drawGeometry,.drawRing{top:51%;left:50%;width:54cqh;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #ddc6ff;box-shadow:0 0 1.2cqh #ad78ff,inset 0 0 1.5cqh #b190ff75}
+.drawCircle.outer{width:63cqh;border:2px solid #f3d596;outline:1px dashed #e2b9ff;outline-offset:-1.4cqh;animation:ritualCircle 3.6s ease-in both}
+.drawCircle.inner{width:45cqh;border:1px dashed #b69dff;animation:ritualCircle 3.6s reverse both}
+.drawRunes{width:59cqh;border:0;box-shadow:none;animation:ritualCircle 3.6s ease-in both}
+.drawRunes i{position:absolute;inset:0;display:grid;justify-items:center;align-items:start;transform:rotate(var(--arc));font-style:normal;font-size:2.8cqh;color:#fff0c9;text-shadow:0 0 1cqh #a57dfc}
+.drawGeometry{border:0;box-shadow:none;animation:ritualCircle 3.6s ease-in both}
+.drawGeometry i{position:absolute;inset:15%;border:1px solid #e7bbff80;transform:rotate(45deg);box-shadow:0 0 .7cqh #aa80ff55}
+.drawGeometry i:nth-child(2){transform:rotate(75deg)}.drawGeometry i:nth-child(3){transform:rotate(15deg)}
+.drawMage{inset:-1% 22% -6%;z-index:2;display:flex;justify-content:center;align-items:center;filter:drop-shadow(0 0 1.4cqh #d6bbff90);animation:ritualMageRise 3.6s ease-out both}
+.drawMage img{width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(#000 0 85%,transparent)}
+.drawGround{left:25%;right:25%;bottom:6%;height:12%;border-radius:50%;background:radial-gradient(ellipse,#fff2b970,#b68ae03d 38%,transparent 70%);border:1px solid #d8a4eb8c;transform:perspective(12cqh) rotateX(46deg);box-shadow:0 0 3cqh #c1a0ff66}
+.drawCore{left:50%;top:55%;z-index:3;width:12cqh;height:12cqh;display:grid;place-items:center;transform:translate(-50%,-50%);color:#fff8db;text-shadow:0 0 1cqh white,0 0 4cqh #b781ff;font-size:7cqh;animation:ritualCore 3.6s both}
+.drawParticles{inset:0;z-index:4}.drawParticles i{position:absolute;left:50%;top:51%;width:var(--dot);height:var(--dot);border-radius:50%;background:#fff7dc;box-shadow:0 0 8px 3px #bc99ff;animation:ritualParticle 2.4s var(--delay) ease-out both}
+.drawRing{width:18cqh;border:2px solid #ffedc4;box-shadow:0 0 3cqh #bd72ff;z-index:4;animation:ritualRing 1.05s 2.35s both}
+.drawBloom{inset:0;background:radial-gradient(ellipse at center,#fffbe9,#d4b3ffb0 22%,transparent 68%);mix-blend-mode:screen;z-index:5;animation:ritualBloom 1.05s 2.5s both}
+.drawBacks{cursor:default}.dealtBack{animation-duration:.55s;animation-delay:calc(var(--order)*48ms)}
+.turning .dealtBack .gridFlip{animation:none;transform:rotateY(0deg)}
+.turning .dealtBack.is-open .gridFlip{transform:rotateY(180deg)}
+.turning .dealtBack.is-turning .gridFlip{animation:gridTurn .36s cubic-bezier(.35,.08,.24,1) both}
+.turning .dealtBack.is-turning .gridFront .prizeCard::after{animation:gleam .26s .10s both}
+.dealtBack.is-open.charged .gridFront .prizeCard,.stableResult .prizeCard.q4,.stableResult .prizeCard.q5{box-shadow:inset 0 0 .75em var(--gem),0 0 .8em var(--gem),0 0 1.3em color-mix(in srgb,var(--gem),transparent 40%)}
+.dealtBack.is-open.charged::after{display:none}
+.crimsonBeams{position:absolute;left:50%;top:56%;width:110cqh;height:110cqh;pointer-events:none;background:repeating-conic-gradient(transparent 0deg 26deg,#ff4b4a 29deg,transparent 32deg 53deg);mask-image:radial-gradient(circle,#000 3%,#000a 20%,transparent 59%);mix-blend-mode:screen;animation:crimsonBeam 4s .38s both}
+.mythicCrown{position:absolute;top:3%;left:50%;font-size:13cqh;line-height:1;color:#fff5b1;text-shadow:0 0 3cqh #ffcb36;transform:translateX(-50%);opacity:.3;animation:mythicMark 4.8s .75s both;pointer-events:none}
+.rareShow.q4 .rareAura{animation-duration:3.8s}.rareShow.q4 .rareFront{box-shadow:0 0 1.2em #ffada4,0 0 2.5em #ff3737,0 0 4em #971528}
+.rareShow.q5 .rareAura{animation-duration:5s}.rareShow.q5 .rareFront{box-shadow:0 0 1.1em #fffbd3,0 0 2.4em #ffbc2f,0 0 4.6em #e7a72c}
+@keyframes ritualVortex{0%{opacity:0;transform:rotate(0) scale(.55)}55%{opacity:.62}82%{opacity:.9;transform:rotate(115deg) scale(.88)}100%{opacity:0;transform:rotate(160deg) scale(1.3)}}
+@keyframes ritualPillar{0%,18%{opacity:0;transform:scaleX(.15)}72%{opacity:.85;transform:scaleX(1)}100%{opacity:0;transform:scaleX(2)}}
+@keyframes ritualCircle{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-30deg)}25%{opacity:.8}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(100deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4) rotate(140deg)}}
+@keyframes ritualMageRise{0%{opacity:0;transform:translateY(5cqh) scale(.82)}25%{opacity:1}77%{opacity:1;transform:translateY(-1cqh) scale(1.05)}100%{opacity:0;transform:scale(1.14)}}
+@keyframes ritualCore{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}60%{opacity:.9;transform:translate(-50%,-50%) scale(1.05) rotate(90deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.7) rotate(140deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(180deg)}}
+@keyframes ritualParticle{0%{opacity:0;transform:rotate(var(--arc)) translateX(var(--reach)) scale(.4)}25%{opacity:1}85%{opacity:1;transform:rotate(var(--arc)) translateX(3cqh) scale(.6)}100%{opacity:0;transform:rotate(var(--arc)) translateX(0) scale(.15)}}
+@keyframes ritualRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}20%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(5)}}
+@keyframes ritualBloom{0%,100%{opacity:0}30%{opacity:.78}70%{opacity:.3}}
+@keyframes crimsonBeam{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-20deg)}24%{opacity:.75}100%{opacity:.18;transform:translate(-50%,-50%) scale(1.15) rotate(30deg)}}
+@keyframes mythicMark{0%{opacity:0;transform:translateX(-50%) scale(.5)}20%{opacity:.68}100%{opacity:.18;transform:translateX(-50%) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.drawVortex,.drawParticles,.drawRing,.drawBloom,.drawLightPillar,.crimsonBeams,.mythicCrown{display:none}.drawMage,.drawCircle,.drawRunes,.drawGeometry,.drawCore{animation:none}.drawCircle,.drawRunes,.drawGeometry{opacity:.5}.turning .dealtBack.is-turning .gridFlip{animation:none;transform:rotateY(180deg)}}
+
+/* Fusion-only workbench; the selected source and result are equal-sized. */
+.fusionOnly{gap:.7em;overscroll-behavior:contain}
+.forgeSelector{display:grid;gap:.3em}.forgeSelector h2{font-size:1.1em;color:#ffe8ae}
+.forgeSelector .forgeRankList{grid-template-columns:repeat(6,minmax(0,1fr));margin:0}
+.fusionCompare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,1fr);gap:.6em;align-items:center;padding:.65em;border:1px solid #b5945b70;background:radial-gradient(ellipse at center,#78602823,#101f1b 75%);border-radius:.35em;flex-shrink:0}
+.compareCard{display:grid;justify-items:center;gap:.24em;min-width:0;text-align:center;color:var(--gem,#ddd)}
+.compareCard>small{color:#d6cbb0;font-size:.68em}.compareCard>strong{font-size:.82em}
+.compareArt{width:min(100%,26cqh);aspect-ratio:1;overflow:hidden;border:2px ridge var(--gem,#ccc);border-radius:.4em;background:#0b1815;box-shadow:0 0 .62em color-mix(in srgb,var(--gem),transparent 33%)}
+.compareArt img{width:100%;height:100%;object-fit:contain}
+.compareStats{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:.25em .45em;font-size:.68em;color:#ddd4b8}.compareStats b{color:#fff0c2}
+.compareMiddle{display:grid;justify-items:center;gap:.15em;min-width:0;color:#f5d07b}.compareMiddle>i{font-style:normal;font-size:1.28em;text-shadow:0 0 .8em #f8bc44}.compareMiddle>span{font-size:1.4em;line-height:1}
+.compareDeltas{width:100%;display:grid;gap:.25em}.compareDeltas>div{display:grid;grid-template-columns:1fr auto;gap:.12em .3em;align-items:center;border-bottom:1px solid #b99c5c55;padding:.22em;font-size:.71em}.compareDeltas small{grid-column:1/-1;color:#c7c0a7}.compareDeltas b{font-variant-numeric:tabular-nums;color:#fff3c9;white-space:nowrap}.compareDeltas em{font-style:normal;font-weight:bold}.compareDeltas .gain{color:#78eba7}.compareDeltas .same{color:#9d9d92}
+.compareUnlock{grid-column:1/-1;display:flex;align-items:center;gap:.65em;padding:.5em;border:1px solid var(--gem,#b69c62);background:#0b1a18;border-radius:.3em;min-width:0}
+.compareUnlock div{flex:1;min-width:0}.compareUnlock small{font-size:.68em;color:#bdc1ac;display:block}.compareUnlock strong{color:var(--gem,#ffe3a6);font-size:.9em}.compareUnlock p{font-size:.72em;color:#dad4c1;margin:.15em 0;line-height:1.3}.compareUnlock button{flex:0 0 auto;font-size:.71em}
+.fusionOnly .fusionChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em}
+#app .fusionOnly .fusionChoice{padding:.5em .22em;white-space:normal;font-weight:650;font-size:.75em;line-height:1.15}
+.fusionOnly .fusionConfirm{background:linear-gradient(90deg,#283c25,#13251d);border:1px solid #b49560;padding:.6em .75em;border-radius:.35em}
+.fusionOnly .fusionConfirm button{min-width:35%}
+.maxCompare{grid-template-columns:1fr 1fr}
+@container(max-height:480px){.forgeSelector .forgeRankList{grid-template-columns:repeat(3,minmax(0,1fr))}.fusionCompare{gap:.4em;padding:.4em}.compareArt{width:min(100%,23cqh)}.compareDeltas>div{font-size:.76em}.compareUnlock{padding:.35em}.fusionOnly .fusionChoice{min-height:6cqh}}
+
+@container(min-height:481px){
+ .fusionOnly .compareArt{width:min(100%,21cqh)}
+ .fusionOnly .fusionCompare{padding:.5em;gap:.4em}
+ .fusionOnly .fusionChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .fusionOnly .compareUnlock{padding:.4em}
+}
+
+/* Cards converge from ten distinct paths, settling exactly in their reveal slots. */
+.revealHall{position:relative}
+.revealHall footer.revealControls{justify-content:flex-end;align-items:center;padding-inline:2cqw;gap:0}
+.revealHall footer .skipReveal{font-size:clamp(11px,1.9cqh,20px);min-width:0;min-height:0;padding:.55em 1.05em;white-space:nowrap;width:auto;z-index:12}
+.revealHall.phase-special{grid-template-rows:14% 69% 17%}.revealHall.phase-special footer.revealControls{z-index:20}
+.phase-backs .dealtBack{animation:cardFlight .66s cubic-bezier(.18,.73,.22,1) calc(var(--order)*35ms) both;will-change:transform,opacity}
+@keyframes cardFlight{
+ 0%{opacity:0;transform:translate(var(--fly-x),var(--fly-y)) rotate(var(--fly-angle)) scale(.68)}
+ 22%{opacity:1}
+ 84%{opacity:1;transform:translate(0,0) rotate(0) scale(1.025)}
+ 100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.phase-backs .dealtBack{animation:none;transform:none;opacity:1;will-change:auto}}
+
+/* Rare cards reveal in their original slot BEFORE the celebratory close-up. */
+.turning .dealtBack.charged.is-turning .gridFlip{animation-duration:.52s}
+.dealtBack.charged:not(.is-open) .cardBack{box-shadow:inset 0 0 1.2em var(--backLight),0 0 .8em .25em var(--backLight),0 0 1.7em .37em var(--backLight),0 0 2.5em .12em var(--backLight)}
+.revealedRare{position:absolute;inset:14% 0 17%;z-index:10;background:radial-gradient(ellipse at 50% 58%,#561923e6,#060a10f5 72%);grid-template-rows:15% minmax(0,1fr)}
+.revealedRare.q5{background:radial-gradient(ellipse at 50% 58%,#5d4016f5,#060a10f5 74%)}
+.revealedRare .rareTurn.alreadyRevealed{animation:rareArrival .36s cubic-bezier(.18,.76,.25,1) both;transform:rotateY(180deg)}
+.revealedRare .rareTitle{animation-delay:.08s}
+.revealedRare .rareFlash{animation-delay:0s;animation-duration:.65s}
+.revealedRare .rareAura,.revealedRare .rareRays,.revealedRare .goldBeams,.revealedRare .goldSeal,.revealedRare .crimsonBeams{animation-delay:.08s}
+.revealedRare .rareSpark{animation-delay:calc(.12s + var(--delay))}
+.revealedRare .rareFront .prizeCard::after{animation-delay:.2s}
+.revealedRare .goldWave,.revealedRare .redWave{animation-delay:.12s}
+.revealedRare .goldWave.second{animation-delay:.65s}
+@keyframes rareArrival{from{opacity:.28;transform:rotateY(180deg) scale(.72)}to{opacity:1;transform:rotateY(180deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.revealedRare .rareTurn.alreadyRevealed{animation:none;transform:rotateY(180deg)}.turning .dealtBack.charged.is-turning .gridFlip{animation:none}}
+
+/* The crystal foretells only the highest rank, never the identity or slot. */
+.drawRitual.ritual-legendary{
+ --ritual-hot:#ff363c;--ritual-bright:#ffc3a4;--ritual-white:#fff2da;--ritual-rgb:255,58,53;
+}
+.drawRitual.ritual-mythic{
+ --ritual-hot:#ffca35;--ritual-bright:#ffe48a;--ritual-white:#fffde3;--ritual-rgb:255,196,44;
+}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawCore{
+ color:var(--ritual-bright);text-shadow:0 0 .35cqh var(--ritual-white),0 0 1.6cqh var(--ritual-hot),0 0 4.5cqh var(--ritual-hot);
+}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawCore::before{
+ content:"";position:absolute;inset:-85%;border-radius:50%;
+ background:radial-gradient(circle,rgba(var(--ritual-rgb),.58) 0%,rgba(var(--ritual-rgb),.28) 30%,transparent 68%);
+ pointer-events:none;
+}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawCore span{position:relative;filter:drop-shadow(0 0 .65cqh var(--ritual-hot))}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawLightPillar{background:linear-gradient(90deg,transparent,rgba(var(--ritual-rgb),.42),var(--ritual-white),rgba(var(--ritual-rgb),.42),transparent)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawVortex{background:repeating-conic-gradient(from 15deg,transparent 0deg 16deg,rgba(var(--ritual-rgb),.42) 19deg,transparent 22deg 37deg)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawCircle{border-color:var(--ritual-bright);outline-color:var(--ritual-hot);box-shadow:0 0 1.4cqh rgba(var(--ritual-rgb),.62),inset 0 0 1.2cqh rgba(var(--ritual-rgb),.32)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawGeometry i{border-color:rgba(var(--ritual-rgb),.65);box-shadow:0 0 .7cqh rgba(var(--ritual-rgb),.4)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawRunes i{color:var(--ritual-bright);text-shadow:0 0 1cqh var(--ritual-hot)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawParticles i{background:var(--ritual-white);box-shadow:0 0 8px 3px var(--ritual-hot)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawRing{border-color:var(--ritual-bright);box-shadow:0 0 3cqh var(--ritual-hot)}
+.drawRitual:is(.ritual-legendary,.ritual-mythic) .drawBloom{background:radial-gradient(ellipse at center,var(--ritual-white),rgba(var(--ritual-rgb),.63) 22%,transparent 68%)}
+.drawRitual.ritual-mythic .drawCore span{filter:drop-shadow(0 0 1cqh #fff2a2) drop-shadow(0 0 1.8cqh #ffaf16)}
+
+/* Forge controls: keep nine equal material options, and keep the confirmation
+   alongside the comparison in short landscape viewports rather than below the fold. */
+.forgeScreen>header{display:grid;grid-template-columns:1fr minmax(0,2.1fr) 1fr auto;gap:1cqw;align-items:center}
+.forgeScreen>header>h2{text-align:center;justify-self:center;white-space:nowrap}
+.forgeScreen>header>button:first-child{justify-self:start}
+.forgeScreen>header>.forgeFunds{text-align:right}
+.fusionOnly>.forgeSelector,.fusionOnly>.forgeOutcome,.fusionOnly>.fusionCompare,.fusionOnly>.fusionPanel{flex:0 0 auto;min-width:0}
+.fusionOnly .fusionChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
+#app .fusionOnly .fusionChoice{display:flex;align-items:center;justify-content:center;min-width:0;min-height:2.45em;width:100%;margin:0;padding:.44em .22em;white-space:nowrap;letter-spacing:normal;line-height:1.15;font-size:.85em}
+.fusionOnly .fusionConfirm{gap:.4em;min-width:0}
+.fusionOnly .fusionConfirm>div{min-width:0;flex:1}
+.fusionOnly .fusionConfirm button{flex:0 0 auto;min-width:0;white-space:normal;margin:0}
+.fusionOnly .fusionHeader{min-width:0;align-items:baseline}
+.fusionOnly .fusionHeader b{white-space:nowrap}
+@container(max-height:480px){
+ .forgeScreen{font-size:clamp(11px,3.05cqh,15px)}
+ .forgeLayout{grid-template-columns:minmax(0,23%) minmax(0,1fr)}
+ .forgeWork.fusionOnly{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;align-items:start;gap:.48em;padding:.45em}
+ .fusionOnly>.forgeSelector,.fusionOnly>.forgeOutcome{grid-column:1/-1}
+ .forgeSelector .forgeRankList{grid-template-columns:repeat(6,minmax(0,1fr));gap:.25em}
+ #app .forgeSelector .forgeRank{padding:.35em .28em;font-size:.67em;min-width:0;gap:.12em;white-space:nowrap}
+ .fusionOnly>.fusionCompare{grid-column:1;grid-template-columns:minmax(0,1fr) minmax(0,.63fr) minmax(0,1fr);gap:.32em;padding:.38em}
+ .fusionOnly>.fusionPanel{grid-column:2;border:1px solid #987743;border-radius:.42em;padding:.5em;background:linear-gradient(145deg,#22382c,#0b1c17)}
+ .fusionOnly .compareArt{width:min(100%,19cqh)}
+ .fusionOnly .compareCard>small,.fusionOnly .compareCard>strong{font-size:.7em;white-space:normal}
+ .fusionOnly .compareStats{font-size:.7em;gap:.16em .35em}
+ .fusionOnly .compareDeltas>div{font-size:.68em;padding:.16em .1em;gap:.12em}
+ .fusionOnly .compareDeltas b{white-space:nowrap}
+ .fusionOnly .compareUnlock{flex-wrap:wrap;padding:.35em;gap:.3em}
+ .fusionOnly .compareUnlock>div{flex-basis:100%;font-size:1em}
+ .fusionOnly .compareUnlock button{margin:0;padding:.35em .6em;justify-self:end}
+ .fusionOnly .fusionHeader h3{font-size:.84em}
+ .fusionOnly .fusionHeader b{font-size:.7em}
+ .fusionOnly .fusionChoices{gap:.26em;margin:.4em 0}
+ #app .fusionOnly .fusionChoice{font-size:clamp(8.5px,.78em,12px);min-height:2.65em;padding:.28em .15em}
+ .fusionOnly .fusionConfirm{padding:.42em;flex-wrap:wrap}
+ .fusionOnly .fusionConfirm>div{flex:1;min-width:0}
+ .fusionOnly .fusionConfirm small{font-size:.68em}
+ .fusionOnly .fusionConfirm button{font-size:.76em;padding:.44em .6em}
+ .fusionOnly .fusionPanel p{font-size:.76em;line-height:1.35;margin:.4em 0 0;overflow-wrap:anywhere}
+ .fusionOnly>.maxCompare{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+@container(max-width:650px){
+ #app .forgeSelector .forgeRank{font-size:.65em;flex-wrap:wrap;justify-content:center}
+ .forgeSelector .forgeRankList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .forgeWork.fusionOnly{grid-template-columns:minmax(0,1fr)}
+ .fusionOnly>.fusionCompare,.fusionOnly>.fusionPanel{grid-column:1/-1}
+ .fusionOnly>.fusionCompare{grid-template-columns:minmax(0,1fr) minmax(0,.65fr) minmax(0,1fr)}
+ .fusionOnly .fusionChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .fusionOnly .fusionChoice{font-size:.88em}
+}
+@container(min-width:651px) and (max-height:480px){
+ .forgeScreen>header h2{font-size:1.75em}
+ .fusionOnly .fusionHeader h3{font-size:.95em}
+ #app .fusionOnly .fusionChoice{font-size:clamp(10px,1em,13px);min-height:2.65em}
+ .fusionOnly .compareArt{width:min(100%,21cqh)}
+ .fusionOnly .compareCard>small,.fusionOnly .compareCard>strong,.fusionOnly .compareStats{font-size:.79em}
+ .fusionOnly .compareDeltas>div{font-size:.76em}
+ .fusionOnly .compareUnlock small,.fusionOnly .compareUnlock p{font-size:.78em}
+ .fusionOnly .fusionConfirm small,.fusionOnly .fusionPanel p{font-size:.8em}
+}
+@container(min-height:481px){
+ .forgeWork.fusionOnly{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-content:start;align-items:start;gap:.65em}
+ .fusionOnly>.forgeSelector,.fusionOnly>.forgeOutcome{grid-column:1/-1}
+ .fusionOnly>.fusionCompare{grid-column:1;grid-template-columns:minmax(0,1fr) minmax(0,.63fr) minmax(0,1fr);gap:.35em;padding:.5em}
+ .fusionOnly>.fusionPanel{grid-column:2;border:1px solid #987743;border-radius:.42em;padding:.55em;background:linear-gradient(145deg,#22382c,#0b1c17)}
+ .fusionOnly .compareArt{width:min(100%,22cqh)}
+ .fusionOnly .compareCard>small,.fusionOnly .compareCard>strong{font-size:.76em}
+ .fusionOnly .compareDeltas>div{font-size:.72em;padding:.18em .1em}
+ .fusionOnly .fusionHeader h3{font-size:.88em;line-height:1.35}
+ .fusionOnly .fusionHeader b{font-size:.72em}
+ .fusionOnly .fusionChoices{gap:.32em}
+ #app .fusionOnly .fusionChoice{font-size:clamp(10px,.78em,18px);min-height:2.75em;white-space:normal}
+ .fusionOnly .fusionConfirm{flex-wrap:wrap;padding:.5em}
+ .fusionOnly .fusionConfirm button{font-size:.73em;white-space:normal}
+ .fusionOnly>.maxCompare{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+@container(min-height:481px){
+ .fusionOnly .fusionConfirm{display:grid;grid-template-columns:minmax(0,1fr);gap:.4em;text-align:center}
+ .fusionOnly .fusionConfirm small{font-size:.72em;letter-spacing:.025em;line-height:1.25}
+ .fusionOnly .fusionConfirm strong{font-size:1.65em;line-height:1.1}
+ .fusionOnly .fusionConfirm button{width:100%;min-height:2.3em}
+}

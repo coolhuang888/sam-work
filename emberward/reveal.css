@@ -1,0 +1,193 @@
+/* Hand-dealt card backs and full-stage rarity cinematic. */
+.revealHall{overflow:hidden}
+.summonResults .unrevealed{visibility:hidden}
+.drawBacks{cursor:pointer}
+.dealtBack{position:relative;display:block;min-height:0;min-width:0;height:100%;width:100%;perspective:900px;animation:backDeal .45s cubic-bezier(.15,.7,.3,1.15) calc(var(--order)*45ms) both}
+.cardBack{box-sizing:border-box;display:block;width:100%;height:100%;border-radius:.45em;border:2px ridge #e2c887;box-shadow:inset 0 0 .1em #f6df92,0 0 0 1px #62491e,0 0 .5em #b38b363d;background:#0b211d url(cardback.webp) center/100% 100% no-repeat}
+.gridFlip{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.gridReverse,.gridFront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gridFront{transform:rotateY(180deg)}
+.gridFront .prizeCard,.stableResult .prizeCard{width:100%;height:100%;box-sizing:border-box;animation:none}
+.gridFront .prizeCard:after,.stableResult .prizeCard:after{animation:none;opacity:0}
+.turning{cursor:default}
+.turning .dealtBack{animation:none}
+.turning .gridFlip{animation:gridTurn .6s cubic-bezier(.45,.05,.25,1) both}
+@keyframes backDeal{from{opacity:0;transform:translateY(2cqh) rotateY(-25deg) scale(.86)}to{opacity:1;transform:none}}
+@keyframes gridTurn{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.revealHall footer .revealButton{width:min(37cqw,55cqh);font-size:1em}
+.revealHall footer .roundel{font-size:.85em}
+.revealHall.phase-special{background:radial-gradient(ellipse at center,#182b26,#040b10 75%),url(study.webp) center/cover}
+.rareShow{--light:#f53642;--lightcore:#ffb19d;--lightdark:#6e0b1c;position:relative;isolation:isolate;display:grid;grid-template-rows:15% minmax(0,1fr);align-items:center;justify-items:center;overflow:hidden;padding:1cqh 0}
+.rareShow.q5{--light:#ffcc48;--lightcore:#fff2ba;--lightdark:#8d5506}
+.rareTitle{z-index:2;display:flex;flex-direction:column;align-items:center;font:700 1.35em var(--display);letter-spacing:.11em;color:#fff0ce;text-shadow:0 0 .45em var(--light),0 .1em .25em black;animation:rarityTitle .45s .85s both}
+.rareTitle small{font:.47em var(--text);letter-spacing:.05em;color:#eed2a4}
+@keyframes rarityTitle{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
+.rarePerspective{position:relative;width:min(29cqw,36cqh);height:51cqh;max-height:95%;perspective:1000px;z-index:2}
+.rareTurn{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rareFlip 1.18s cubic-bezier(.45,.05,.28,1) both}
+.rareReverse,.rareFront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:.5em}
+.rareFront{transform:rotateY(180deg);box-shadow:0 0 1.3em var(--light),0 0 3em var(--lightdark)}
+.rareFront .prizeCard{height:100%;width:100%;box-sizing:border-box;animation:none;grid-template-rows:minmax(0,1fr) auto auto;align-content:stretch;padding:.45em .35em .55em;gap:.35em}
+.rareFront .prizeCard:after{animation:gleam .9s .98s both}
+.rareFront .prizeCard img{height:100%;width:100%;object-fit:cover;min-height:0;border-radius:.3em}
+.rareFront .prizeCard strong{font-size:.9em;line-height:1.08;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.rareFront .prizeCard small{font-size:.68em;text-transform:uppercase;letter-spacing:.1em}
+@keyframes rareFlip{0%,15%{transform:rotateY(0)}100%{transform:rotateY(180deg)}}
+.rareAura,.rareRays,.rareFlash,.rareSparks{pointer-events:none;position:absolute;inset:0;z-index:0}
+.rareAura{background:radial-gradient(ellipse at 50% 58%,var(--lightcore) 0%,var(--light) 14%,var(--lightdark) 34%,transparent 70%);mix-blend-mode:screen;animation:rareAura 2.9s .5s both}
+.rareRays{inset:-80% -60%;background:repeating-conic-gradient(from 0deg at 50% 52%,transparent 0deg 17deg,var(--light) 19deg,transparent 21deg 36deg);mask-image:radial-gradient(ellipse,#000 1%,#0009 18%,transparent 48%);opacity:.22;animation:rareRays 2.6s .55s both}
+.rareFlash{z-index:3;background:radial-gradient(ellipse,#fffbe5,var(--light) 22%,transparent 67%);mix-blend-mode:screen;animation:rareFlash .8s .58s both}
+.rareSpark{position:absolute;top:56%;left:50%;width:.45em;height:.45em;border-radius:50%;background:var(--lightcore);box-shadow:0 0 .5em .12em var(--light);transform:rotate(var(--a)) translateX(0) scale(0);animation:sparkBurst 1.2s calc(.7s + var(--delay)) ease-out both}
+@keyframes rareAura{0%{opacity:0;transform:scale(.45)}22%{opacity:.85;transform:scale(1)}45%{opacity:.47}100%{opacity:.32;transform:scale(1.06)}}
+@keyframes rareRays{0%{opacity:0;transform:rotate(-10deg) scale(.5)}30%{opacity:.32;transform:rotate(4deg) scale(1)}100%{opacity:.13;transform:rotate(14deg) scale(1.05)}}
+@keyframes rareFlash{0%,100%{opacity:0}22%{opacity:.95}47%{opacity:.32}}
+@keyframes sparkBurst{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.2)}20%{opacity:1}85%{opacity:.75}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--travel)) scale(.3)}}
+@container(max-height:360px){.rareFront .prizeCard{padding:.22em .22em .35em;gap:.14em}.rareTitle{font-size:1.12em}.rareFront .prizeCard strong{font-size:.82em}.rareFront .prizeCard small{font-size:.62em}}
+@media(prefers-reduced-motion:reduce){.dealtBack,.rareTitle{animation:none}.rareTurn{animation:none;transform:rotateY(180deg)}.rareAura{animation:none;opacity:.36}.rareFlash,.rareRays,.rareSparks{display:none}.turning .gridFlip{animation:none;transform:rotateY(180deg)}}
+
+.revealHall.phase-special{grid-template-rows:14% minmax(0,1fr)}
+
+
+/* Mythic rewards have a second, longer tier of cinematic effects. */
+.rareShow.q5{background:radial-gradient(ellipse at 50% 58%,#5d4016 0%,#1e211b 39%,transparent 70%)}
+.q5 .rareAura{animation-duration:4s}
+.goldBeams,.goldSeal,.goldWave,.redWave{pointer-events:none;position:absolute;left:50%;top:56%;z-index:1}
+.goldBeams{width:125cqh;height:125cqh;background:conic-gradient(from 0deg,transparent 0deg,#ffbc42b0 5deg,#fffac8 7deg,transparent 10deg 43deg,#ffe99f 46deg,transparent 49deg 89deg,#ffc23e 93deg,transparent 98deg 165deg,#fff5c1 170deg,transparent 175deg 235deg,#ffc646 239deg,transparent 242deg 300deg,#ffe7a1 304deg,transparent 310deg);mask-image:radial-gradient(circle,#000 5%,#000c 25%,transparent 65%);mix-blend-mode:screen;animation:goldBeams 3.6s .48s both}
+.goldSeal{width:70cqh;height:70cqh;max-width:78cqw;max-height:78cqw;border:1px solid #ffeb99;outline:1px dashed #ffce56;outline-offset:-1.5cqh;border-radius:50%;box-shadow:0 0 2cqh #ffb82d99,inset 0 0 3cqh #ffeaa344;animation:goldSeal 3.6s .45s both}
+.goldSeal i{position:absolute;inset:11%;border:1px solid #ffcf6a99;transform:rotate(45deg);box-shadow:0 0 1cqh #ffcb3544}
+.goldSeal i:nth-child(2){transform:rotate(15deg)}
+.goldSeal i:nth-child(3){transform:rotate(75deg)}
+.goldWave,.redWave{width:22cqh;height:22cqh;border-radius:50%;border:2px solid #fff2bc;box-shadow:0 0 2cqh #ffbc39,inset 0 0 2cqh #ffbc39;animation:rareWave 1.25s .6s ease-out both}
+.goldWave.second{animation-delay:1.13s;border:1px solid #ffd65f}
+.redWave{border-color:#ff7a83;box-shadow:0 0 2cqh #ef344b,inset 0 0 2cqh #ef344b;animation-duration:.95s}
+.q5 .rareFront{box-shadow:0 0 .8em #fffbd2,0 0 2em #ffc33e,0 0 4em #b57720}
+.q5 .rareSpark{width:.38em;height:.38em;border-radius:10%;animation-duration:2.1s}
+.q5 .rareTitle{color:#fff9c3;text-shadow:0 0 .7em #ffc942,0 0 1.3em #e6a523}
+@keyframes goldSeal{0%{opacity:0;transform:translate(-50%,-50%) rotate(-45deg) scale(.65)}23%{opacity:.9;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:.45;transform:translate(-50%,-50%) rotate(32deg) scale(1.04)}}
+@keyframes goldBeams{0%{opacity:0;transform:translate(-50%,-50%) rotate(-25deg) scale(.5)}25%{opacity:.8;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:.28;transform:translate(-50%,-50%) rotate(35deg) scale(1.15)}}
+@keyframes rareWave{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+@media(prefers-reduced-motion:reduce){.goldBeams,.goldWave,.redWave{display:none}.goldSeal{animation:none;opacity:.4;transform:translate(-50%,-50%)}}
+
+/* The original card illustrations are square. Keep all of that artwork visible
+   during the flip, in the single/ten-card results and in the rarity cinematic. */
+.summon .prizeCard{
+ display:grid;grid-template-rows:minmax(0,1fr) auto auto;
+ align-content:stretch;align-items:center;justify-items:center;
+ gap:.12em;padding:.22em .25em .22em;min-height:0;min-width:0;
+ overflow:hidden;
+}
+.summon .prizeArt{
+ width:100%;height:100%;min-width:0;min-height:0;
+ display:grid;place-items:center;
+ background:radial-gradient(ellipse,#45624b30,transparent 74%);
+}
+.summon .prizeCard .prizeArt img{
+ display:block;box-sizing:border-box;
+ width:100%;height:100%;min-width:0;min-height:0;
+ max-width:100%;max-height:100%;
+ object-fit:contain;object-position:center center;border:0;border-radius:.17em;
+}
+.summon .prizeCard strong{
+ max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+ font-size:.86em;line-height:1.12;
+}
+.summon .prizeCard small{
+ font-size:.68em;line-height:1.1;max-width:100%;
+}
+.summon .solo .prizeCard{padding:.3em .35em;gap:.16em}
+.summon .rareFront .prizeCard{padding:.45em .35em .5em;gap:.2em}
+@container(max-height:480px){
+ .summon .prizeCard{padding:.13em .16em;gap:.09em}
+ .summon .prizeCard strong{font-size:.76em;line-height:1.07}
+ .summon .prizeCard small{font-size:.64em;line-height:1.05}
+ .summon .rareFront .prizeCard{padding:.22em .2em .28em;gap:.12em}
+}
+.summon .prizeArt .prizeSpellArt{
+ display:block;width:100%;height:100%;min-width:0;min-height:0;
+ max-width:100%;max-height:100%;overflow:hidden;
+}
+
+/* Three centered pity lines. Give the results grid the remaining viewport height
+   instead of letting the extra counter overlap cards on short landscape screens. */
+.summon .pityBoard{gap:.22em;padding:.33em .62em}
+.summonResults .rewards{height:100%;max-height:51.5cqh;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));align-self:center;align-content:stretch}
+.summonResults .rewards.solo{max-height:47cqh;grid-template-rows:minmax(0,1fr)}
+@container(max-height:480px){
+ .summon .pityBoard{gap:.13em;padding:.18em .4em}
+ .summon .pityRow>div:first-child{line-height:1.08}
+}
+
+/* Phone landscape: use the wide aspect ratio as a two-column ritual chamber.
+   The original desktop composition remains centered and unchanged. */
+@container(max-height:480px){
+ .summon .portal{
+  grid-template-columns:minmax(0,48fr) minmax(0,52fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:1.15cqh 2cqw;padding:1.1cqh 3cqw 1.3cqh;
+  align-content:stretch;align-items:center;justify-items:center;
+ }
+ .summon .portal .summonRitual{
+  grid-column:1;grid-row:1/4;width:100%;height:100%;max-height:none;
+  align-self:stretch;justify-self:stretch;overflow:visible;
+ }
+ .summon .portal .ritualMage{inset:0 -5%;transform-origin:50% 63%}
+ .summon .portal .ritualMage img{object-position:center center;mask-image:linear-gradient(to bottom,#000 0 87%,transparent 100%)}
+ .summon .portal .ritualSeal{width:min(38cqh,36cqw)}
+ .summon .portal .ritualAura{inset:0 -6%;background:radial-gradient(ellipse at 50% 53%,#916bc944 0%,#66419e30 33%,#352c6740 49%,transparent 72%)}
+ .summon .portal .ritualGround{bottom:9%;height:17%}
+ .summon .portal h3{grid-column:2;grid-row:1;font-size:clamp(13px,4cqh,19px);line-height:1.18;text-align:center;max-width:100%;margin:.08em 0}
+ .summon .portal .rates{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.33em;align-items:stretch}
+ .summon .portal .rateBadge{min-height:0;padding:.12em .16em;gap:.09em}
+ .summon .portal .rateBadge small{font-size:clamp(11px,3.1cqh,15px)}
+ .summon .portal .rateBadge strong{font-size:clamp(16px,5cqh,23px)}
+ .summon .portal .rateBadge i{width:.56em;height:.56em;margin:.05em}
+ .summon .portal .pityBoard{grid-column:2;grid-row:3;width:100%;max-width:100%;margin:0;padding:.28em .25em;gap:.12em}
+ .summon .portal .pityRow>div:first-child{font-size:clamp(11px,3.25cqh,14px)}
+}
+@container(max-height:350px){
+ .summon .portal{gap:.65cqh 1.6cqw;padding:.7cqh 2.5cqw}
+ .summon .portal h3{font-size:clamp(11px,3.5cqh,14px)}
+ .summon .portal .rateBadge i{display:none}
+ .summon .portal .pityBoard{padding:.18em .2em;gap:.07em}
+ .summon .portal .pityRow>div:first-child{font-size:clamp(10px,3cqh,12px)}
+}
+
+/* Square illustrations define the ten-card width, not the wide screen.
+   Both sides of each flip use the same tracks. No stretching or head cropping. */
+#app .summonResults .rewards:not(.solo){
+ --prize-size:min(15cqw,16cqh);
+ grid-template-columns:repeat(5,calc(var(--prize-size) + 1.1cqh + 4px));
+ column-gap:clamp(7px,2.1cqw,42px);
+}
+#app .summonResults .rewards:not(.solo) .prizeCard{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:.25cqh;padding:.55cqh;
+}
+#app .summonResults .rewards:not(.solo) .prizeArt{
+ width:100%;height:auto;aspect-ratio:1;align-self:start;overflow:hidden;
+ background:none;outline-offset:-1px;
+}
+#app .summonResults .rewards:not(.solo) .prizeCard strong{
+ align-self:center;font-size:clamp(8px,min(1.4cqw,2.1cqh),26px);line-height:1.2;
+}
+#app .summonResults .rewards:not(.solo) .prizeCard small{
+ font-size:clamp(7px,min(1.1cqw,1.95cqh),24px);line-height:1.2;letter-spacing:0;white-space:nowrap;
+}
+:lang(zh) #app .summonResults .rewards:not(.solo){--prize-size:min(15cqw,17cqh)}
+:lang(zh) #app .summonResults .rewards:not(.solo) .prizeCard strong{
+ font-size:clamp(9px,min(1.65cqw,2.8cqh),32px);
+}
+@container(max-height:480px){
+ #app .summonResults .rewards:not(.solo){--prize-size:min(15cqw,14.2cqh);column-gap:clamp(6px,1.8cqw,20px)}
+ :lang(zh) #app .summonResults .rewards:not(.solo){--prize-size:min(15cqw,15.7cqh)}
+ #app .summonResults .rewards:not(.solo) .prizeCard{gap:.18cqh;padding:.45cqh}
+}
+/* The single-pull card also hugs its square art; the back/front tracks agree. */
+#app .summonResults .rewards.solo{
+ --solo-art:min(28cqw,32cqh);grid-template-columns:calc(var(--solo-art) + 1.5cqh + 4px)
+}
+#app .summonResults .rewards.solo .prizeCard{
+ padding:.75cqh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:.35cqh
+}
+#app .summonResults .rewards.solo .prizeArt{
+ width:100%;height:auto;aspect-ratio:1;align-self:start;overflow:hidden;background:none;outline-offset:-1px
+}
+#app .summonResults .rewards.solo .prizeCard strong,#app .summonResults .rewards.solo .prizeCard small{line-height:1.2}

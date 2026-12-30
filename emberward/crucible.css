@@ -1,0 +1,60 @@
+#app .fusionOnly .crucible{container-type:inline-size;min-width:0;align-self:start;padding:.75em;border:1px solid #c29a58;background:radial-gradient(ellipse at top,#325143b8,transparent 73%),linear-gradient(#0b241fee,#071613f5),url(stone.webp) center/cover;box-shadow:inset 0 0 0 3px #0c201b,inset 0 0 0 4px #b695504d}
+#app .crucible .fusionHeader{display:flex;justify-content:space-between;align-items:center;gap:.3em;flex-wrap:wrap;border-bottom:1px solid #c6a36b66;padding-bottom:.4em}
+#app .crucible .fusionHeader h3,#app .crucible .fusionHeader b{margin:0;font-size:clamp(11px,4.3cqi,19px)}
+.fuseSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2cqi 3cqi;margin:3.5cqi auto;max-width:360px}
+#app .crucible .fuseSlot{display:grid;place-items:center;position:relative;width:100%;height:auto;aspect-ratio: .95;min-height:0;min-width:0;overflow:hidden;margin:0;padding:0;border:1px solid #8b7b56;border-radius:9%;background:#081512;box-shadow:0 2px 4px #0009;isolation:isolate;color:#fff2c7;font:700 clamp(12px,5cqi,20px)/1 Numeral,Georgia,serif;text-shadow:0 1px 3px #000}
+#app .fuseSlot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;pointer-events:none}
+#app .fuseSlot span{position:absolute;inset:0;display:flex;align-items:end;justify-content:center;padding-bottom:7%;background:linear-gradient(transparent 28%,#05120eea);z-index:1}
+#app .crucible .lit{border-color:#ffdb84;box-shadow:0 0 4px #ffb23f70}
+#app .crucible .lit img{opacity:1}
+#app .crucible .absent{background:linear-gradient(140deg,#202f29,#0b1716);border:1px dashed #736f58;color:#b6b4a3}
+#app .crucible .absent i{font:normal 1.3em Georgia;color:#928261;align-self:start}
+#app .crucible .absent.lit{border-color:#ec9469;color:#ffc196;background:#552819}
+#app .crucible .current{outline:2px solid #ffe39b;outline-offset:1px;box-shadow:0 0 10px #ffb32999}
+.fuseDial,.fuseVerdict{display:flex;align-items:center;justify-content:space-evenly;gap:.55em;color:#f8e3b3;font-size:clamp(12px,4.6cqi,18px)}
+.fuseDial b{font-size:1.38em;color:#ffdb84}
+#app .crucible .stepRune{border-radius:50%;width:2.3em;height:2.3em;min-height:0;padding:0;display:grid;place-items:center;font:700 1.1em/1 Georgia;background:radial-gradient(#305742,#0a201a);border:1px solid #ebc777;color:#ffdf96;box-shadow:inset 0 0 0 2px #0b1a14,0 0 0 1px #886437}
+.fuseVerdict{border-top:1px solid #c6a36b66;margin-top:.55em;padding:.55em 0 .25em}
+.fuseOdds{flex:1;text-align:center;padding-bottom:.32em;background:linear-gradient(90deg,#ffd478 var(--chance),#ffffff20 var(--chance)) bottom/100% 3px no-repeat}
+.fuseOdds small,.fuseOdds strong{display:block;line-height:1.2}
+.fuseOdds strong{font-size:1.6em;color:#ffe39b}
+#app .crucible .fuseVerdict button{width:56%;padding:.35em 0;min-height:3em;font-size:.96em;background:url(plaque.webp) center/100% 100% no-repeat;border:0;box-shadow:none;color:#ffefc3}
+#app .crucible .fuseVerdict button:disabled{filter:grayscale(1);opacity:.62}
+#app .crucible .forgeWarning{color:#ffba87;font-weight:bold}
+@container (min-width:420px){
+ .fuseSlots{grid-template-columns:repeat(10,minmax(0,1fr));gap:1.1cqi;max-width:720px;margin:1em auto}
+ #app .crucible .fuseSlot{aspect-ratio:.77;font-size:clamp(13px,3cqi,19px)}
+}
+#app .fusionOnly .forgeCodex{grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);align-items:center;gap:.7em;padding:.7em;background:radial-gradient(ellipse at 19% 33%,#78603345,transparent 49%),linear-gradient(120deg,#112c24f5,#061816fa),url(stone.webp) center/cover;border:1px solid #a88951}
+#app .forgeCodex .runePortraits>div:first-child{display:flex;align-items:center;justify-content:center;gap:.4em;color:#eed298}
+#app .forgeCodex .compareArt{width:min(100%,15cqh);aspect-ratio:1}
+#app .forgeCodex .compareCard{flex:1;max-width:100%}
+#app .forgeCodex .compareCard:not(:only-child) .compareStats{display:none}
+#app .forgeCodex .compareDeltas{margin-top:.65em}
+#app .forgeCodex .compareDeltas>div{display:flex;align-items:center;justify-content:space-between;font-size:clamp(10px,.79em,17px)}
+#app .forgeCodex .compareDeltas small{font-size:.96em}
+#app .runeList{min-width:0;text-align:left;font-size:clamp(11px,.78em,17px)}
+#app .runeList h3{margin:0 0 .35em;font-size:1em;color:#f7d693;letter-spacing:.04em}
+#app .forgeCodex .runeRow{display:flex;align-items:center;gap:.4em;min-height:2.52em;width:100%;margin:0;padding:.22em .28em;font-size:1em;line-height:1.18;text-align:left;border:0;border-bottom:1px solid #a78b574d;border-radius:0;box-shadow:none;background:transparent;color:var(--gem);white-space:normal}
+#app .runeRow i{display:grid;place-items:center;border:1px solid currentColor;font-style:normal;border-radius:50%;background:#081812;flex:0 0 1.63em;height:1.63em}
+#app .runeRow strong{flex:1;overflow-wrap:anywhere}
+#app .runeRow small{color:#c4c7b9;font-size:.84em;white-space:nowrap}
+#app .runeRow.upcoming small{color:#ffdd8c}
+#app .forgeCodex .runeRow[aria-pressed=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--gem) 22%,transparent),#17291c44);box-shadow:inset 2px 0 var(--gem)}
+#app .forgeCodex .runeText{display:block;border:1px solid #987640;background:linear-gradient(110deg,#21362b,#091916);padding:.55em .7em;text-align:left}
+#app .runeDetail[hidden]{display:none}
+#app .runeDetail strong{color:var(--gem);font-size:.94em}
+#app .runeDetail small{display:inline;color:#d7bf91;font-size:.75em}
+#app .runeDetail p{font-size:clamp(11px,.82em,17px);line-height:1.4}
+#app .forgeSelector .forgeRank{min-height:2.6em}
+#app .reserveNotice{display:flex;align-items:center;justify-content:space-between;gap:.55em;margin:.5em 0 0;padding:.5em;background:#402615;border-left:2px solid #f4b668;color:#ffdea6;font-size:clamp(11px,3.8cqi,16px);text-align:left;line-height:1.35}
+#app .reserveNotice button{flex:none;white-space:nowrap;font-size:1em;min-height:2.6em;padding:.35em 1em}
+#app .forgePrize{display:flex;align-items:center;justify-content:center;gap:1em;margin:.75em 0 .35em;padding:.65em .45em;border-block:1px solid #ae8954;background:radial-gradient(ellipse at 24% 55%,color-mix(in srgb,var(--gem) 21%,transparent),transparent 63%),linear-gradient(100deg,#0003,#071612e6);font-size:clamp(12px,4.35cqi,18px);text-align:left}
+.prizePortrait{position:relative;flex:0 0 min(28cqi,5.2em);aspect-ratio:4/5;border:2px solid var(--gem);border-radius:.36em;box-shadow:0 0 0 2px #080e0b,0 0 0 3px #976830,0 0 1em color-mix(in srgb,var(--gem) 55%,transparent);overflow:hidden}
+#app .prizePortrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prizePortrait b{position:absolute;bottom:0;right:0;color:#ffefc2;background:#091816eb;padding:.08em .3em;border-top-left-radius:.4em}
+.prizeInfo{display:grid;gap:.16em;min-width:0;line-height:1.24}
+.prizeInfo small{color:#eed39a;letter-spacing:.06em}
+.prizeInfo strong{color:var(--gem);font-size:1.1em}
+.prizeInfo span{color:#eee5c9;font-size:.92em}
+#app .prizeInfo button{background:none;box-shadow:none;border:0;padding:.22em 0;text-align:left;color:var(--gem);font-size:.95em;white-space:normal;line-height:1.28}

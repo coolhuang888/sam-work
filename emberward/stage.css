@@ -1,0 +1,18 @@
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#stage{width:100dvw;height:100dvh;position:absolute;top:0;left:0;container-type:size;isolation:isolate;transform-origin:0 0;transform:translateZ(0)}
+@media(orientation:portrait){#stage{width:100dvh;height:100dvw;transform:translateX(100dvw) rotate(90deg)}}
+#app{height:100%;overflow:auto}#arena,.card{touch-action:none;-webkit-touch-callout:none}img{-webkit-user-drag:none;pointer-events:none}
+.shade{z-index:100}.unit,.unit.red{inset:0;overflow:visible;border:0;background:none;box-shadow:none;pointer-events:none;transition:none}
+.unit:before{content:'';position:absolute;bottom:6%;left:8%;width:84%;height:23%;border-radius:50%;box-shadow:0 0 7px #33dec6;border:1px solid #73eedc;background:#062c29cc}
+.unit.red:before{border-color:#ff915f;box-shadow:0 0 7px #ff6347;background:#551407cf}
+.cell{overflow:visible;isolation:auto}.cell:hover,.cell:focus-visible,.cell:disabled{filter:none}.cell:disabled{opacity:.4}
+.fighter{position:absolute;left:-12%;bottom:7%;width:124%;height:126%;overflow:visible;filter:drop-shadow(1px 2px 1px #10090188)}
+.red .fighter{transform:scaleX(-1)}.stat{bottom:-2%;z-index:1;font-size:.86em}.ability{top:12%;font-weight:bold}.cell:has(.march){z-index:7}
+.breath{animation:breathe 2.1s ease-in-out infinite alternate;transform-origin:50px 90px}.mantle{animation:flap 1.4s ease-in-out infinite alternate;transform-origin:42px 46px}.blade{animation:sway 1.8s ease-in-out infinite alternate;transform-origin:58px 55px}
+@keyframes breathe{to{transform:scaleY(1.038) translateY(-1px)}}@keyframes flap{to{transform:skewX(-9deg) rotate(8deg)}}@keyframes sway{to{transform:rotate(-6deg)}}
+.leg{transform-origin:47px 67px}.march .leg{animation:step .32s linear infinite alternate}.march .leg.back{animation-direction:alternate-reverse}.march .breath{animation:bob .16s ease infinite alternate}.march .mantle{animation-duration:.24s}
+@keyframes step{from{transform:rotate(-36deg)}to{transform:rotate(36deg)}}@keyframes bob{to{transform:translateY(-4px)}}.cast-on .blade{animation:slash .23s ease-out}@keyframes slash{50%{transform:rotate(65deg)}}
+.ghost{position:absolute!important;pointer-events:none;z-index:80;margin:0;opacity:.92;filter:drop-shadow(0 3px 7px black);transform:translate(-50%,-102%) scale(.78);transform-origin:bottom}
+.cell.aim{background:#ffdc72aa;box-shadow:inset 0 0 14px white;outline:3px solid white;z-index:5}.card{touch-action:none}.hand .card.dragging{opacity:.35}.fx{position:absolute;pointer-events:none;z-index:32;overflow:visible}.hit{pointer-events:none;position:absolute;font-size:4cqh}.spark{z-index:1}#main button{z-index:2}
+@container(max-height:500px){#arena{font-size:min(1.9cqw,3.25cqh)}.card div{font-size:.8em}.card img{height:59%}.panel{font-size:14px}.brand{margin-bottom:2cqh}.controls button{font-size:12px}.side button{padding:.52em}.side p{margin:.5em}.hint{font-size:.93em}}
+.fighter g:not(.leg){animation-delay:var(--delay)}.cast-on .blade,.march .breath{animation-delay:0s!important}

@@ -1,0 +1,147 @@
+/* Celestial hall */
+#app .summon:has(.portal)>:is(header,footer){background:linear-gradient(95deg,#100f1f,#312039 52%,#0c1020);border-color:#b99659}
+#app :is(.summon,.forgeScreen)>header h2{color:#fff0c4;text-shadow:0 2px 3px #100801,0 0 .65em #f8bc633f}
+#app :is(.summon,.forgeScreen)>header h2:before,#app :is(.summon,.forgeScreen)>header h2:after{content:"✧";display:inline-block;font-size:.62em;vertical-align:middle;margin:0 .65em;color:#efbe72}
+#app .portal .ritualAura:after{content:"";position:absolute;height:98%;aspect-ratio:1;left:50%;top:50%;background:url(orrery.svg) center/contain no-repeat;transform:translate(-50%,-50%);opacity:.72;pointer-events:none}
+#app .portal h3{color:#fce8bc;text-shadow:0 2px 3px black,0 0 12px #cc8fff}
+#app .portal .rateBadge{isolation:isolate;border:0;box-shadow:none;border-radius:0;background:linear-gradient(150deg,#ffdf9d,#624124 32%,#ab8356 70%,#ebc992);clip-path:polygon(0 0,100% 0,100% 90%,72% 90%,50% 100%,28% 90%,0 90%);padding-bottom:8%;overflow:hidden}
+#app .portal .rateBadge:before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gem) 32%,#1c1727),transparent 76%),linear-gradient(90deg,#100d19,#231c2f,#100d19)}
+#app .portal .rateBadge:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 39%,#fff4cf38,transparent 61%);transform:translateX(-120%)}
+#app .portal .starJewel{height:clamp(17px,5.3cqh,52px);width:auto;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--gem) 45%,transparent))}
+#app .portal .pityBoard{background:linear-gradient(90deg,#100e1c77,#24192eef,#100e1c77);border:0;border-block:1px solid #c69d62;border-radius:0;box-shadow:none}
+#app .portal .pityRow i{color:var(--gem)}
+#app .portal .rateBadge:nth-child(2){--lag:.26s}
+#app .portal .rateBadge:nth-child(3){--lag:.52s}
+#app .portal .rateBadge:nth-child(4){--lag:.78s}
+#app .portal .rateBadge:nth-child(5){--lag:1.04s}
+#app .portal .rateBadge:nth-child(6){--lag:1.3s}
+/* The armoury */
+#app .forgeScreen{background:linear-gradient(100deg,#110e0be8,#32180e9e,#0e0e0fba),url(field.webp) center/cover}
+#app .forgeScreen>header{background:linear-gradient(90deg,#100e0c,#402413ee,#120e0b);border-bottom:1px solid #b58451}
+#app .forgeLayout{gap:1cqw;padding:1.3cqh 1.6cqw;grid-template-columns:23% minmax(0,1fr)}
+#app .forgeLayout>aside,#app #forgeWork{background:linear-gradient(125deg,#291d16ee,#100e0df7),url(stone.webp) center/cover;border:1px solid #b78a51;box-shadow:inset 0 0 0 3px #180e09,inset 0 0 0 4px #b1884d55,0 4px 12px #0009;scrollbar-color:#b6884e #190e0b}
+#app .forgeLayout>aside h3{text-align:center;color:#f3cf95;font-size:1em}
+#app #forgeRoster .forgeEntry{border:0;border-left:3px solid var(--gem);border-bottom:1px solid #856b4844;border-radius:0;background:linear-gradient(90deg,#49322588,#140f0d);box-shadow:none;padding:.4em;gap:.65em}
+#app #forgeRoster .forgeEntry.chosen{background:linear-gradient(105deg,#835527,#322012)!important;box-shadow:inset 0 0 0 1px #efbc74}
+#app .forgeThumb{width:3.4em;height:3.4em;border:1px solid var(--gem);border-radius:50%;box-shadow:0 0 0 2px #1b1108}
+#app #forgeWork{display:flex;flex-direction:column;gap:.5em;padding:.68em}
+#app .forgeSelector{grid-template-columns:1fr auto;align-items:center;gap:.5em}
+#app .forgeSelector h2{text-align:left;font-size:1.12em;margin:0}
+#app .forgeSelector .forgeRankList{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:.26em}
+#app .forgeSelector .forgeRank{border:0;border-bottom:2px solid var(--gem);background:linear-gradient(0deg,color-mix(in srgb,var(--gem) 11%,#1b1513),#18110f);border-radius:0;justify-content:center;gap:.27em;font-size:clamp(10px,1.26cqw,18px);padding:.2em;flex-wrap:wrap}
+#app .forgeSelector .forgeRank.chosen{background:linear-gradient(0deg,color-mix(in srgb,var(--gem) 30%,#27190f),#261d14)!important;outline:1px solid #ffe2a8;outline-offset:-1px}
+.benchTabs{display:flex;gap:.36em}
+#app .benchTabs button{display:flex;align-items:center;gap:.4em;border:1px solid #805b37;background:#140e0c;color:#cfb493;border-radius:2px;font-size:clamp(11px,1.5cqw,20px);padding:.38em 1em;box-shadow:none}
+#app .benchTabs button[aria-pressed=true]{color:#fff0bc;background:linear-gradient(#9a5829,#512612);border-color:#ffdb8a;box-shadow:inset 0 0 0 2px #371a0c}
+.benchTabs svg{width:1.22em;height:1.22em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+#app #forgeWork:not(.smithing)>.crucible,#app #forgeWork.smithing>.fusionCompare{display:none}
+#app #forgeWork>.fusionCompare,#app #forgeWork>.crucible{width:100%;border:0;background:radial-gradient(ellipse at 14% 75%,#a6531f25,transparent 60%),linear-gradient(105deg,#231912,#110e0e);box-shadow:none;padding:.55em}
+#app #forgeWork .forgeCodex{grid-template-columns:42% minmax(0,1fr);gap:.6em 1.3em}
+#app .forgeCodex .compareArt{width:min(12cqw,19cqh);max-width:100%;border-radius:48% 48% 4px 4px;outline:1px solid #b68c56;outline-offset:3px;margin:.42em}
+#app .forgeCodex .runeList{font-size:clamp(11px,1.48cqw,19px)}
+#app .forgeCodex .runeRow{min-height:2.26em;padding:.16em .4em}
+#app .forgeCodex .runeRow i{border-radius:35% 35% 50% 50%;background:#21150f}
+#app .forgeCodex .runeText{background:linear-gradient(95deg,#422817,#1a110e);border:1px solid #92653b;border-left:4px double #e6b270}
+#app .forgeCodex .compareDeltas>div,#app .forgeCodex .runeDetail p{font-size:clamp(11px,1.4cqw,18px)}
+#app .crucible .fuseSlots{max-width:none;margin:.7em auto}
+#app .crucible .fuseSlot{border-radius:4px;background:#181310}
+#app .crucible .absent{background:linear-gradient(#22150da8,#150e0ddd),url(cardback.webp) center/cover;border:1px solid #644930}
+#app .crucible .absent.lit{background:linear-gradient(#5b1c0fa1,#390f09bc),url(cardback.webp) center/cover;border-color:#c37955}
+#app .crucible .stepRune{background:radial-gradient(#844621,#2d160b)}
+#app .crucible .forgePrize{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 30% 105%,#be511957,transparent 70%),linear-gradient(90deg,#261408cc,#170f0aef),url(field.webp) center 35%/cover;margin:.55em 0}
+#app .forgePrize:before,#app .forgePrize:after{content:"";position:absolute;bottom:-5%;left:12%;width:3px;height:3px;border-radius:50%;background:#ffe58a;z-index:-1;box-shadow:2em -1em #ffb95a,5em 2em #ffc875,9em 0 #ff9d4a,11em -2em #ffe077,16em 1em #f9b043,21em -1em #ffd575,26em 2em #ffae49,30em -2em #ffae49}
+#app .forgePrize:after{left:4%;animation-delay:-1.9s}
+@media(prefers-reduced-motion:no-preference){
+ #app .portal .ritualAura:after{animation:astrolabe 68s linear infinite}
+ #app .portal .rateBadge:after{animation:facet 7s var(--lag,0s) ease-in-out infinite}
+ #app .forgePrize:is(article):before,#app .forgePrize:is(article):after{animation-name:cinders;animation-duration:3.8s;animation-iteration-count:infinite}
+ #app .runeRow[aria-pressed=true] i,#app .forgeSelector .forgeRank.chosen i{animation:imprint .55s ease-out}
+}
+@keyframes astrolabe{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes facet{0%,74%{transform:translateX(-120%)}94%,100%{transform:translateX(120%)}}
+@keyframes cinders{0%,100%{opacity:0}25%{opacity:1}100%{transform:translate(2em,-9em)}}
+@keyframes imprint{35%{box-shadow:0 0 1em currentColor;transform:scale(1.12)}}
+@container (min-width:420px){
+ #app .crucible .fuseSlot{aspect-ratio:.93}
+ #app .crucible .forgePrize{float:left;width:48%;margin:.42em 2% .35em 0;gap:.7em;font-size:clamp(11px,2.4cqi,17px)}
+ #app .crucible .reserveNotice,#app .crucible .fuseVerdict{width:50%;margin-left:auto;font-size:clamp(11px,2.38cqi,18px)}
+ #app .crucible .fuseDial{font-size:clamp(12px,2.5cqi,18px);justify-content:center;gap:2em}
+ #app .crucible .fusionHeader :is(h3,b){font-size:clamp(12px,2.5cqi,19px)}
+ #app .crucible .prizePortrait{flex-basis:4.6em}
+}
+#app #forgeWork .crucible{display:flow-root}
+#app #forgeWork:not(.smithing)>.crucible{display:none}
+#app .crucible .fuseVerdict+p{line-height:1.35}
+@media(max-height:420px){
+ #app .portal .starJewel{height:4.6cqh}
+ #app .portal .rateBadge{padding-bottom:5%}
+ #app .forgeSelector .forgeRank{min-height:2.25em}
+ #app .forgeSelector .forgeRank i{display:none}
+ #app .forgeCodex .runeRow{min-height:2.1em}
+}
+/* Keep the roster on the native scroll path, including rotated portrait mode. */
+#app #forgeRoster{background:#1b130f;contain:paint;scroll-behavior:auto;overscroll-behavior-y:contain}
+#app #forgeRoster,#app #forgeRoster *{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+#app #forgeRoster .forgeEntry:is(button,:hover,:active,:focus){
+ filter:none!important;transform:none!important;transition:none;animation:none;box-shadow:none;
+ background:#291d17;text-shadow:none;outline-offset:-2px
+}
+#app #forgeRoster button.forgeEntry:not(.chosen):not(:focus-visible){outline:none}
+#app #forgeRoster button.forgeEntry.chosen{background:#59351c!important;outline:1px solid #e9bd75}
+#app #forgeRoster button.forgeEntry:focus-visible{outline:2px solid #fff0b8}
+#app #forgeRoster .forgeThumb{background-image:url(roster.webp);background-size:1600% 800%;background-repeat:no-repeat;box-shadow:none;pointer-events:none}
+/* The rotating orrery and the crystal already provide the wizard's light. */
+#app .portal .ritualAura{animation:none;mix-blend-mode:normal}
+#app .portal .ritualGround,#app .portal .ritualMage img,#app .drawRitual .drawMage,#app .drawRitual .drawLightPillar{filter:none}
+#app .portal .ritualMagic,#app .drawRitual :is(.drawLightPillar,.drawBloom){mix-blend-mode:normal}
+#app .portal .ritualMagic{background:radial-gradient(ellipse,#fff2db63,#d5a0fb40 23%,#9555dd21 44%,transparent 70%)}
+#app .drawRitual .drawVortex{inset:calc(51% - 65cqh) auto auto calc(50% - 65cqh);width:130cqh;height:130cqh}
+@media (pointer:coarse),(max-height:480px){
+ #app .portal .ritualSeal:after,#app .drawRitual .drawGeometry{display:none}
+ #app .portal .ritualSeal:before{animation:none}
+ #app .portal .ritualMote{box-shadow:0 0 4px #ce85ff}
+ #app .drawRitual .drawParticles i{box-shadow:0 0 5px 1px var(--ritual-hot,#bc99ff)}
+ #app .portal .starJewel{filter:none}
+ #app .portal .rateBadge:after{animation:none}
+ #app .portal .rateBadge:is(.q4,.q5):after{animation-name:facet;animation-duration:7s;animation-iteration-count:infinite}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .portal .rateBadge:is(.q4,.q5):after{animation:none}
+}
+
+/* Summoning: paired card-management shortcuts, followed by the two draw actions. */
+#app .summon>footer.summonActions{
+ display:grid;grid-template-columns:minmax(0,25fr) repeat(2,minmax(0,36fr));align-items:center;
+ gap:1.4cqw;padding:0 2.6cqw;
+}
+#app .summonShortcuts{display:flex;align-items:center;justify-content:center;gap:.65cqw;min-width:0}
+#app .summonShortcuts .roundel{flex:1 1 0;min-width:0;max-width:9.6cqw;padding:.53em .8em;font-size:clamp(10px,min(1.65cqw,3.15cqh),34px);text-align:center}
+#app .summonActions>.crestbtn{width:100%;min-width:0;white-space:nowrap}
+@container(max-height:420px){
+ #app .summonShortcuts .roundel{max-width:none;font-size:clamp(10px,min(1.65cqw,3.15cqh),16px);padding:.5em .72em}
+ #app .summonActions>.crestbtn{font-size:clamp(11px,min(1.9cqw,3.45cqh),17px)}
+}
+
+/* Rates returns from a settled result to the ritual, without crowding the footer. */
+#app .summonResults{position:relative}
+#app .summonResults>.summonRates{
+ position:absolute;z-index:4;top:1.6cqh;right:1.6cqw;
+ font-size:clamp(10px,min(1.45cqw,2.8cqh),29px);padding:.5em .86em;
+}
+@container(max-height:420px){
+ #app .summonResults>.summonRates{font-size:clamp(10px,1.45cqw,16px);padding:.42em .75em}
+}
+
+/* Forge shortcut bar: keep the title centred and navigation paired. */
+#app .forgeScreen>header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#app .forgeTopRight{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:1cqw;white-space:nowrap}
+#app .forgeTopRight .forgeFunds{flex:0 0 auto}
+#app .forgeShortcuts{display:flex;align-items:center;gap:.55cqw}
+#app .forgeShortcuts .roundel{padding:.46em 1.12em;min-width:0}
+@container(max-width:900px){
+ #app .forgeScreen>header{grid-template-columns:auto minmax(0,1fr) auto}
+ #app .forgeScreen>header h2{font-size:clamp(13px,min(2.5cqw,4cqh),25px);letter-spacing:0}
+ #app .forgeScreen>header h2:before,#app .forgeScreen>header h2:after{margin:0 .3em}
+ #app .forgeTopRight{gap:.7cqw}
+ #app .forgeShortcuts .roundel{font-size:clamp(10px,min(1.65cqw,2.65cqh),16px);padding:.45em .85em}
+}

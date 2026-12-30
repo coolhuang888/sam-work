@@ -1,0 +1,36 @@
+/* Scrollable lists reserve a real inner edge even with overlay scrollbars
+   (iOS Safari paints scroll indicators over content inside a rotated stage). */
+#forgeRoster{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;padding:3px max(9px,.55em) 4px 3px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#a88d51 #0c1a15;align-items:stretch;overscroll-behavior:contain}
+#forgeRoster .forgeEntry{width:auto;max-width:100%;min-width:0;align-self:stretch;box-sizing:border-box;flex:0 0 auto;overflow:hidden;outline-offset:-1px;position:relative;padding:.36em;gap:.45em}
+#forgeRoster .forgeEntry>div:not(.forgeThumb){min-width:0;flex:1}
+#forgeRoster .forgeEntry.chosen{outline:none;border-color:#ffe3a0;box-shadow:inset 0 0 0 1px #ffe3a0}
+#forgeRoster .forgeEntry:is(:hover,:focus-visible){outline:none;box-shadow:inset 0 0 0 1px #ffe3a0}
+#forgeRoster .forgeEntry strong,#forgeRoster .forgeEntry small{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+#forgeRoster::-webkit-scrollbar,#forgeWork::-webkit-scrollbar,#lineup::-webkit-scrollbar,#pool::-webkit-scrollbar{width:6px;height:6px}
+#forgeRoster::-webkit-scrollbar-track,#forgeWork::-webkit-scrollbar-track,#lineup::-webkit-scrollbar-track,#pool::-webkit-scrollbar-track{background:#10231d;border-radius:8px}
+#forgeRoster::-webkit-scrollbar-thumb,#forgeWork::-webkit-scrollbar-thumb,#lineup::-webkit-scrollbar-thumb,#pool::-webkit-scrollbar-thumb{background:#a88d51;border:1px solid #271f11;border-radius:8px}
+#forgeWork,#lineup,#pool{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+#forgeWork{padding-inline-end:max(9px,.7em)}
+.workbench #lineup{padding-inline-end:max(8px,.55em)}
+/* Keep the card's rank inset, not under the scroll indicator. */
+.workbench .deckrow{max-width:100%;min-width:0}
+@media(orientation:portrait){#forgeRoster{padding-inline-end:max(13px,.75em)}#forgeWork,.workbench #lineup,#pool{padding-inline-end:max(10px,.65em)}}
+/* iOS must use the same explicit type sizes as landscape Chrome.  Keep
+   controls inside real safe-area insets, including the portrait-rotated stage. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage{top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);width:calc(100dvw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@media(orientation:portrait){#stage{width:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));transform:translateX(calc(100dvw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))) rotate(90deg)}}
+/* Keep all nine material controls readable without letting the English label
+   expand past the available grid column. Also give narrow tablets rank space. */
+@container(min-width:651px) and (max-width:760px) and (max-height:480px){#app .fusionOnly .fusionChoice{white-space:normal;overflow-wrap:normal;min-height:3em;font-size:clamp(9px,.86em,12px);padding:.22em .12em}}
+@container(max-width:1050px) and (min-height:481px){.forgeSelector .forgeRankList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#app .forgeSelector .forgeRank>span{min-width:0;overflow-wrap:anywhere}
+/* Tight original display-font line boxes could cut descenders on WebKit. */
+#app .leaders header h2,#app .atlas .chapterName h2,#app .atlas footer .stageSummary h3,#box .cardFacts h2,#box .panel .victoryHeader h2,#box .defeatReport .defeatHeader h2,#box .battleGuide h2,#box .quickReward h2{line-height:1.22}
+#app #box .leaders .leaderNav{line-height:1}
+
+/* Game-only touch policy: disable browser double-tap zoom without swallowing
+   taps or preventing native list scrolling. Low specificity keeps battle
+   drag surfaces and the custom commander rail's existing rules intact. */
+html,body{touch-action:manipulation;touch-action:pan-x pan-y}
+:where(#stage,#stage *){touch-action:manipulation;touch-action:pan-x pan-y}

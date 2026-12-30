@@ -1,0 +1,226 @@
+#app #box .panel:has(.leaders){
+ background:linear-gradient(90deg,#09110edb,#180e0699,#07120fdc),linear-gradient(#17120833,#071914ed),url(field.webp) center 39%/cover;
+ border:1px solid #f7d699;box-shadow:inset 0 0 0 3px #24190f,inset 0 0 0 4px #b8874c,0 0 0 3px #271809,0 14px 45px #000c;border-radius:4px
+}
+#app #box .leaders header h2{color:#ffe9b4;text-shadow:0 2px 2px #100703,0 0 .45em #b87233}
+#app .leaders header h2:before,#app .leaders header h2:after{content:"";display:inline-block;width:6cqw;height:.5em;margin:0 .45em;vertical-align:middle;background:linear-gradient(90deg,transparent,#ffdb92);clip-path:polygon(0 47%,73% 43%,87% 0,100% 50%,87% 100%,73% 57%,0 53%)}
+#app .leaders header h2:after{transform:scaleX(-1)}
+#app .leaders header small{color:#fff1d6;text-shadow:0 1px 3px #000}
+#app #commanderRail{scroll-snap-type:none;scroll-behavior:auto;contain:paint;-webkit-overflow-scrolling:touch}
+#app #box .leaders .leaderCard{
+ background:linear-gradient(100deg,#0e2018,#263e2c,#0e2018);filter:none!important;transition:none;transform:none!important;box-shadow:none;scroll-snap-align:none;-webkit-tap-highlight-color:transparent
+}
+#app #box .leaders .leaderCard:before{filter:none;opacity:.88}
+#app #box .leaders .leaderCard[aria-pressed=true]{background:linear-gradient(100deg,#34130e,#742817 50%,#30100a);box-shadow:inset 0 0 0 3px #ffc773}
+#app #box .leaders .leaderCard.locked{background:linear-gradient(100deg,#151b1c,#293538,#151b1c)}
+#app #box .leaderCard.locked:before{opacity:.59}
+#app #box .leaders .leaderCard:focus-visible{outline:2px solid #fff3a7;outline-offset:-4px}
+#app .leaders .leaderPortrait{background:radial-gradient(ellipse at 50% 89%,#ffe9ac24,transparent 65%)}
+#app #box .leaders .leaderPortrait img{position:relative;width:min(90cqw,93cqh);height:min(90cqw,93cqh);object-fit:cover;border-radius:49% 49% 14% 14%;border:1px solid #f1d291;box-shadow:0 0 0 2px #28180c,0 0 0 3px #b98744;filter:none}
+#app #box .leaders .locked .leaderPortrait img{opacity:.79;filter:none}
+#app .leaders .crownMark{position:absolute;bottom:0;left:50%;font-size:clamp(15px,5cqh,30px);color:#ffe19b;background:#60311a;border:1px solid #f8d68c;border-radius:50%;padding:.04em .3em;transform:translateX(-50%);z-index:2}
+#app .leaders .leaderInfo{background:linear-gradient(90deg,transparent,#030d0bbd,transparent);border-color:#cfa3616b}
+#app .leaders .leaderSkill{display:flex;align-items:center;justify-content:center;gap:.22em;text-shadow:0 1px 2px #000}
+#app .leaders .commandSeal{font-style:normal;color:var(--hero-accent);flex-shrink:0}
+#app .leaders .leaderSkill span{color:#a0eaff;border-left:1px solid #c5ad7466;padding-left:.25em}
+#app #box .leaders .leaderCard em{display:flex;align-items:center;justify-content:center;gap:.26em;border:0;background:url(plaque.webp) center/100% 100% no-repeat;color:#fff1c2;font-style:normal}
+#app #box .leaders .leaderCard[aria-pressed=true] em{background:linear-gradient(90deg,transparent,#9f421d,#672210,transparent);border-block:1px solid #dba558}
+#app #box .leaders .locked em{background:linear-gradient(90deg,transparent,#0b1015,transparent);border-block:1px solid #96856970;color:#e1d3b8}
+#app #box .leaders .leaderNav{background:radial-gradient(#315047,#071b17);border:1px solid #f0c375;box-shadow:inset 0 0 0 2px #211207,inset 0 0 0 3px #a47946;color:#fff0c8}
+#app #box .leaders .leaderDone{background:url(plaque.webp) center/100% 100% no-repeat;border:none;box-shadow:none;color:#fff0c8}
+#app .leaders footer{gap:1cqw}
+#app #box .leaders .trainEntry{background:url(plaque.webp) center/100% 100% no-repeat;color:#ffe6a6;min-width:25cqw}
+#app .leaderName .cmdLv{position:absolute;right:0;top:100%;z-index:4;color:#ffdf87;background:#352311;border:1px solid #9d773e;padding:.1em .3em;border-radius:2px;font:700 var(--status-fs)/1.1 Numeral,Georgia,serif;pointer-events:none}
+#app #box .panel:has(.commandTraining){width:min(96cqw,1160px);max-width:96cqw;height:min(94cqh,720px);max-height:94cqh;overflow:hidden;padding:clamp(8px,1.6cqh,18px);background:linear-gradient(125deg,#142c23ed,#0b1714eb),url(field.webp) center/cover;border:1px solid #f0cc8a;box-shadow:inset 0 0 0 3px #352617,inset 0 0 0 4px #a9844f,0 0 0 2px #1b120b,0 12px 48px #000b}
+.commandTraining{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:.65em;color:#f7e4b4;font-size:clamp(11px,min(1.65cqw,3.6cqh),20px);text-align:left}
+.commandTraining header{display:flex;align-items:center;justify-content:space-between;gap:.6em;border-bottom:1px solid #9d804c;padding-bottom:.35em}
+#box .commandTraining h2{font-size:1.55em;margin:0;color:#ffe4a2}
+.trainBalance{display:flex;align-items:center;gap:.6em;margin-left:auto}
+.trainBalance small{color:#d8c399;font-size:.9em}
+.trainBalance strong{font:700 1.35em/1.2 Numeral,Georgia,serif;color:#ffda7d}
+#app .trainRoster{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(38px,1fr);gap:5px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b79156 #14231a;contain:paint;padding:3px}
+#app .trainHero{position:relative;display:grid;place-items:center;margin:0;padding:2px;border:1px solid #9d8354;border-radius:4px;min-width:0;min-height:0;background:#0a1712;box-shadow:none;transition:none;filter:none}
+#app .trainHero img{width:100%;aspect-ratio:1;max-height:10.8cqh;object-fit:cover;display:block}
+#app .trainHero small{position:absolute;bottom:2px;right:2px;background:#0b1611df;padding:.08em .22em;color:#ffe4a0;font:700 .82em/1.15 Georgia,serif}
+#app .trainHero i{position:absolute;left:2px;top:2px;color:#fff2bc;background:#131c19;font-style:normal;padding:0 .12em}
+#app .trainHero.selected{border-color:#fff1a4;outline:2px solid #dcb066;outline-offset:1px}
+.trainBody{display:grid;grid-template-columns:minmax(0,25%) minmax(0,1fr);gap:1.1em;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b79156 #14231a}
+.trainPortrait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;min-height:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--hero-accent) 28%,transparent),transparent 70%);padding:.35em;text-align:center}
+#app .trainPortrait img{width:min(95%,32cqh);aspect-ratio:1;object-fit:cover;border-radius:48% 48% 8% 8%;border:2px solid #e7c17b;box-shadow:0 0 0 3px #3b2918,0 0 0 4px #bf9053}
+#app .trainPortrait h3{font-size:1.2em;margin:.3em 0 0}
+.trainPortrait b{color:#ffe69b;font-size:1.1em}
+.trainReport{display:grid;align-content:start;gap:.55em;min-width:0}
+.trainSteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em;text-align:center}
+.trainRank{display:grid;justify-items:center;gap:.05em;border-bottom:1px solid #806940;background:#0d1d17;padding:.25em .15em;color:#c0b49a}
+.trainRank strong,.trainRank small{font-size:.83em}
+.trainRank i{font-size:1.38em;font-style:normal;line-height:1.15;color:#8e7f61}
+.trainRank.done{background:linear-gradient(#304b2e,#14251c);border-color:#9cca7c;color:#e6f7c6}
+.trainRank.done i{color:#aee78c}
+.trainRank.next{background:linear-gradient(#77552a,#292416);border-color:#ffdb88;color:#ffe1a2}
+.trainRank.next i{color:#ffdf83}
+#app .trainReport h3{font-size:1.05em;color:#ffe09b;margin:0}
+.trainCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.trainCompare article{padding:.45em .55em;border-left:2px solid #9b875b;background:#0b1c16;line-height:1.3}
+.trainCompare article:only-child{grid-column:1/-1}
+.trainCompare small{color:#cfba91;font-size:.85em}
+.trainCompare p{margin:.2em 0 0;font-size:.94em;color:#f4e8cb}
+.trainCompare .trainNext{border-color:#8ce4ab;background:linear-gradient(105deg,#203e2e,#0c1e17)}
+.trainCompare .trainNext small{color:#a9f4bc}
+.trainActions{display:flex;align-items:center;gap:.5em}
+#app .trainActions button{flex:1;padding:.4em .35em;margin:0;min-height:2.6em;white-space:normal;font-size:.95em}
+#app .trainActions button.gold{background:url(plaque.webp) center/100% 100% no-repeat;border:0;box-shadow:none}
+#app .trainActions button:disabled{opacity:.45;filter:grayscale(1)}
+.trainNote{color:#cfb68a;font-size:.82em;line-height:1.25}
+.commandReset{display:grid;gap:.7em}.commandReset strong{font-size:1.5em;color:#ffdf8e}.commandReset footer{display:flex;justify-content:center;gap:1em}
+/* Royal training in the commander carousel. Each article owns its own controls,
+   so selecting a hero and opening its training dialog remain separate actions. */
+#app #box .leaders header{flex-direction:row;justify-content:space-between;gap:.65em}
+#app #box .leaders header h2{white-space:nowrap;font-size:clamp(17px,min(3.3cqw,6.2cqh),37px)}
+#app .leaders header h2:before,#app .leaders header h2:after{display:none}
+.leaderTreasury{display:flex;align-items:center;gap:.65em;white-space:nowrap;font-size:clamp(11px,min(1.5cqw,3.65cqh),17px);color:#d8c193}
+.leaderTreasury b{font:700 1.3em/1 Numeral,Georgia,serif;color:#ffe298}
+#app #box .leaderTreasury button{padding:.35em .8em;margin:0;min-height:2.4em;font-size:1em}
+#app #commanderRail .leaderSlot{flex:0 0 calc((100% - 3 * var(--rail-gap))/4);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.25em;min-width:0;min-height:0;contain:paint}
+#app #box .leaders .leaderSlot .leaderCard{width:100%;height:100%;min-height:0;min-width:0;flex:none}
+.leaderTraining{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4em;background:linear-gradient(#293d28,#101f17);border:1px solid #a98c51;padding:.3em .4em;font-size:clamp(10px,min(1.35cqw,3.3cqh),16px)}
+.commandProgress{min-width:0;display:grid;gap:.18em;font-size:1em;color:#efd9a5;text-align:left}
+.commandProgress>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:.4em;min-width:0}
+.commandProgress strong{font:700 1.1em/1 Numeral,Georgia,serif;color:#ffdf8d;white-space:nowrap}
+.commandProgress small{font-size:.82em;line-height:1.2;white-space:nowrap;color:#dccda9}
+.commandMeter{height:.42em;min-height:3px;background:#081712;border:1px solid #826b42;border-radius:2em;overflow:hidden}
+.commandMeter i{display:block;height:100%;background:linear-gradient(90deg,#8b541d,#f9d679,#ffeaa9);border-radius:2em}
+.commandProgress.maxed .commandMeter i{background:linear-gradient(90deg,#aa701b,#ffe29a)}
+#app #box .leaderTraining .trainMini{margin:0;padding:.3em .48em;min-height:2.8em;min-width:3.2em;font-size:.95em;color:#fff0bc;background:linear-gradient(#946332,#4b3118);border:1px solid #e5c17b;border-radius:3px;box-shadow:inset 0 0 0 1px #422810;transition:none;filter:none}
+#app #box .leaderTraining .trainMini:disabled{opacity:.45}
+@container(max-width:800px){#app #commanderRail .leaderSlot{flex-basis:calc((100% - 2 * var(--rail-gap))/3)}}
+@container(max-height:450px){
+ #app #commanderRail .leaderSlot{flex-basis:calc((100% - var(--rail-gap))/2)}
+ #app #box .leaders .leaderSlot .leaderCard{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"name name" "portrait info" "status status";gap:3px;padding:6px 8px}
+ #app .leaderSlot .leaderName{grid-area:name}
+ #app .leaderSlot .leaderPortrait{grid-area:portrait}
+ #app .leaderSlot .leaderInfo{grid-area:info;align-self:center;height:auto;grid-template-rows:auto auto;gap:4px;padding:3px 1px}
+ #app .leaderSlot .leaderCard em{grid-area:status}
+ #app .leaderSlot .leaderInfo p{font-size:clamp(10px,3.6cqh,14px)}
+ #app .leaderSlot .leaderInfo .leaderSkill{font-size:clamp(10px,3.6cqh,14px)}
+}
+@container(max-width:570px){#app #commanderRail .leaderSlot{flex-basis:76%}.leaderTreasury{gap:.3em}}
+#app #box .commandTraining{grid-template-rows:auto minmax(0,1fr)}
+#app #box .panel:has(.commandTraining){width:min(89cqw,940px);height:auto;max-height:94cqh;padding:clamp(9px,2cqh,24px)}
+#app .commandTraining .trainBody{overflow:auto;max-height:76cqh;grid-template-columns:minmax(0,26%) minmax(0,1fr)}
+#app .commandTraining .trainPortrait{position:relative;isolation:isolate}
+#app .commandTraining .trainReport{gap:.55em}
+#app .commandTraining .commandProgress{border:1px solid #a68951;background:#10271e;padding:.5em .65em}
+#app .commandTraining .commandMeter{height:.6em}
+#app .commandTraining .trainActions button.gold{max-width:100%;font-size:1.1em;min-height:2.8em}
+.trainSuccess{font-weight:700;color:#ffdf83;text-align:center;padding:.32em .5em;background:#342a13;border:1px solid #dcb46a;border-radius:3px;font-size:.87em}
+@media(prefers-reduced-motion:no-preference){
+ .justTrained .trainPortrait:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,#fff1af99,#ffbf4b35 36%,transparent 70%);z-index:1;opacity:0;animation:trainingGlow .85s ease-out}
+ .justTrained .trainRank.done:nth-last-child(1),.justTrained .trainSuccess{animation:trainingBadge .7s ease-out}
+}
+@keyframes trainingGlow{0%{opacity:0;transform:scale(.7)}28%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@keyframes trainingBadge{0%{transform:scale(.88);opacity:.4}45%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+/* Original painted skill icons, consistent across commander views. */
+#app .commanderIcon{display:inline-block;flex:0 0 auto;width:1.85em;height:1.85em;aspect-ratio:1;border-radius:.18em;vertical-align:middle;background-image:url(commander-skills.webp);background-position:var(--icon-x) var(--icon-y);background-size:400% 300%;background-repeat:no-repeat;box-shadow:0 0 0 1px #9b7a4e}
+#app .leaders .leaderSkill{gap:.32em;flex-wrap:wrap}
+#app .leaders .leaderInfo{grid-template-rows:auto minmax(0,1fr)}
+#app .leaders .leaderSkill .commanderIcon{width:1.55em;height:1.55em;font-size:1em;padding:0;border:0}
+@container(min-height:451px){#app .leaders{--info-h:calc(var(--skill-fs)*1.6 + var(--body-fs)*3.1 + 9px)}}
+#app .trainingSkillTitle{display:flex;align-items:center;gap:.6em}
+#app .commandTraining .trainingSkillTitle .commanderIcon{width:2.3em;height:2.3em}
+#app .commanderSkill .skillSeal{border-radius:4px;box-shadow:none;border:1px solid #d8b277}
+#app .commanderSkill .skillSeal .commanderIcon{display:block;width:100%;height:100%;box-shadow:none;border-radius:0}
+#app .commanderReadout .commanderIcon{width:clamp(20px,min(3.4cqw,5.7cqh),57px);height:clamp(20px,min(3.4cqw,5.7cqh),57px)}
+
+/* Royal commander hall: slim vertical cards on every aspect ratio. */
+#app .leaders{
+ --name-fs:clamp(12px,min(1.6cqw,4.1cqh),22px);
+ --skill-fs:clamp(11px,min(1.4cqw,3.5cqh),17px);
+ --body-fs:clamp(10px,min(1.25cqw,2.9cqh),14px);
+ --status-fs:clamp(10px,min(1.25cqw,3.1cqh),15px);
+ --info-h:calc(var(--skill-fs)*1.65 + var(--body-fs)*2.4 + 6px);
+ gap:clamp(4px,.85cqh,9px)
+}
+#app #commanderRail{
+ --rail-gap:clamp(9px,1.15cqw,17px);
+ padding:7px 8px 8px;align-items:stretch;scroll-padding-inline:8px
+}
+#app #commanderRail .leaderSlot{
+ flex:0 0 clamp(132px,40cqh,230px);max-width:calc(100% - 10px);
+ grid-template-rows:minmax(0,1fr) auto;gap:3px;padding:3px;
+ border:1px solid #7d6541;border-radius:6px;background:linear-gradient(145deg,#392e1e,#16261e 36%,#0d1814);
+ contain:layout;box-shadow:inset 0 0 0 1px #141b15;position:relative
+}
+#app #commanderRail .leaderSlot[data-active=true]{
+ border-color:#fff0a9;box-shadow:0 0 0 1px #ffd77d,0 0 9px #f4b748b3,inset 0 0 0 2px #d4a24f,inset 0 0 12px #d2953a80;
+ background:linear-gradient(145deg,#b77a2e,#3e301a 35%,#6a471d)
+}
+#app #box .leaders .leaderSlot .leaderCard{
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"name" "portrait" "info" "status";
+ grid-template-rows:calc(var(--name-fs)*1.22) minmax(0,1fr) var(--info-h) calc(var(--status-fs)*1.28 + 5px);
+ padding:clamp(4px,.85cqh,8px);gap:clamp(2px,.48cqh,5px);
+ border-radius:3px;clip-path:none;background:linear-gradient(155deg,#263d2d,#101f18 62%);border:none;
+}
+#app #box .leaders .leaderSlot .leaderCard:before{opacity:.72}
+#app #box .leaders .leaderSlot .leaderCard[aria-pressed=true]{
+ background:linear-gradient(155deg,#4a3920,#263124 55%,#15251c);box-shadow:inset 0 0 0 1px #d5b16a
+}
+#app #box .leaders .leaderSlot .leaderCard[aria-pressed=true]:before{opacity:1}
+#app #box .leaders .leaderSlot .leaderCard.locked{background:linear-gradient(150deg,#292e29,#101c1b)}
+#app .leaderSlot .leaderName{grid-area:name;padding:0 1px}
+#app .leaderSlot .leaderPortrait{grid-area:portrait;min-height:0;background:radial-gradient(ellipse at 50% 60%,#d4a65224,transparent 74%)}
+#app #box .leaders .leaderSlot .leaderPortrait img{
+ width:min(calc(100cqw - 4px),calc(100cqh - 4px));height:min(calc(100cqw - 4px),calc(100cqh - 4px));
+ object-fit:contain;border-radius:4px;border-color:#c5a36c;box-shadow:0 0 0 1px #563c22
+}
+#app .leaders .crownMark{display:none}
+#app .leaderSlot[data-active=true] .crownMark{
+ display:grid;place-items:center;bottom:3px;left:auto;right:3px;transform:none;
+ width:clamp(17px,5cqh,29px);height:clamp(17px,5cqh,29px);padding:0;
+ font-size:clamp(12px,3.8cqh,20px);line-height:1;background:#3c2c13;border:1px solid #f7d884;color:#ffe7a5;border-radius:50%
+}
+#app .leaders .leaderSlot .leaderInfo{
+ grid-area:info;align-self:stretch;height:100%;display:grid;grid-template-rows:calc(var(--skill-fs)*1.65) minmax(0,1fr);
+ gap:2px;padding:2px 0;background:linear-gradient(90deg,transparent,#101c16ef,transparent);border-color:#bd9e5f50;
+}
+#app .leaders .leaderSlot .leaderInfo .leaderSkill{
+ font-size:var(--skill-fs);line-height:1.1;display:flex;flex-wrap:nowrap;gap:.25em;white-space:nowrap;color:#f2dba5;align-self:center
+}
+#app .leaders .leaderSlot .leaderInfo .leaderSkill .commanderIcon{width:1.48em;height:1.48em}
+#app .leaders .leaderSlot .leaderInfo p{font-size:var(--body-fs);line-height:1.17;max-width:100%;align-self:start;color:#e6dec5;text-wrap:wrap}
+#app .leaderSlot .leaderCard em{grid-area:status;padding:1px 2px;white-space:nowrap}
+#app #box .leaders .leaderSlot .leaderCard[aria-pressed=true] em{
+ color:#2b1d09;text-shadow:none;font-weight:800;background:linear-gradient(105deg,#bd812c,#ffe9a1 42%,#e5b45c);border:1px solid #ffe5a0;border-radius:2px
+}
+#app .leaderSlot .leaderTraining{
+ grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:3px 4px;border-radius:3px;border-color:#876b41;
+ font-size:clamp(10px,min(1.2cqw,3.05cqh),14px);background:linear-gradient(#1c3023,#101f17)
+}
+#app .leaderSlot[data-active=true] .leaderTraining{border-color:#d5b56e}
+#app .leaderSlot .compactProgress{gap:2px}
+#app .leaderSlot .compactProgress small{letter-spacing:0;font-size:.85em;white-space:nowrap}
+#app .leaderSlot .compactProgress .meterCount{font-size:.8em;line-height:1.05;color:#d6c399}
+#app #box .leaderSlot .leaderTraining .trainMini{min-width:2.9em;min-height:2.65em;padding:.2em .32em;white-space:nowrap}
+@container(max-height:350px){
+ #app .leaders{--info-h:calc(var(--skill-fs)*1.55 + var(--body-fs)*2.4 + 5px)}
+ #app #commanderRail{padding-block:5px}
+ #app #commanderRail .leaderSlot{padding:2px;gap:2px}
+ #app #box .leaders .leaderSlot .leaderCard{padding:3px;gap:2px}
+ #app .leaderSlot .leaderTraining{padding:2px 3px}
+ #app .leaders .leaderSlot .leaderInfo{grid-template-rows:calc(var(--skill-fs)*1.5) minmax(0,1fr);padding:1px 0}
+ #app #box .leaders .leaderDone{min-height:22px}
+}
+/* Keep the portrait close to the skill strip on larger displays. */
+#app #box .panel:has(.leaders){height:min(94cqh,560px)}
+@container(max-height:350px){
+ #app #box .panel:has(.leaders){height:98cqh;max-height:98cqh;padding:5px 7px}
+ #app .leaders{gap:3px}
+ #app #commanderRail{padding-block:4px}
+ #app #box .leaderTreasury button{min-height:2em;padding:.25em .55em}
+ #app .leaderSlot .compactProgress .meterCount{line-height:1}
+ #app #box .leaderSlot .leaderTraining .trainMini{min-height:2.3em}
+}
+@container(max-height:300px){
+ #app .leaderSlot .compactProgress .meterCount{display:none}
+ #app .leaders{--info-h:calc(var(--skill-fs)*1.5 + var(--body-fs)*2.4 + 4px)}
+}

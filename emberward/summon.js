@@ -1,0 +1,211 @@
+const ranks=split('Common/普通|Fine/精良|Rare/稀有|Epic/史詩|Legendary/傳說|Mythic/神話')
+const chances=[50,30,15,4,.9,.1]
+const lootBands=[[100,0,0,0,0,0],[82,18,0,0,0,0],[58,30,12,0,0,0],[38,32,22,8,0,0],[30.5,30,25,14,.5,0],[26.1,28,25,20,.7,.2]]
+function dropOdds(i){return lootBands[[0,1,1,2,2,3,3,4,4,5][chap(i)]]}
+function chooseRank(weights){
+ let roll=Math.floor(Math.random()*1000)
+ for(let j=0;j<6;j++){roll-=Math.round(weights[j]*10);if(roll<0)return j}
+ return 0
+}
+function initCollection(){
+ if(!p.copies){
+  p.copies={}
+  for(const i of roster){p.copies[i]=[Number(!gate[i]||gate[i]<=p.stars.length||p.deck[i]>0),0,0,0,0,0]}
+  save()
+ }
+}
+function grade(i){return p.copies[i]?.findLastIndex(n=>n>0)??-1}
+function rankClass(i){return ' q'+grade(i)+' '}
+function give(i,q){p.copies[i][q]++;return {i,q}}
+function randomCard(weights){
+ return give(roster[Math.floor(Math.random()*roster.length)],chooseRank(weights))
+}
+// Separate summon-only pity counters. First two positions preserve existing red/gold saves.
+const pityLimits=[100,1000,20],pityRanks=[4,5,3]
+function pityCounts(){
+ const raw=Array.isArray(p.pity)?p.pity:[0,0,0]
+ return pityLimits.map((limit,k)=>Math.max(0,Math.min(limit-1,Math.floor(Number(raw[k])||0))))
+}
+function pityRank(counts,natural){
+ const deadlines=pityLimits.map((limit,k)=>limit-counts[k])
+ // One card per draw. Pick the natural result if all remaining exact-rank
+ // deadlines can still be met; otherwise advance a guaranteed rank early.
+ const feasible=q=>deadlines.filter((d,k)=>pityRanks[k]!==q).sort((a,b)=>a-b).every((d,k)=>d>=k+2)
+ if(feasible(natural))return natural
+ // Earliest deadline first; break ties with the lower rank so the higher
+ // rank is preserved at its scheduled deadline when possible.
+ const order=[0,1,2].sort((a,b)=>deadlines[a]-deadlines[b]||pityRanks[a]-pityRanks[b])
+ const next=order.find(k=>feasible(pityRanks[k]))
+ if(next!==undefined)return pityRanks[next]
+ // Recover gracefully from old or externally edited saves with simultaneous
+ // already-due deadlines: award the highest due rank first.
+ const due=order.filter(k=>deadlines[k]===1)
+ return due.length?Math.max(...due.map(k=>pityRanks[k])):pityRanks[order[0]]
+}
+function drawSummon(){
+ const counts=pityCounts(),q=pityRank(counts,chooseRank(chances))
+ p.pity=counts.map((count,k)=>q===pityRanks[k]?0:Math.min(pityLimits[k]-1,count+1))
+ return give(roster[Math.floor(Math.random()*roster.length)],q)
+}
+function pityDisplay(){
+ const counts=pityCounts()
+ return '<div class="pityBoard">'+[2,0,1].map(k=>{
+  const q=pityRanks[k],total=pityLimits[k],left=total-counts[k],rank=tr(ranks[q])
+  return '<div class="pityRow q'+q+'"><div><i aria-hidden="true">◆</i><span>'+t('Guaranteed <b>'+rank+'</b> within <strong>'+left+'</strong> '+(left===1?'draw':'draws'),'再抽 <strong>'+left+'</strong> 抽必出 <b>'+rank+'</b>')+'</span></div></div>'
+ }).join('')+'</div>'
+}
+function campaignDrop(i,first){
+ const loot=[randomCard(dropOdds(i))]
+ if(first)for(let id of roster)if(gate[id]===i+1)loot.push(give(id,0))
+ return loot
+}
+const fusionOdds=[0,0,2.5,6,12,20,32,47,65,82,100]
+function fusionAllowed(i,q,n){
+ if(!Number.isInteger(q)||q<0||q>=ranks.length-1||!Number.isInteger(n)||n<2||n>10||!(p.copies[i]?.[q]>=n))return false
+ const inDeck=p.deck[i]>0||p.builds?.some(a=>a?.[i]>0)
+ const total=p.copies[i].reduce((a,b)=>a+b,0)
+ return n===10||!inDeck||total>n
+}
+function merge(i,q,n=2,roll=Math.random){
+ if(typeof forgeCinemaSession!=='undefined'&&forgeCinemaSession)return
+ if(!fusionAllowed(i,q,n))return
+ const win=n===10||roll()*100<fusionOdds[n]
+ p.copies[i][q]-=n;if(win)give(i,q+1);save()
+ forge(i,win?q+1:q,2,{win,q,n})
+}
+function fusion(i,q=grade(i)){forge(i,q)}
+function bonusText(i){
+ let q=Math.max(0,grade(i))
+ return troop(i)?t('Rank bonus','品階加成')+' · '+t('Attack +','攻擊 +')+rankAttackBonus(q)+' · '+t('Health +','生命 +')+rankHealthBonus(q):t('After casting, shield the front ally','施法後前排友軍獲盾')+' +'+q
+}
+function revealArt(i){
+ const source=art[i]??i
+ // Four spell tiles contain a thin strip from the next atlas row at the bottom.
+ // The original spell art occupies the first 284px; crop only the unwanted spill.
+ if(source>=8&&source<=11)return '<svg role="img" aria-label="'+N(i)+'" viewBox="0 0 320 284" class="prizeSpellArt" style="filter:hue-rotate('+tint(i)+'deg)" xmlns="http://www.w3.org/2000/svg"><svg width="320" height="284" overflow="hidden"><image href="c'+source+'.webp" width="320" height="320"/></svg></svg>'
+ return img(i)
+}
+function reveal({i,q},j){
+ return '<article class="prizeCard q'+q+'" style="--slot:'+j+'"><div class="prizeArt">'+revealArt(i)+'</div><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+'</small></article>'
+}
+// The conjurer is a separate alpha sprite; only the character and arcane effects animate.
+function summonRitual(){
+ const motes=Array.from({length:typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches?9:16},(_,j)=>{
+  const left=18+(j*37%65),top=22+(j*13%63),size=.22+(j%4)*.07
+  return '<i class="ritualMote" style="--px:'+left+'%;--py:'+top+'%;--sz:'+size+'cqh;--drift:'+((j%5)-2)*1.8+'cqh;--delay:-'+(j*.43)+'s;--life:'+(3.7+j%4*.64)+'s"></i>'
+ }).join('')
+ return '<div class="summonRitual" aria-hidden="true"><div class="ritualAura"></div><div class="ritualSeal"><i></i><b></b></div><div class="ritualGround"></div><div class="ritualMage"><img src="summoner-mage.webp" alt=""></div><div class="ritualMotes">'+motes+'</div><div class="ritualMagic"></div></div>'
+}
+function summonPage(results=null,stable=false){
+ cancelReveal()
+ if(typeof dialogue!=='undefined')dialogue.prepareSummon()
+ const rates=ranks.map((r,q)=>'<div class="rateBadge q'+q+'">'+starJewel(q)+'<small>'+tr(r)+'</small><strong>'+chances[q]+'<span>%</span></strong></div>').join('')
+ app.innerHTML='<section class="summon'+(stable?' stableResult':'')+'"><header>'+btn(t('Home','首頁'),'home()','roundel')+'<h2>'+t('Hall of Echoes','英靈召喚')+'</h2><b>◈ '+p.gold+'</b></header>'+
+ (results?'<div class="summonResults">'+btn(t('Rates','機率'),'summonPage()','roundel summonRates')+'<div class="rewards '+(results.length===1?'solo':'')+'">'+results.map(reveal).join('')+'</div>'+pityDisplay()+'</div>':
+ '<div class="portal">'+summonRitual()+'<h3>'+t('Awaken the echoes of the fallen.','以吾之名，喚醒沉睡的英靈。')+'</h3><div class="rates">'+rates+'</div>'+pityDisplay()+'</div>')+
+ '<footer class="summonActions"><nav class="summonShortcuts" aria-label="'+t('Card shortcuts','卡牌捷徑')+'">'+btn(t('Deck','牌組'),results?'deck(0,p.recent[0].i)':'deck()','roundel')+btn(t('Forge','鍛造'),'forge()','roundel')+'</nav>'+btn(t('Draw 1','單抽')+' · ◈50','summon(1)','crestbtn',p.gold<50)+btn(t('Draw 10','十連抽')+' · ◈450 <small>−10%</small>','summon(10)','crestbtn',p.gold<450)+'</footer></section>'
+}
+// Commit the draw once, then show an automatic, resumable-in-order cinematic.
+let revealSession=null
+const revealTimes={ritual:3600,deal:1060,flip:360,rareFlip:520,gap:45,red:4800,gold:6000}
+function cancelReveal(){
+ if(revealSession?.timer)clearTimeout(revealSession.timer)
+ if(revealSession&&typeof dialogue!=='undefined')dialogue.stopSummon()
+ revealSession=null
+}
+function revealLater(session,fn,ms){
+ clearTimeout(session.timer)
+ session.timer=setTimeout(()=>{if(revealSession===session)fn()},ms)
+}
+function cardBack(){return '<span class="cardBack" aria-hidden="true"></span>'}
+function summonShell(session,phase,body){
+ app.innerHTML='<section class="summon revealHall phase-'+phase+'" data-reveal-phase="'+phase+'"><header>'+btn(t('Home','首頁'),'finishReveal(true)','roundel')+'<h2>'+t('Hall of Echoes','英靈召喚')+'</h2><b>◈ '+p.gold+'</b></header>'+body+'<footer class="revealControls">'+btn(t('Skip animation','略過動畫'),'finishReveal()','roundel skipReveal')+'</footer>'+'</section>'
+}
+function ritualTone(results){
+ return results.some(card=>card.q===5)?'mythic':results.some(card=>card.q===4)?'legendary':'standard'
+}
+function ritualBurst(session){
+ session.phase='ritual'
+ const tone=ritualTone(session.results)
+ const glyphs=Array.from({length:16},(_,j)=>'<i style="--arc:'+(j*22.5)+'deg">'+['✧','◇','✦','·'][j%4]+'</i>').join('')
+ const particles=Array.from({length:typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches?21:42},(_,j)=>'<i style="--arc:'+(j*137.508%360)+'deg;--reach:'+(24+j%7*6)+'cqh;--delay:'+(j%9*.095)+'s;--dot:'+(2+j%4)+'px"></i>').join('')
+ summonShell(session,'ritual','<div class="drawRitual ritual-'+tone+'" aria-hidden="true"><div class="drawVortex"></div><div class="drawLightPillar"></div><div class="drawCircle outer"></div><div class="drawCircle inner"></div><div class="drawRunes">'+glyphs+'</div><div class="drawGeometry"><i></i><i></i><i></i></div><div class="drawMage"><img src="summoner-mage.webp" alt=""></div><div class="drawGround"></div><div class="drawCore"><span>✦</span></div><div class="drawParticles">'+particles+'</div><div class="drawRing"></div><div class="drawBloom"></div></div>')
+ if(typeof dialogue!=='undefined'){dialogue.prepareSummon();dialogue.summonRitual(session)}
+ revealLater(session,()=>showBacks(session),revealTimes.ritual)
+}
+const flightDirections=[[-64,-52,-28],[-30,-70,17],[2,-72,-19],[32,-67,21],[64,-52,32],[-64,52,31],[-32,70,-23],[2,72,19],[32,67,-22],[64,52,-35]]
+function flightStyle(j,n){
+ const [x,y,a]=n===1?[48,58,-25]:flightDirections[j]
+ return '--order:'+j+';--fly-x:'+x+'cqw;--fly-y:'+y+'cqh;--fly-angle:'+a+'deg'
+}
+function showBacks(session,turning=false,specialMarkup=''){
+ session.phase=specialMarkup?'special':turning?'flipping':'backs'
+ const single=session.results.length===1?'solo singleBack':''
+ const backs='<div class="summonResults"><div class="rewards drawBacks '+single+(turning?' turning':'')+'">'+session.results.map((card,j)=>{
+  const opened=j<session.revealed
+  return '<div id="drawSlot'+j+'" class="dealtBack q'+card.q+(card.q>=4?' charged':'')+(opened?' is-open':'')+'" style="'+flightStyle(j,session.results.length)+'"><div class="gridFlip"><div class="gridReverse">'+cardBack()+'</div>'+(turning?'<div class="gridFront">'+reveal(card,j)+'</div>':'')+'</div></div>'
+ }).join('')+'</div>'+pityDisplay().replace('class="pityBoard"','class="pityBoard unrevealed" aria-hidden="true"')+'</div>'
+ summonShell(session,specialMarkup?'special':turning?'flip':'backs',backs+specialMarkup)
+ if(!turning)revealLater(session,()=>flipGrid(session),revealTimes.deal)
+}
+function flipGrid(session){
+ if(revealSession!==session)return
+ showBacks(session,true)
+ revealLater(session,()=>revealNext(session),100)
+}
+function revealNext(session){
+ if(revealSession!==session||session.phase!=='flipping')return
+ const j=session.revealed
+ if(j>=session.results.length){finishReveal();return}
+ const card=session.results[j],el=$('drawSlot'+j)
+ el?.classList?.add('is-turning')
+ // Land the impact when the front of this card appears, not at flip start.
+ revealLater(session,()=>{
+  session.revealed=j+1
+  el?.classList?.add('is-open')
+  el?.classList?.remove('is-turning')
+  if(typeof dialogue!=='undefined')dialogue.summonFlip(card.q,session)
+  if(card.q>=4){showSpecial(session,j);return}
+  revealLater(session,()=>revealNext(session),revealTimes.gap)
+ },card.q>=4?revealTimes.rareFlip:revealTimes.flip)
+}
+function openDraw(){const s=revealSession;if(s?.phase==='backs')flipGrid(s)}
+function showSpecial(session,j){
+ if(revealSession!==session)return
+ const card=session.results[j],{q}=card
+ session.phase='special';session.index=j
+ const gold=q===5,count=gold?58:36
+ const sparks=Array.from({length:count},(_,k)=>'<i class="rareSpark" style="--a:'+(k*360/count)+'deg;--travel:'+((gold?42:30)+(k%5)*5)+'cqh;--delay:'+(k%7)*.055+'s"></i>').join('')
+ const majesty=gold?'<div class="goldBeams"></div><div class="goldSeal"><i></i><i></i><i></i></div><div class="goldWave"></div><div class="goldWave second"></div><div class="mythicCrown">✦</div>':'<div class="redWave"></div><div class="crimsonBeams"></div>'
+ showBacks(session,true,'<div class="rareShow revealedRare q'+q+'" role="region" aria-label="'+tr(ranks[q])+'"><div class="rareAura"></div><div class="rareRays"></div>'+majesty+'<div class="rareSparks">'+sparks+'</div><div class="rareFlash"></div><div class="rareTitle"><span>'+tr(ranks[q])+'</span><small>'+(j+1)+' / '+session.results.length+'</small></div><div class="rarePerspective"><div class="rareTurn alreadyRevealed"><div class="rareFront">'+reveal(card,0)+'</div></div></div></div>')
+ if(typeof dialogue!=='undefined')dialogue.summonImpact(q,session,j)
+ revealLater(session,()=>advanceReveal(),gold?revealTimes.gold:revealTimes.red)
+}
+function advanceReveal(){
+ const session=revealSession
+ if(!session||session.phase!=='special')return
+ session.revealed=session.index+1
+ if(typeof dialogue!=='undefined')dialogue.stopSummon()
+ flipGrid(session)
+}
+function finishReveal(homeInstead=false){
+ const session=revealSession
+ if(!session)return
+ const results=session.results
+ cancelReveal()
+ if(homeInstead){home();return}
+ summonPage(results,true)
+}
+function summon(n){
+ const cost=n===10?450:50
+ if(revealSession||![1,10].includes(n)||p.gold<cost||!document.querySelector('.summon'))return
+ p.gold-=cost;p.recent=range(n).map(()=>drawSummon());save()
+ revealSession={results:p.recent.slice(),phase:'ritual',timer:null,revealed:0,index:-1}
+ ritualBurst(revealSession)
+}
+initCollection()
+home()
+function starJewel(q){
+ const wings=['M16 19L9 15l4 7','M16 20Q3 20 5 9Q15 11 16 20','M16 20L3 9l6 15 7 2M12 14L9 6','M17 19L2 6l4 12 9 6M4 13l11 8M9 23l6 4','M17 20L2 4l4 15 10 5M10 12L9 4l8 10M4 12l11 9M8 24l8 5','M17 18L1 3l3 12 12 11M3 10l12 11M6 18l9 7M9 24l8 6M11 11L9 2l9 10']
+ return '<svg class="starJewel" viewBox="0 0 44 34" aria-hidden="true"><g fill="none" stroke="#e2bb76" stroke-width="1.15" stroke-linejoin="round"><path d="'+wings[q]+'"/><path transform="translate(44 0) scale(-1 1)" d="'+wings[q]+'"/></g><path fill="currentColor" stroke="#ffebaf" d="M22 1L32 15 22 32 12 15Z"/><path fill="#fff" opacity=".69" d="M22 2L13 15H19Z"/><path fill="#100718" opacity=".5" d="M22 2L31 15 22 31 26 15Z M13 15H19L22 31Z"/><path fill="#fff" opacity=".45" d="M19 15L22 7 25 15 22 23Z"/></svg>'
+}

@@ -1,0 +1,167 @@
+/* Emberward — forged-metal visual language. Paint-only ornament, no animated layers. */
+#app :where(.summon,.workbench,.forgeScreen,.atlas,.boss,#arena){
+ --trim-hi:#ffebb4;--trim-mid:#c5a06a;--trim-low:#5b432a;
+ --trim-gem:#73b99d;--trim-dark:#18372d;
+ --trim-size:clamp(4px,.72cqh,8px);
+ --trim-corner:clamp(4px,1.05cqh,12px);
+}
+#app .summon{--trim-hi:#efdcff;--trim-mid:#bd93d3;--trim-low:#513758;--trim-gem:#c299f3;--trim-dark:#352344}
+#app .forgeScreen{--trim-hi:#ffd99f;--trim-mid:#c88b55;--trim-low:#65371e;--trim-gem:#dc8845;--trim-dark:#422318}
+#app .atlas{--trim-gem:#d1c973;--trim-dark:#2c4124}
+#app .boss{--trim-hi:#ffdaa1;--trim-mid:#c78f59;--trim-low:#643021;--trim-gem:#c44b38;--trim-dark:#441a17}
+#app #arena{--trim-gem:var(--edge,#8cd0ae);--trim-dark:#213c34}
+
+/* Full-width rails: bright bevel, hammered dark groove, and symmetrical jewel clasp. */
+#app :is(.summon,.workbench,.forgeScreen)>header,
+#app .summon>footer,
+#app .workbench .catalog>nav,
+#app #arena>.bottom{position:relative}
+#app :is(.summon,.workbench,.forgeScreen,.atlas)>header::after,
+#app .workbench .catalog>nav::after,
+#app :is(.summon,.atlas)>footer::after,
+#app #arena>.bottom::after{
+ content:"";position:absolute;left:0;right:0;height:var(--trim-size);bottom:0;
+ background:
+ repeating-linear-gradient(125deg,transparent 0 8px,color-mix(in srgb,var(--trim-mid) 75%,transparent) 9px 10px,transparent 11px 15px) left center/14% 65% no-repeat,
+ repeating-linear-gradient(55deg,transparent 0 8px,color-mix(in srgb,var(--trim-mid) 75%,transparent) 9px 10px,transparent 11px 15px) right center/14% 65% no-repeat,
+ linear-gradient(to bottom,var(--trim-low) 0 17%,var(--trim-hi) 19% 33%,var(--trim-mid) 35% 53%,var(--trim-low) 55% 78%,#10120d 80%);
+ box-shadow:0 1px 3px #0008;pointer-events:none;z-index:4;
+}
+#app :is(.summon,.atlas)>footer::after,#app #arena>.bottom::after{top:0;bottom:auto}
+#app .workbench .catalog>nav::after{height:clamp(2px,.35cqh,4px);opacity:.82}
+#app :is(.summon,.workbench,.forgeScreen,.atlas)>header::before,
+#app :is(.summon,.atlas)>footer::before,
+#app #arena>.bottom::before{
+ content:"";position:absolute;bottom:calc(var(--trim-size) * -.75);left:50%;
+ width:clamp(60px,11cqw,210px);height:clamp(12px,2.4cqh,28px);transform:translateX(-50%);
+ background:
+ linear-gradient(135deg,transparent 23%,var(--trim-hi) 24% 29%,var(--trim-gem) 30% 48%,var(--trim-dark) 49% 69%,transparent 70%) center/11% 92% no-repeat,
+ radial-gradient(ellipse at 50% 50%,var(--trim-low) 0 12%,transparent 13%),
+ linear-gradient(0deg,var(--trim-low),var(--trim-mid) 34%,var(--trim-hi) 50%,var(--trim-mid) 66%,var(--trim-low));
+ clip-path:polygon(0 50%,24% 35%,36% 35%,43% 10%,48% 10%,50% 0,52% 10%,57% 10%,64% 35%,76% 35%,100% 50%,76% 65%,64% 65%,57% 90%,52% 90%,50% 100%,48% 90%,43% 90%,36% 65%,24% 65%);
+ z-index:5;pointer-events:none;
+}
+#app :is(.summon,.atlas)>footer::before,#app #arena>.bottom::before{bottom:auto;top:calc(var(--trim-size) * -.75)}
+/* Section tint follows each hall without changing its layout. */
+#app .summon>header,#app .summon>footer{background:radial-gradient(ellipse at 50% 100%,#6e4d783d,transparent 65%),linear-gradient(100deg,#110e1b,#221a30,#100d1b)}
+#app .forgeScreen>header{background:radial-gradient(ellipse at 50% 100%,#a658263b,transparent 65%),linear-gradient(100deg,#1c130f,#3c2417,#1a120e)}
+#app .atlas>header{background:radial-gradient(ellipse at 50% 100%,#84723836,transparent 65%),linear-gradient(100deg,#0b1e17,#20392b,#0a1b15)}
+
+/* Corner brackets carved into existing panel and button silhouettes.
+   These overlays are inert and never add to intrinsic width or height. */
+#app .workbench :is(.filterField,.resetFilters,.deckSlot),
+#app .atlas .stageGoal,#app .forgeScreen .benchTabs button,
+#app .forgeCodex .runeText,#app .boss .bar,#app .boss .row button,
+#app #arena .handArrow{position:relative}
+#app .workbench :is(.filterField,.resetFilters,.deckSlot)::before,
+#app .atlas .stageGoal::before,#app .forgeScreen .benchTabs button::before,
+#app .forgeCodex .runeText::before,#app .boss .bar::before,
+#app .boss .row button::before,#app #arena .handArrow::before{
+ content:"";position:absolute;inset:2px;pointer-events:none;z-index:1;
+ --c:var(--trim-mid);--s:var(--trim-corner);
+ background:
+ linear-gradient(var(--c),var(--c)) left top/var(--s) 1px,
+ linear-gradient(var(--c),var(--c)) left top/1px var(--s),
+ linear-gradient(var(--c),var(--c)) right top/var(--s) 1px,
+ linear-gradient(var(--c),var(--c)) right top/1px var(--s),
+ linear-gradient(var(--c),var(--c)) left bottom/var(--s) 1px,
+ linear-gradient(var(--c),var(--c)) left bottom/1px var(--s),
+ linear-gradient(var(--c),var(--c)) right bottom/var(--s) 1px,
+ linear-gradient(var(--c),var(--c)) right bottom/1px var(--s);
+ background-repeat:no-repeat;
+}
+#app .workbench .filters .filterField,#app .workbench .slots .deckSlot,
+#app .atlas .stageGoal,#app .forgeScreen .benchTabs button{
+ border-color:var(--trim-mid);border-radius:.25em;
+ box-shadow:inset 0 0 0 2px #0a120e,inset 0 0 0 3px color-mix(in srgb,var(--trim-mid) 37%,transparent),0 1px 3px #0006;
+}
+#app .workbench .filterField:focus-within,#app .workbench .deckSlot.selected,
+#app .forgeScreen .benchTabs button[aria-pressed=true]{
+ border-color:var(--trim-hi);box-shadow:inset 0 0 0 2px var(--trim-low),inset 0 0 0 3px var(--trim-mid),0 0 5px color-mix(in srgb,var(--trim-gem) 35%,transparent);
+}
+#app .workbench .deckSlot.selected::before,#app .forgeScreen .benchTabs button[aria-pressed=true]::before{--c:var(--trim-hi)}
+#app .workbench .deckSlot.selected::after{
+ height:clamp(2px,.42cqh,5px);left:14%;right:14%;bottom:1px;
+ background:linear-gradient(90deg,transparent,var(--trim-mid) 20%,var(--trim-hi) 44%,var(--trim-gem) 50%,var(--trim-hi) 56%,var(--trim-mid) 80%,transparent);
+}
+#app .workbench .shelf>aside,#app .workbench #lineup,
+#app .forgeLayout>aside,#app #forgeWork{
+ border-color:var(--trim-mid);
+ border-image:linear-gradient(135deg,var(--trim-hi),var(--trim-low) 15%,var(--trim-mid) 34%,var(--trim-low) 56%,var(--trim-mid) 82%,var(--trim-hi)) 1;
+ box-shadow:inset 0 0 0 2px #13140f,inset 0 0 0 3px color-mix(in srgb,var(--trim-mid) 55%,transparent),0 2px 5px #0004;
+}
+#app .workbench .tally{border-bottom:1px solid var(--trim-low);background:linear-gradient(90deg,transparent,#af915132,transparent) bottom/100% 2px no-repeat}
+#app .forgeLayout>aside h3{
+ background:linear-gradient(90deg,transparent,var(--trim-mid) 24%,var(--trim-hi) 50%,var(--trim-mid) 76%,transparent) bottom/94% 2px no-repeat;
+}
+#app .forgeCodex .runeText{
+ border:1px solid var(--trim-mid);border-left:3px double var(--trim-hi);
+ box-shadow:inset 0 0 0 2px #1a100b;
+}
+#app .forgeScreen .benchTabs button[aria-pressed=true]{background:linear-gradient(145deg,#a16432,#63351d 54%,#31190f)}
+#app .atlas .stageGoal{background:linear-gradient(145deg,#304534,#12281e)}
+/* Boss: blend the artwork into the blackened bronze panel, with no hard image seam. */
+#app .boss{
+ background:linear-gradient(90deg,#140d0a 0%,#140d0a 35%,#140d0aee 42%,#140d0a66 57%,transparent 75%),var(--boss) right center/auto 110% no-repeat,#140d0a;
+ box-shadow:inset 0 0 0 2px var(--trim-low),inset 0 0 0 4px #835a39;
+}
+#app .boss .bar{
+ border:1px solid var(--trim-hi);border-radius:.28em;
+ background:linear-gradient(180deg,#a53c32,#741d18 47%,#42100f 53%,#701b15);
+ box-shadow:inset 0 0 0 2px #301310,inset 0 0 0 3px var(--trim-mid),0 2px 5px #0008;
+ color:#fff0cf;text-shadow:0 1px 2px #290504;
+}
+#app .boss .row button:not(.gold){
+ border:1px solid var(--trim-mid);background:linear-gradient(150deg,#32443b,#101f18);box-shadow:inset 0 0 0 2px #101711;
+}
+#app .boss .row button.gold{
+ border:1px solid var(--trim-hi);background:linear-gradient(155deg,#b96833,#71301f 53%,#441911);box-shadow:inset 0 0 0 2px #401b10,inset 0 0 0 3px var(--trim-mid);
+}
+/* Hand scroll controls: metal end-caps, original hit area retained. */
+#app #arena .handArrow{
+ border-color:var(--trim-mid);border-radius:.35em;
+ background:linear-gradient(180deg,var(--trim-gem) -70%,#263e34 20%,#14251e 52%,#293d32 82%,var(--trim-low));
+ box-shadow:inset 0 0 0 2px #101b16,inset 0 0 0 3px color-mix(in srgb,var(--trim-mid) 40%,transparent);
+}
+#app #arena .handArrow::before{inset:2px 1px;--s:clamp(2px,.45cqh,5px)}
+@container(max-height:420px){
+ #app :where(.summon,.workbench,.forgeScreen,.atlas,.boss,#arena){--trim-size:3px;--trim-corner:4px}
+ #app .workbench :is(.filterField,.deckSlot),#app .atlas .stageGoal,#app .forgeScreen .benchTabs button{box-shadow:inset 0 0 0 1px #151b13}
+ #app .workbench .filterField:focus-within,#app .workbench .deckSlot.selected,#app .forgeScreen .benchTabs button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--trim-mid)}
+ #app #arena .handArrow{box-shadow:inset 0 0 0 1px #101b16}
+}
+
+/* Compact details: carved finials set into the larger navigation tabs. */
+#app .workbench .slots .deckSlot::before{
+ background-image:url(finial.svg),url(finial.svg),linear-gradient(var(--trim-mid),var(--trim-mid)),linear-gradient(var(--trim-mid),var(--trim-mid));
+ background-size:clamp(4px,.72cqh,9px) 52%,clamp(4px,.72cqh,9px) 52%,68% 1px,68% 1px;
+ background-position:left center,right center,center top,center bottom;background-repeat:no-repeat;
+}
+#app .forgeScreen .benchTabs button::before,#app .atlas .stageGoal::before{
+ background-image:url(finial.svg),url(finial.svg),linear-gradient(var(--trim-mid),var(--trim-mid)),linear-gradient(var(--trim-mid),var(--trim-mid));
+ background-size:clamp(3px,.6cqh,7px) 43%,clamp(3px,.6cqh,7px) 43%,65% 1px,65% 1px;
+ background-position:left center,right center,center top,center bottom;background-repeat:no-repeat;
+}
+#app .boss .bar::after{
+ content:"";pointer-events:none;position:absolute;inset:0;
+ background:url(finial.svg) left center/clamp(7px,1.1cqh,14px) 100% no-repeat,url(finial.svg) right center/clamp(7px,1.1cqh,14px) 100% no-repeat;
+}
+#app #arena .handArrow::after{
+ content:"";pointer-events:none;position:absolute;inset:3px 0;
+ background:linear-gradient(135deg,transparent 24%,var(--trim-mid) 25% 36%,var(--trim-hi) 37% 49%,var(--trim-low) 50% 69%,transparent 70%) center top/70% 8px no-repeat,
+ linear-gradient(135deg,transparent 24%,var(--trim-mid) 25% 36%,var(--trim-hi) 37% 49%,var(--trim-low) 50% 69%,transparent 70%) center bottom/70% 8px no-repeat;
+}
+@container(max-height:420px){
+ #app .workbench .slots .deckSlot::before,#app .forgeScreen .benchTabs button::before,#app .atlas .stageGoal::before{background-size:3px 40%,3px 40%,65% 1px,65% 1px}
+ #app :is(.summon,.workbench,.forgeScreen,.atlas)>header::before,#app :is(.summon,.atlas)>footer::before,#app #arena>.bottom::before{height:10px}
+}
+
+/* Reward cards float above the hall; retain their rarity glow and exact flip footprint. */
+#app .summonResults .prizeCard{
+ box-shadow:0 .28em .48em #000b,0 .65em 1.15em #0008,inset 0 0 0 1px color-mix(in srgb,var(--gem,#e2c78f) 42%,transparent);
+}
+#app .summonResults .prizeCard:is(.q4,.q5){
+ box-shadow:0 .28em .5em #000d,0 .7em 1.1em #0009,inset 0 0 .55em var(--gem),0 0 .75em color-mix(in srgb,var(--gem) 65%,transparent),0 0 1.2em color-mix(in srgb,var(--gem) 35%,transparent);
+}
+/* The pity counter is now bare type, with a readable text shadow only. */
+#app .summon .pityBoard{background:none;border:0;box-shadow:none;outline:0;border-radius:0;text-shadow:0 1px 3px #08050c,0 2px 6px #08050c}
