@@ -131,7 +131,7 @@ function merge(i,q,n=2,roll=Math.random){
 function fusion(i,q=grade(i)){forge(i,q)}
 function bonusText(i){
  let q=Math.max(0,grade(i))
- return troop(i)?t('Rank bonus','品階加成')+' · '+t('Attack +','攻擊 +')+rankAttackBonus(q)+' · '+t('Health +','生命 +')+rankHealthBonus(q):spellDescription(i,q)
+ return troop(i)?t('Rank bonus','品階加成')+' · '+t('Attack +','攻擊 +')+rankAttackBonus(q,i)+' · '+t('Health +','生命 +')+rankHealthBonus(q,i):spellDescription(i,q)
 }
 function revealArt(i){
  const source=art[i]??i

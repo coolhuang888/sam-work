@@ -50,8 +50,8 @@ const total=()=>p.stars.reduce((a,b)=>a+b,0),armyLevel=()=>Math.min(50,1+Math.fl
 const available=h=>testActive()||(h>=10?total()>=(h-9)*90:p.stars.length>=[0,10,20,30,50,60,70,80,90,100][h])
 const owned=i=>grade(i)>=0
 const soldierCount=()=>roster.reduce((n,i)=>n+(troop(i)?p.deck[i]:0),0)
-const rankAttackBonus=q=>Math.max(0,q),rankHealthBonus=q=>2*Math.max(0,q)
-const atk=(i,q=grade(i))=>stats[i][1]+rankAttackBonus(q),life=(i,q=grade(i))=>stats[i][2]+rankHealthBonus(q)
+const rankAttackBonus=(q,i)=>dotBonus(i,q),rankHealthBonus=(q,i)=>dotBonus(i,q,true)
+const atk=(i,q=grade(i))=>stats[i][1]+rankAttackBonus(q,i),life=(i,q=grade(i))=>stats[i][2]+rankHealthBonus(q,i)
 const face=h=>'<img src="h'+h+'.webp?v=98" alt="">'
 // Boss artwork is independent of the reusable commander and troop portraits.
 const bossPortraitFile=c=>'boss-'+String(c+1).padStart(2,'0')+'.webp'
@@ -237,10 +237,10 @@ function spellLegal(i,k,e=0){
  return scope==='draw'||scope==='hero'||spellTargets(i,k,e).length>0
 }
 function spellApplyBurn(u,n,turns){if(!g.units.includes(u)||n<=0||turns<=0)return;u.spellBurnDamage=Math.max(u.spellBurnDamage||0,n);u.spellBurnTurns=Math.max(u.spellBurnTurns||0,turns);u.burn=Math.max(u.burn||0,u.spellBurnTurns)}
-function clearBurn(u){u.burn=0;u.spellBurnDamage=0;u.spellBurnTurns=0;u.scorch=false}
+function clearBurn(u){u.dotFire=0;u.burn=0;u.spellBurnDamage=0;u.spellBurnTurns=0;u.scorch=false}
 function spellBurnEnd(u){if(!g.units.includes(u))return;const n=Math.max(u.scorch?1:0,u.spellBurnTurns>0?u.spellBurnDamage||0:0);u.scorch=false;if(u.spellBurnTurns>0)u.spellBurnTurns--;if(!u.spellBurnTurns)u.spellBurnDamage=0;u.burn=u.spellBurnTurns||0;if(n)hurt(u,n)}
 function spellControlCap(u){return u.boss||u.ice||u.priest?1:2}
-function spellControl(u,key,n){const k=Math.min(spellControlCap(u),n);u[key]=Math.max(Number(u[key])||0,k);return k}
+function spellControl(u,key,n){if(key==='root'&&n>0&&dotUse(u,'T20',1,false))return 0;const k=Math.min(spellControlCap(u),n);u[key]=Math.max(Number(u[key])||0,k);return k}
 function spellWeaken(u,n,turns,key='silence'){
  if(n<=0||turns<=0)return
  u.spellWeakens??={};const old=u.spellWeakens[key]||{amount:0,turns:0}
@@ -248,11 +248,11 @@ function spellWeaken(u,n,turns,key='silence'){
 }
 function spellWeakenAmount(u,key){return u.spellWeakens?.[key]?.turns>0?u.spellWeakens[key].amount:0}
 function effectiveAttack(u){return Math.max(0,u.a-Math.max(spellWeakenAmount(u,'silence'),u.root?spellWeakenAmount(u,'vortex'):0))}
-function effectiveMove(u){return Math.min(9,u.m+(u.spellMoveNext||0))}
+function effectiveMove(u){return Math.max(0,Math.min(9,u.m+(u.spellMoveNext||0)-(u.dotSlow||0)))}
 function effectiveRange(u){return Math.min(9,u.r+(u.spellRangeNext||0))}
 function finishSpellAction(u){
  u.root=Math.max(0,(+u.root||0)-1)
- u.spellMoveNext=0;u.spellRangeNext=0
+ u.spellMoveNext=0;u.spellRangeNext=0;u.dotSlow=0
  if(u.spellWeakens)for(const k of Object.keys(u.spellWeakens)){const w=u.spellWeakens[k];if(--w.turns<=0||k==='vortex'&&!u.root)delete u.spellWeakens[k]}
 }
 function addSpellPermanent(u,property,tracker,n,cap){
@@ -260,6 +260,7 @@ function addSpellPermanent(u,property,tracker,n,cap){
  u[tracker]=(u[tracker]||0)+increment;u[property]+=increment
 }
 function spellPush(u,n,collision=0){
+ if(n>0&&dotUse(u,'T20',1,false))return 0;
  const dir=u.e?1:-1;let moved=0
  for(;moved<n;moved++){const next=u.k+dir;if(next<0||next>=27||lane(next)!==lane(u.k)||at(next))break;u.k=next}
  if(moved<n&&collision&&g.units.includes(u))hurt(u,collision)
@@ -297,7 +298,7 @@ function applySpell(i,q,k,e=0){
 const HAND_LIMIT=12
 function drawCards(n,limit=HAND_LIMIT){while(n--&&g.pile.length&&g.hand.length<limit){const id=g.pile.shift();if(g.handRanks)g.handRanks.push(g.pileRanks?.shift()??Math.max(0,grade(id)));g.hand.push(id)}}
 function push(u,n){while(n--&&u.k%9<8&&!at(u.k+1))u.k++}
-function heal(u,n){u.h=Math.min(u.full,u.h+n)}
+function heal(u,n){if(u.dotHealBlock>=g.round&&n>0){n=Math.max(0,n-2);delete u.dotHealBlock}u.h=Math.min(u.full,u.h+n)}
 function useMagic(i,k,u,q=0,e=0){
  const all=g.units.slice(),friends=all.filter(x=>!x.e),foe=all.filter(x=>x.e),line=foe.filter(x=>lane(x.k)===lane(k)),hit=n=>hurt(u,n)
  if(i===-2){
@@ -308,12 +309,15 @@ function useMagic(i,k,u,q=0,e=0){
   case 2:heal(u,a);break
   case 3:{const discard=commandLevel(3)===0||b,old=g.hand.length;drawCards(a,HAND_LIMIT+(discard?1:0));g.discard=!!discard&&g.hand.length>old;break}
   case 4:u.counter=a;break
-  case 5:u.root=Math.max(+u.root||0,b);hit(a);break
+  case 5:if(!dotUse(u,'T20',1,false))u.root=Math.max(+u.root||0,b);hit(a);break
   case 6:u.root=u.frozen=false;clearBurn(u);heal(u,a);u.s+=b;break
   case 7:hurt(u,999);line.forEach(v=>hurt(v,a));break
   case 8:u.m+=a;u.a+=b;break
   case 9:line.filter(x=>x.k>=k).sort((a,b)=>a.k-b.k).slice(0,b).forEach(x=>hurt(x,a));break
-  case 10:add(g.last,k,0,g.lastRank??Math.max(0,grade(g.last)));at(k).h=Math.min(at(k).full,a);at(k).s+=b;g.last=null;break
+  case 10:{const prev=g.lastUnit;
+ if(dotUnit(prev)){const revived={...prev,k,h:Math.min(prev.full,a),s:b,root:0,frozen:0,iced:0,burn:0,spellBurnTurns:0,spellBurnDamage:0,dotFire:0,dotBleed:0,dotSlow:0};g.units.push(revived)}
+ else{add(g.last,k,0,g.lastRank??Math.max(0,grade(g.last)));at(k).h=Math.min(at(k).full,a);at(k).s+=b}
+ g.last=null;g.lastUnit=null;break}
   case 11:u.frozen=Math.max(+u.frozen||0,a);if(b)hit(b);break
   }return
  }
@@ -331,6 +335,7 @@ function allowed(i,u,k){
 function enter(u){
  let {i,k,e}=u
  if(e&&!u.aiCard)return
+ if(dotUnit(u)){if(!e){inc('count');if(i===6)g.report.cannon=true;if(g.units.filter(v=>!v.e&&v.r>1).length>=3)g.report.ranged=true}return}
  const allies=g.units.filter(x=>x.e===e&&x!==u)
  if(i===envoy){if(e)drawEnemyCards(1);else drawCards(1);showAbility(u,'base')}
  if(i===2){u.r++;u.bonus=true;showAbility(u,'base')}
@@ -342,13 +347,14 @@ function enter(u){
  if(g.units.filter(v=>!v.e&&v.r>1).length>=3)g.report.ranged=true
 }
 function fallen(u){
- if((!u.e||u.aiCard)&&tribes[u.i]===3&&!u.reborn){u.reborn=true;u.h=1;showAbility(u,'base');return}
- if(rankSurvive(u))return
+ if(!dotUnit(u)&&(!u.e||u.aiCard)&&tribes[u.i]===3&&!u.reborn&&!u.dotRescued){u.reborn=true;u.h=1;showAbility(u,'base');return}
+ if(dotEnabled()&&dotSurvive(u))return;
+ if(!dotUnit(u)&&!u.dotRescued&&rankSurvive(u))return
  g.units.splice(g.units.indexOf(u),1)
  if(u.e){if(inc('kills')>=2)g.report.double=true;if(u.i===4)inc('medics')
  if(u.ice)g.units.forEach(v=>v.iced=false)
- }else{dialogue.soldier(u.i,2);g.report.dead=true;g.last=u.i;g.lastRank=unitRank(u);}
- g.units.filter(x=>x.e===u.e&&(!x.e||x.aiCard)&&tribes[x.i]===6).forEach(x=>{x.a++;showAbility(x,'base')});rankFinalDeath(u)
+ }else{dialogue.soldier(u.i,2);g.report.dead=true;g.last=u.i;g.lastRank=unitRank(u);g.lastUnit=u;}
+ g.units.filter(x=>!dotUnit(x)&&x.e===u.e&&(!x.e||x.aiCard)&&tribes[x.i]===6).forEach(x=>{x.a++;showAbility(x,'base')});rankFinalDeath(u)
 }
 function reinforce(i,k,extra={}){
  if(!at(k)){add(i,k,1);Object.assign(at(k),extra)}
@@ -495,6 +501,7 @@ const basicNames={0:'First Guard/初擊格擋',1:'Tower Shield/塔盾防護',2:'
 const raceBaseNames=['Oath Shield/誓約護盾','Elven Sight/精靈視野','Fang Speed/獠牙迅捷','Undying/不死復生','Forged Armor/鍛鐵護甲','Dragon Splash/龍息濺射','Soul Harvest/魂之收割','Dawn Healing/晨曦回復']
 function cardRole(i){return roster.indexOf(i)%12}
 function baseAbility(i){
+ if(dotCard(i))return dotData(dotCards[i].skills[0]);
  const custom=i===envoy?'Courier/信使':i===smith?'Runic Ward/符文護盾':i===bolt?'Soul Pierce/穿魂射擊':i===lancer?'Gryphon Charge/獅鷲衝鋒':i===angel?'Seraphic Healing/熾天回復':null
  let text=skills[i]||'Normal attacks/普通攻擊'
  if(i===2)text='On deployment, gain 1 extra range until the end of the round./入場時增加 1 格射程，持續至輪末。'
@@ -508,31 +515,35 @@ function baseAbility(i){
  if(i===5)text='Remove all shield from the target before a normal attack deals damage./普通攻擊造成傷害前，移除目標全部護盾。'
  return [custom||basicNames[i]||raceBaseNames[tribes[i]]||'Innate/天賦',text,'Innate/固有','✧']
 }
-function skillKeys(i){if(!troop(i))return [];let j=cardRole(i),r=tribes[i];return ['base',greenByRole[j],blueByRace[r],purpleByRole[j],redByRace[r],goldByRole[j]]}
-function skillData(i,k){return k==='base'?baseAbility(i):abilityBook[k]}
+function skillKeys(i){if(!troop(i))return [];if(dotCard(i))return dotCards[i].skills;let j=cardRole(i),r=tribes[i];return ['base',greenByRole[j],blueByRace[r],purpleByRole[j],redByRace[r],goldByRole[j]]}
+function skillData(i,k){return k==='base'?baseAbility(i):/^[A-Z][0-9]{2}$/.test(k)?dotData(k):abilityBook[k]}
 function unitRank(u){return Math.max(0,Math.min(5,u?.q??0))}
-function rankSkill(u,k){const j=skillKeys(u.i).indexOf(k);return j>0&&unitRank(u)>=j}
+function rankSkill(u,k){const j=skillKeys(u.i).indexOf(k);return j>=(dotUnit(u)?0:1)&&unitRank(u)>=j}
 function showAbility(u,k){
  if(!u||!troop(u.i))return
  const data=skillData(u.i,k);if(!data)return
  if(g){g.skillLog??=[];g.skillLog.push({i:u.i,k,q:unitRank(u),e:u.e});if(g.skillLog.length>16)g.skillLog.shift()}
- if(typeof skillFX==='function')skillFX(u.k,tr(data[0]),data[3],unitRank(u))
+ if(typeof skillFX==='function')skillFX(u.k,tr(data[0]),data[3],dotUnit(u)?Math.max(0,dotCards[u.i].skills.indexOf(k)):unitRank(u))
 }
 function rankProc(u,k,fn){if(rankSkill(u,k)){fn();showAbility(u,k);return true}return false}
 function otherAllies(u,same=true){return g.units.filter(v=>v!==u&&v.e===u.e&&(!same||lane(v.k)===lane(u.k)))}
 function weakest(u,same=true,injured=false){return otherAllies(u,same).filter(v=>!injured||v.h<v.full).sort((a,b)=>a.h/a.full-b.h/b.full||a.k-b.k)[0]}
 function frontAlly(u){return otherAllies(u).sort((a,b)=>(u.e?1:-1)*(a.k-b.k))[0]}
 function rankDeploy(u){
+ if(dotUnit(u))return dotDeploy(u);
  rankProc(u,'shield',()=>u.s++)
  rankProc(u,'iron',()=>u.s+=2)
  const f=frontAlly(u);if(f)rankProc(u,'oath',()=>f.s++)
 }
 function rankActionStart(u){
+ if(dotUnit(u))return dotActionStart(u);
  if(u.root&&!u.wingsUsed&&rankProc(u,'wings',()=>{u.root=false;u.wingsUsed=true})){}
  if((u.root||u.frozen)&&!u.freedomUsed)rankProc(u,'freedom',()=>{u.root=u.frozen=false;u.freedomUsed=true})
 }
-function rankMoved(u,steps){if(steps>=2)rankProc(u,'moveWard',()=>u.s++)}
+function rankMoved(u,steps){if(dotUnit(u))return;if(steps>=2)rankProc(u,'moveWard',()=>u.s++)}
 function rankAttackDamage(u,v,amount,steps,dist){
+ if(dotUnit(u))return dotAttackDamage(u,v,amount,steps,dist);
+ if(u.dotBuff?.until>=g.round){amount+=u.dotBuff.n;delete u.dotBuff}if(v?.dotMark?.until>=g.round&&v.dotMark.source!==u){amount++;delete v.dotMark}
  const boost=(k,n)=>{if(rankSkill(u,k)){amount+=n;showAbility(u,k)}}
  if(!steps)boost('steady',1)
  if(!u.openingUsed&&rankSkill(u,'opening')){u.openingUsed=true;boost('opening',1)}
@@ -544,6 +555,7 @@ function rankAttackDamage(u,v,amount,steps,dist){
  return amount
 }
 function rankAfterHit(u,v,dist,beforeHP,targetK){
+ if(dotUnit(u))return dotAfterHit(u,v,dist,beforeHP,targetK);
  if(!v||!g.units.includes(u))return
  const alive=g.units.includes(v),dir=u.e?-1:1
  if(alive){
@@ -568,6 +580,7 @@ function rankAfterHit(u,v,dist,beforeHP,targetK){
  if(alive&&g.units.includes(v)&&rearK>=0&&rearK<27&&lane(rearK)===lane(targetK)&&!at(rearK))rankProc(u,'lance',()=>v.k=rearK)
 }
 function rankAfterAction(u){
+ if(dotUnit(u))return dotAfterAction(u);
  if(!g.units.includes(u))return
  const a=weakest(u,true,true);if(a)rankProc(u,'aid',()=>heal(a,1))
  const laneFriends=otherAllies(u).filter(x=>x.h<x.full);if(laneFriends.length)rankProc(u,'wave',()=>laneFriends.forEach(x=>heal(x,1)))
@@ -582,13 +595,15 @@ function rankIncoming(u,n){
 function rankHurt(u,oldHP){if(g.units.includes(u)&&u.h>0&&u.h<oldHP&&u.h*2<=u.full&&!u.valorUsed)rankProc(u,'valor',()=>{u.valorUsed=true;u.s+=2})}
 function rankSurvive(u){return !u.lastUsed&&rankProc(u,'last',()=>{u.lastUsed=true;u.h=1})}
 function rankFinalDeath(u){
+ if(dotUnit(u))return dotDeath(u);
  const target=g.units.filter(v=>v.e!==u.e&&lane(v.k)===lane(u.k)).sort((a,b)=>Math.abs(a.k-u.k)-Math.abs(b.k-u.k))[0]
  if(target)rankProc(u,'death',()=>hurt(target,2))
  if(g.hp&&g.hp[u.e]< (g.heroMax?.[u.e]??(u.e?enemyHP(g.i):heroHP())))rankProc(u,'mercy',()=>g.hp[u.e]++)
 }
 function rankRoundEnd(){
- for(const u of g.units.slice())spellBurnEnd(u)
+ for(const u of g.units.slice()){const spellFire=u.spellBurnTurns>0&&u.spellBurnDamage>=1;spellBurnEnd(u);if(dotEnabled())dotRoundEnd(u,spellFire)}
  for(const u of g.units.slice())if(g.units.includes(u)){
+  if(dotUnit(u))continue;
   if(u.h*2<=u.full&&u.h<u.full)rankProc(u,'renew',()=>heal(u,1))
   if(u.s<6)rankProc(u,'shell',()=>u.s++)
  }
@@ -599,7 +614,7 @@ function skillPips(i,q){return troop(i)?'<em class="skillPips" aria-label="'+ski
 function skillTreeContent(i,q,k){
  const keys=skillKeys(i),selected=Math.max(0,Math.min(5,k??Math.max(0,q))),data=skillData(i,keys[selected]),open=selected<=q
  const labels=keys.map((id,j)=>{const d=skillData(i,id),unlocked=j<=q,status=unlocked?t('Unlocked','已解鎖'):t('Locked','未解鎖'),mark=unlocked?'<path d="m5 12 4 4 10-10"/>':'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>';return '<button type="button" class="skillNode q'+j+(unlocked?' unlocked':' sealed')+(j===selected?' current':'')+'" aria-label="'+tr(ranks[j])+' · '+tr(d[0])+' · '+status+'" aria-pressed="'+(j===selected)+'" onclick="selectSkillNode(this,'+i+','+q+','+j+')"><span><small>'+tr(ranks[j])+'</small><strong>'+tr(d[0])+'</strong></span><svg class="skillStateMark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+mark+'</svg></button>'}).join('')
- return '<div class="skillTreeHead"><strong>'+t('Skill progression','技能成長')+'</strong><b>'+skillCount(i,q)+' / 6 '+t('unlocked','已解鎖')+'</b></div><div class="skillNodes">'+labels+'</div><div class="skillExplanation q'+selected+'"><div><i>'+data[3]+'</i><strong>'+tr(data[0])+'</strong><small>'+tr(data[2])+'</small></div><p>'+tr(data[1])+'</p><small class="skillStatus">'+(open?t('Active at this rank','此品質已生效'):t('Unlocks at ','提升至 ')+tr(ranks[selected])+t(' rank',' 即解鎖'))+'</small></div>'
+ return '<div class="skillTreeHead"><strong>'+(dotCard(i)?t('New skill preview','新技能測試'):t('Skill progression','技能成長'))+'</strong><b>'+skillCount(i,q)+' / 6 '+t('unlocked','已解鎖')+'</b></div><div class="skillNodes">'+labels+'</div><div class="skillExplanation q'+selected+'"><div><i>'+data[3]+'</i><strong>'+tr(data[0])+'</strong><small>'+tr(data[2])+'</small></div><p>'+tr(data[1])+'</p><small class="skillStatus">'+(open?t('Active at this rank','此品質已生效'):t('Unlocks at ','提升至 ')+tr(ranks[selected])+t(' rank',' 即解鎖'))+'</small></div>'
 }
 function skillTree(i,q,k){return '<section class="skillTree">'+skillTreeContent(i,q,k)+'</section>'}
 function selectSkillNode(button,i,q,k){button.closest('.skillTree').innerHTML=skillTreeContent(i,q,k)}
@@ -673,7 +688,7 @@ function enemySpellMoves(card){
  return moves
 }
 function enemyUnitMoves(card){
- const {i,q}=card,[cost,a,h,m,r]=stats[i],c=chap(g.i),moves=[]
+ const {i,q}=card,[cost,,,m,r]=stats[i],a=dotCard(i)?atk(i,q):stats[i][1],h=dotCard(i)?life(i,q):stats[i][2],c=chap(g.i),moves=[]
  for(const k of range(27)){
   if(!row(k)||at(k)||k%9!==8&&(c<2||k%9!==7||!at(k+1)?.e))continue
   const friends=g.units.filter(v=>v.e&&lane(v.k)===lane(k)),foes=g.units.filter(v=>!v.e&&lane(v.k)===lane(k))
@@ -808,3 +823,290 @@ function commandShort(i){
 }
 
 function commanderIcon(i){return '<span class="commanderIcon" aria-hidden="true" style="--icon-x:'+(i%4*100/3)+'%;--icon-y:'+(Math.floor(i/4)*50)+'%"></span>'}
+
+// Dot V1.0: exact existing card IDs, base statistics and six skill slots.
+const dotCards={"0":{"name":"哨兵","id":0,"stats":[1,1,4,1,1],"type":"physical","art":"年輕斥衛、破舊圓盾、短劍、赤披風","skills":["B01","T02","H02","T11","H03","H05"]},"1":{"name":"塔盾衛","id":1,"stats":[2,1,7,1,1],"type":"physical","art":"厚實塔盾與獅紋、遮頰兜鍪、重步兵","skills":["B01","H02","T01","T20","H06","G01"]},"16":{"name":"誓約弓手","id":16,"stats":[3,2,4,1,3],"type":"physical","art":"王國游擊弓、木護腕、羽箭筒","skills":["B03","T13","H01","T03","T17","G03"]},"17":{"name":"誓約騎兵","id":17,"stats":[2,2,3,2,1],"type":"physical","art":"栗馬輕騎、短矛、布面半甲","skills":["B04","H01","T15","T07","H04","G04"]},"4":{"name":"祭司","id":4,"stats":[3,1,5,1,2],"type":"magic","art":"旅行祭司、聖油瓶、金線白袍","skills":["B05","T10","T16","T19","H03","G05"]},"18":{"name":"誓約斧手","id":18,"stats":[4,4,6,1,1],"type":"physical","art":"長柄雙刃斧、鍊甲、護肩","skills":["B06","H01","T21","T01","H04","G06"]},"19":{"name":"誓約砲手","id":19,"stats":[6,5,8,1,3],"type":"physical","art":"野戰銅砲、砲架與背負火藥庫","skills":["B07","T14","T03","T04","H03","G07"]},"20":{"name":"誓約飛翼","id":20,"stats":[2,1,3,3,1],"type":"physical","art":"王國獵隼、腳環與輕甲","skills":["B08","T23","T05","H01","T15","G08"]},"21":{"name":"誓約工匠","id":21,"stats":[3,2,5,1,1],"type":"physical","art":"攻城工匠、木夾具、腰掛鎚","skills":["B09","T11","T22","T10","H02","G09"]},"22":{"name":"誓約弩手","id":22,"stats":[4,3,6,1,3],"type":"physical","art":"鋼弩老兵、旋柄、皮甲","skills":["B10","T13","T03","H01","T12","G10"]},"23":{"name":"獅鷲槍騎","id":23,"stats":[5,4,8,2,1],"type":"physical","art":"獅鷲全身、騎手長槍、白金護翼","skills":["B11","T15","H01","T20","H06","G11"]},"24":{"name":"誓約聖者","id":24,"stats":[7,4,11,1,2],"type":"magic","art":"王室聖殿騎士、雙手聖劍與深紅長袍","skills":["B12","T19","T16","H03","H04","A06"]},"25":{"name":"翠林衛士","id":25,"stats":[1,1,3,2,1],"type":"physical","art":"樹皮輕盾衛、鹿角肩框","skills":["B01","E02","E03","T05","T02","H05"]},"26":{"name":"翠林槍手","id":26,"stats":[2,1,5,1,2],"type":"physical","art":"藤枝長槍、葉紋圓盾","skills":["B02","E01","T07","E02","T03","G02"]},"2":{"name":"長弓手","id":2,"stats":[3,2,4,1,4],"type":"physical","art":"長耳女性獵弓、銀髮或赤髮、箭羽","skills":["B03","E01","E03","T17","T13","E05"]},"27":{"name":"精靈信使","id":27,"stats":[2,1,3,3,1],"type":"physical","art":"輕裝精靈與疾鹿、翻卷信筒","skills":["E04","B04","T10","E02","T15","G08"]},"28":{"name":"翠林先知","id":28,"stats":[3,1,4,1,3],"type":"magic","art":"長袍觀星者、月石權杖、星圖","skills":["B05","E06","E03","T16","T19","G12"]},"29":{"name":"翠林斧手","id":29,"stats":[4,3,6,2,1],"type":"physical","art":"雙手月牙斧、獵人短斗篷","skills":["B06","T05","E02","T08","T21","G06"]},"30":{"name":"翠林砲手","id":30,"stats":[6,4,7,1,4],"type":"physical","art":"活木弩砲、藤編底盤、琥珀炮口","skills":["B07","T14","E01","T04","T17","G07"]},"7":{"name":"戰鷹","id":7,"stats":[2,1,3,3,1],"type":"physical","art":"原戰鷹保留猛禽輪廓、新羽紋","skills":["B08","E02","E03","T05","T15","G08"]},"31":{"name":"翠林工匠","id":31,"stats":[3,2,4,1,2],"type":"physical","art":"枝條工匠、天然工具、種子袋","skills":["B09","T09","E06","T11","T16","G09"]},"32":{"name":"穿魂弩手","id":32,"stats":[4,3,5,1,4],"type":"physical","art":"黑木穿魂弩、紫色靈弦、束髮","skills":["B10","E03","T03","E01","T24","G10"]},"33":{"name":"翠林槍騎","id":33,"stats":[5,4,7,3,1],"type":"physical","art":"角鹿戰騎、長槍織葉旗","skills":["B11","E02","T15","E03","T18","G11"]},"34":{"name":"翠林聖者","id":34,"stats":[7,4,10,1,3],"type":"magic","art":"古樹女聖者、白銀樹冠、月光法杖","skills":["B12","E06","T19","T25","T16","G05"]},"35":{"name":"獠牙衛士","id":35,"stats":[1,2,3,2,1],"type":"physical","art":"野豬族盾兵、骨盾、短彎刀","skills":["O01","B01","T01","T06","O04","G01"]},"36":{"name":"獠牙槍手","id":36,"stats":[2,2,5,1,1],"type":"physical","art":"灰綠獸人、鐵首長矛、齒牙胸飾","skills":["B02","O03","T07","T03","O05","G02"]},"37":{"name":"獠牙弓手","id":37,"stats":[3,3,3,1,3],"type":"physical","art":"瘦長狼人弓兵、獸筋弓","skills":["B03","O01","T13","O03","T04","G03"]},"3":{"name":"狼騎兵","id":3,"stats":[2,2,4,2,1],"type":"physical","art":"狼騎兵保留棕狼、骨鎧皮披風","skills":["B04","O01","T15","O03","O04","O06"]},"38":{"name":"獠牙先知","id":38,"stats":[3,2,4,1,2],"type":"magic","art":"獸骨薩滿、圖騰杖、面紋","skills":["B05","T10","O01","T16","O05","G05"]},"39":{"name":"獠牙斧手","id":39,"stats":[4,4,6,2,1],"type":"physical","art":"巨大綠皮斧手、缺口戰斧","skills":["B06","O01","T08","O03","O04","G06"]},"40":{"name":"獠牙砲手","id":40,"stats":[6,5,7,1,3],"type":"physical","art":"巨魔粗鐵火砲、獸骨支架","skills":["B07","O03","T14","T04","O05","G07"]},"41":{"name":"獠牙飛翼","id":41,"stats":[2,2,2,3,1],"type":"physical","art":"巨型蝙蝠或翼龍獵手、獸皮護具","skills":["B08","O01","T05","O02","T15","G08"]},"42":{"name":"獠牙工匠","id":42,"stats":[3,2,5,1,1],"type":"physical","art":"豬人鐵匠、齒輪背包、古錘","skills":["B09","T10","O03","T22","O05","G09"]},"43":{"name":"獠牙弩手","id":43,"stats":[4,3,6,2,2],"type":"physical","art":"鬣狗弩手、雙尖弩、穿甲箭","skills":["B10","O03","T13","T18","O04","G10"]},"44":{"name":"獠牙槍騎","id":44,"stats":[5,5,7,3,1],"type":"physical","art":"野豬重騎、長槍與骨甲","skills":["B11","O02","T15","T07","O05","G11"]},"45":{"name":"獠牙聖者","id":45,"stats":[7,5,10,2,2],"type":"magic","art":"獅人戰祭司、圖騰肩飾、祭祀棒","skills":["B12","O01","T19","O04","T16","O06"]},"46":{"name":"灰燼衛士","id":46,"stats":[1,1,4,1,1],"type":"physical","art":"持骨盾的骷髏守衛、鎖鏈下顎","skills":["U01","B01","T02","T11","U05","G01"]},"47":{"name":"灰燼槍手","id":47,"stats":[2,1,6,1,1],"type":"physical","art":"墓穴長槍骷髏、破碎銀盔","skills":["B02","U03","T18","T03","U04","G02"]},"48":{"name":"灰燼弓手","id":48,"stats":[3,2,3,1,3],"type":"physical","art":"骷髏弓手、發光眼窩、骨弓","skills":["B03","U02","E03","T13","U05","G03"]},"49":{"name":"灰燼騎兵","id":49,"stats":[2,2,3,2,1],"type":"physical","art":"骨馬騎兵、裂甲與破布軍旗","skills":["B04","U02","T15","U03","U05","G04"]},"50":{"name":"灰燼先知","id":50,"stats":[3,1,5,1,2],"type":"magic","art":"幽魂召靈者、靈火燭臺","skills":["B05","U03","T16","T19","U04","G05"]},"51":{"name":"灰燼斧手","id":51,"stats":[4,4,6,1,1],"type":"physical","art":"雙手巨斧屍巨人、裸露枯骨","skills":["U01","B06","T01","U02","U04","G06"]},"52":{"name":"灰燼砲手","id":52,"stats":[6,5,7,1,3],"type":"magic","art":"墓地骸骨砲、黑鐵輪與靈火","skills":["B07","U03","T14","T04","U05","G07"]},"53":{"name":"灰燼飛翼","id":53,"stats":[2,1,3,3,1],"type":"physical","art":"無人騎乘骸骨烏鴉、缺羽翅膀","skills":["B08","U02","T05","U03","T15","G08"]},"54":{"name":"灰燼工匠","id":54,"stats":[3,2,5,1,1],"type":"magic","art":"殮骨工匠、棺木工具與骨鎚","skills":["B09","U05","T22","T11","U04","U06"]},"55":{"name":"灰燼弩手","id":55,"stats":[4,3,5,1,3],"type":"physical","art":"亡靈狙弩手、骷髏面具與鈍光箭","skills":["B10","U03","T13","T24","U02","G10"]},"56":{"name":"灰燼槍騎","id":56,"stats":[5,4,8,2,1],"type":"physical","art":"亡靈長槍騎士、幽火戰馬","skills":["B11","U02","T15","U03","U05","U06"]},"57":{"name":"灰燼聖者","id":57,"stats":[7,4,10,1,3],"type":"magic","art":"幽墓聖者、遮面布、青火法器","skills":["B12","U01","T16","T19","U05","U06"]},"58":{"name":"黑鐵衛士","id":58,"stats":[1,1,5,1,1],"type":"physical","art":"矮人鐵盔衛士、方盾與短鎚","skills":["D01","T02","T11","D05","T06","G01"]},"59":{"name":"黑鐵槍手","id":59,"stats":[2,1,7,1,1],"type":"physical","art":"方陣鉚釘長矛衛、寬護肩","skills":["B02","D01","T03","T01","D05","G02"]},"60":{"name":"黑鐵弓手","id":60,"stats":[3,2,4,1,3],"type":"physical","art":"矮人獵弓、礦燈頭盔","skills":["B03","D04","T13","T17","D02","G03"]},"61":{"name":"黑鐵騎兵","id":61,"stats":[2,2,4,2,1],"type":"physical","art":"山羊戰騎、皮帶和撞角","skills":["B04","D05","T07","T15","D03","G04"]},"62":{"name":"黑鐵先知","id":62,"stats":[3,1,6,1,2],"type":"magic","art":"熔爐先知、鑄印法板","skills":["B05","D03","T25","T19","D05","G05"]},"5":{"name":"破盾者","id":5,"stats":[4,4,7,1,1],"type":"physical","art":"原破盾者保留巨斧，重製矮人護甲比例","skills":["B06","D01","T01","T21","D02","D06"]},"6":{"name":"砲手","id":6,"stats":[6,5,9,1,3],"type":"physical","art":"原砲手保留特色青銅火砲與炮架","skills":["B07","T14","D04","T04","D02","G07"]},"63":{"name":"黑鐵飛翼","id":63,"stats":[2,1,4,2,1],"type":"physical","art":"矮人單座蒸汽飛行器、螺旋葉與銅翼","skills":["B08","D01","T05","T23","D04","G08"]},"64":{"name":"符文工匠","id":64,"stats":[3,2,6,1,1],"type":"physical","art":"符文工匠、發光銘文鎚和圍裙","skills":["B09","D03","D02","T11","D05","G09"]},"65":{"name":"黑鐵弩手","id":65,"stats":[4,3,7,1,3],"type":"physical","art":"重型機括弩、粗皮護目鏡","skills":["B10","D04","T13","T21","D02","G10"]},"66":{"name":"黑鐵槍騎","id":66,"stats":[5,4,9,2,1],"type":"physical","art":"披鐵山羊槍騎、齒輪長矛","skills":["B11","D01","T15","T20","D05","G11"]},"67":{"name":"黑鐵聖者","id":67,"stats":[7,4,12,1,2],"type":"magic","art":"鍛爐大賢、銅冠、雙手工匠杖","skills":["B12","D03","T16","T19","T11","D06"]},"68":{"name":"龍焰衛士","id":68,"stats":[1,1,4,1,1],"type":"physical","art":"小型龍人步衛、黑紅鱗盾與短刀","skills":["B01","F03","F01","T25","F05","G01"]},"69":{"name":"龍焰槍手","id":69,"stats":[2,2,5,1,1],"type":"physical","art":"長頸龍人、骨刺槍與前爪護手","skills":["B02","F01","T03","F03","T07","G02"]},"70":{"name":"龍焰弓手","id":70,"stats":[3,2,4,1,3],"type":"physical","art":"龍裔弓手、角質複合弓","skills":["B03","F01","T13","T04","F05","G03"]},"71":{"name":"龍焰騎兵","id":71,"stats":[2,2,3,2,1],"type":"physical","art":"火蜥蜴騎兵、鱗片鞍與火槍矛","skills":["B04","F04","F01","T15","T07","G04"]},"72":{"name":"龍焰先知","id":72,"stats":[3,2,4,1,2],"type":"magic","art":"龍裔先知、熔岩球法杖、額角","skills":["F01","B05","T16","F03","F05","G05"]},"73":{"name":"龍焰斧手","id":73,"stats":[4,4,6,1,1],"type":"physical","art":"高大龍人、熔岩雙刃斧","skills":["B06","F02","T21","F01","F03","G06"]},"74":{"name":"龍焰砲手","id":74,"stats":[6,5,7,1,3],"type":"magic","art":"龍口熔岩砲、龍裔操作者、火紅金屬","skills":["B07","F01","T14","F02","F05","F06"]},"75":{"name":"龍焰飛翼","id":75,"stats":[2,1,3,3,1],"type":"physical","art":"赤焰幼龍、清晰四足雙翼","skills":["B08","F04","F01","T05","T15","G08"]},"76":{"name":"龍焰工匠","id":76,"stats":[3,2,5,1,1],"type":"magic","art":"龍人鍛造師、爐心鎚、熔岩背包","skills":["B09","F03","T11","F01","T22","G09"]},"77":{"name":"龍焰弩手","id":77,"stats":[4,3,6,1,3],"type":"physical","art":"黑曜龍弩、龍爪腳架、角翼頭盔","skills":["B10","F02","T03","T13","F05","G10"]},"78":{"name":"龍焰槍騎","id":78,"stats":[5,4,8,2,1],"type":"physical","art":"披甲翼龍槍騎、火紋長矛","skills":["B11","F04","F01","T15","F02","G11"]},"79":{"name":"龍焰聖者","id":79,"stats":[7,5,10,1,3],"type":"magic","art":"遠古龍祭司、雙角冠、岩漿權杖","skills":["B12","F03","T16","F01","F05","F06"]},"80":{"name":"暮影衛士","id":80,"stats":[1,2,2,1,1],"type":"physical","art":"角魔小卒、帶刺黑盾、斷鎖","skills":["B01","M03","T01","M04","M05","M06"]},"81":{"name":"暮影槍手","id":81,"stats":[2,2,5,1,1],"type":"physical","art":"高角惡魔長槍手、三叉刃","skills":["B02","M01","T07","T03","M03","G02"]},"82":{"name":"暮影弓手","id":82,"stats":[3,3,3,1,3],"type":"physical","art":"瘦高陰影射手、黑紅骨弓","skills":["B03","M03","T13","M02","T24","G03"]},"83":{"name":"暮影騎兵","id":83,"stats":[2,2,3,2,1],"type":"physical","art":"地獄獵犬坐騎、尖角騎手","skills":["B04","M01","T15","M04","M05","G04"]},"84":{"name":"暮影先知","id":84,"stats":[3,2,4,1,2],"type":"magic","art":"血祭先知、黑曜水晶球、鎖鏈","skills":["B05","M02","M03","T19","T16","M06"]},"85":{"name":"暮影斧手","id":85,"stats":[4,5,5,1,1],"type":"physical","art":"熔角屠斧魔、單眼護面、巨斧","skills":["B06","M01","T08","M04","M05","G06"]},"86":{"name":"暮影砲手","id":86,"stats":[6,5,7,1,3],"type":"magic","art":"浮雕魔眼砲、暗紅魔法砲架","skills":["B07","M03","T14","T04","M05","G07"]},"87":{"name":"暮影飛翼","id":87,"stats":[2,2,2,3,1],"type":"physical","art":"蝠翼小惡魔、鉤爪與紫翼","skills":["B08","M04","T05","M02","T15","G08"]},"88":{"name":"暮影工匠","id":88,"stats":[3,3,4,1,1],"type":"magic","art":"契約工匠、黑金符盤、鎖鏈錘","skills":["B09","M05","T22","M03","T10","G09"]},"89":{"name":"暮影弩手","id":89,"stats":[4,4,5,1,2],"type":"physical","art":"魔繭弩手、帶毒骨釘弩","skills":["B10","M01","T13","M03","T21","G10"]},"90":{"name":"暮影槍騎","id":90,"stats":[5,5,7,2,1],"type":"physical","art":"深淵獸重槍騎、雙角重甲","skills":["B11","M01","T15","M04","M02","G11"]},"91":{"name":"暮影聖者","id":91,"stats":[7,5,9,1,3],"type":"magic","art":"狡黠墮落司祭、黑羽衣、裂紋法器","skills":["B12","M02","M03","T16","M05","M06"]},"92":{"name":"晨曦衛士","id":92,"stats":[1,1,4,1,1],"type":"physical","art":"初階聖衛、短翅與日輪小盾","skills":["B01","A01","T11","A02","T19","G01"]},"93":{"name":"晨曦槍手","id":93,"stats":[2,1,6,1,1],"type":"physical","art":"金白槍兵、翼形肩甲、細長矛","skills":["B02","A01","T03","T01","A06","G02"]},"94":{"name":"晨曦弓手","id":94,"stats":[3,2,4,1,3],"type":"physical","art":"光羽射手、金弓、潔白箭筒","skills":["B03","T13","A04","T17","A02","G03"]},"95":{"name":"晨曦騎兵","id":95,"stats":[2,2,3,2,1],"type":"physical","art":"飛馬輕騎、藍白戰旗","skills":["B04","A01","T15","T07","A05","G04"]},"96":{"name":"晨曦先知","id":96,"stats":[3,1,5,1,2],"type":"magic","art":"天使祈禱師、透明小光環、醫療法杖","skills":["B05","A03","T16","A02","A04","G05"]},"97":{"name":"晨曦斧手","id":97,"stats":[4,4,6,1,1],"type":"physical","art":"聖殿巨斧衛、金色重羽披肩","skills":["B06","A01","T21","T01","A05","G06"]},"98":{"name":"晨曦砲手","id":98,"stats":[6,4,8,1,3],"type":"magic","art":"日輪神砲、聖光砲架、天使操作者","skills":["B07","T14","A01","T04","A05","G07"]},"99":{"name":"晨曦飛翼","id":99,"stats":[2,1,3,3,1],"type":"physical","art":"晨曦白翼鳥、金色翼尖","skills":["B08","A02","T05","A01","T15","G08"]},"100":{"name":"晨曦工匠","id":100,"stats":[3,2,5,1,1],"type":"magic","art":"聖器匠、光明鎚與天平","skills":["B09","T11","A03","T19","A06","G09"]},"101":{"name":"晨曦弩手","id":101,"stats":[4,3,6,1,3],"type":"physical","art":"聖弩執法者、金銀機括、光箭","skills":["B10","T13","T24","A02","A05","G10"]},"102":{"name":"晨曦槍騎","id":102,"stats":[5,4,8,2,1],"type":"physical","art":"高階飛馬槍騎、重甲羽棘","skills":["B11","A01","T15","T20","A05","G11"]},"103":{"name":"白翼天使","id":103,"stats":[7,4,11,1,3],"type":"magic","art":"白翼天使保留神聖天使辨識，長袍、雙翼、光輪，非祭司換色","skills":["B12","A01","A03","T25","A04","A06"]}};
+const dotSkills={"B01":{"id":"B01","en":"Ironveil Brace","zh":"鐵幕立盾","trigger":"入場","target":"自身","zhDesc":"下次承受普通攻擊的傷害−1；用後消失。"},"B02":{"id":"B02","en":"Hooflock Pike","zh":"鎖蹄槍陣","trigger":"普通攻擊","target":"同路目標","zhDesc":"若目標本輪曾移動≥2格，傷害+1，每輪一次。"},"B03":{"id":"B03","en":"Veilcleft Arrow","zh":"越陣弧箭","trigger":"選擇普通攻擊目標","target":"同路敵兵","zhDesc":"可越過友軍射擊，不越過最前敵兵；射程內才可命中。"},"B04":{"id":"B04","en":"Windstride Raid","zh":"踏風奔襲","trigger":"普通攻擊前","target":"自身","zhDesc":"本次先移動≥2格則傷害+1，每輪一次。"},"B05":{"id":"B05","en":"Woundstitch","zh":"戰痕縫合","trigger":"自己行動後","target":"同路最低生命比例受傷友軍（不含自己）","zhDesc":"恢復2生命，每輪一次。"},"B06":{"id":"B06","en":"Shieldcleft Axe","zh":"崩盾裂斧","trigger":"普通攻擊前","target":"目標護盾","zhDesc":"額外移除最多2點護盾，再結算傷害，每輪一次。"},"B07":{"id":"B07","en":"Anchorfire","zh":"砲座鎮陣","trigger":"普通攻擊","target":"同路目標及正後一格","zhDesc":"未移動才能攻擊；命中後對目標身後一格敵兵造成1附傷。"},"B08":{"id":"B08","en":"Galevault","zh":"乘風越陣","trigger":"移動","target":"自身","zhDesc":"可跨過一個友軍占據格，跨越仍消耗移動；不越過敵方、不落在占據格。"},"B09":{"id":"B09","en":"Rivetguard","zh":"鉚甲急造","trigger":"入場","target":"同路最前其他友軍","zhDesc":"給予一次抵擋1點普通傷害的護甲；未用完於下輪末消失。"},"B10":{"id":"B10","en":"Steelheart Bolt","zh":"鋼心穿弩","trigger":"普通攻擊前","target":"敵兵","zhDesc":"本輪首次遠距攻擊忽略1點護甲減傷，不忽略護盾。"},"B11":{"id":"B11","en":"Quakelance","zh":"震蹄長槍","trigger":"普通攻擊命中後","target":"存活敵兵","zhDesc":"本次移動≥2格且後方空位時擊退1格；每輪一次。"},"B12":{"id":"B12","en":"Hallowseal","zh":"拂咒聖印","trigger":"行動後","target":"同路最低血量比例友軍（不含自身）","zhDesc":"優先解除定身、凍結或灼燒其中一項（定身→凍結→灼燒）；若無則回復1生命，每輪一次。"},"T01":{"id":"T01","en":"Recoil Blade","zh":"回鋒斬","trigger":"受到普通攻擊後","target":"射程內原攻擊者","zhDesc":"造成1物理附傷，每輪一次；不能反擊反擊。"},"T02":{"id":"T02","en":"Rearward Vigil","zh":"回身戒備","trigger":"普通攻擊選目標","target":"自己同路前後","zhDesc":"若身後1格有敵兵則優先攻擊，不移動；僅改變鎖定方向，每輪一次。"},"T03":{"id":"T03","en":"Linebreaker","zh":"一線穿鋒","trigger":"普通攻擊命中","target":"目標正後一格敵兵","zhDesc":"造成1物理附傷，每輪一次。"},"T04":{"id":"T04","en":"Flankdart","zh":"側陣飛矢","trigger":"普通攻擊命中","target":"相鄰路線同欄敵兵中生命最低者","zhDesc":"造成1物理附傷，每輪一次。"},"T05":{"id":"T05","en":"Shadestep","zh":"退影游擊","trigger":"完成普通攻擊後","target":"自身","zhDesc":"若身後1格為可走空位且不因撤退越界，後退1格；每輪一次。"},"T06":{"id":"T06","en":"Respite Rank","zh":"併肩復息","trigger":"行動後","target":"自身","zhDesc":"若同路其他友軍距離≤1，恢復1生命，每輪一次。"},"T07":{"id":"T07","en":"Sinewcleft","zh":"裂蹄斷筋","trigger":"普通攻擊造成生命傷害","target":"存活敵兵","zhDesc":"下一次行動移動−1（最低0）；不疊加，每輪一次。"},"T08":{"id":"T08","en":"Afterblade","zh":"殘刃追擊","trigger":"普通攻擊後","target":"同一存活敵兵","zhDesc":"追加一次原攻擊50%向上取整的物理傷害（至少1）；每場首2次，每輪一次；不觸發普通攻擊技能。"},"T09":{"id":"T09","en":"Marchcache","zh":"軍囊再備","trigger":"入場","target":"己方牌庫","zhDesc":"本場首次此卡入場抽1張；手牌滿則不抽，每張實體牌每場一次。"},"T10":{"id":"T10","en":"Edgecall","zh":"鋒旗戰令","trigger":"入場","target":"同路最前其他友軍","zhDesc":"下次普通攻擊+1，次輪末到期，不疊加。"},"T11":{"id":"T11","en":"Interlock","zh":"連盾共禦","trigger":"行動後","target":"相鄰同路友軍中最前一名","zhDesc":"其本輪下次遭普通攻擊減1傷；每輪一次，不疊加。"},"T12":{"id":"T12","en":"Momentum Sever","zh":"折勢打擊","trigger":"普通攻擊造成生命傷害","target":"存活敵兵","zhDesc":"移除目標1點額外攻擊增益（不移除基礎數值），每輪一次。"},"T13":{"id":"T13","en":"Windcleft Aim","zh":"遠矢穿風","trigger":"普通攻擊前","target":"同路敵兵","zhDesc":"距離≥3格普通傷害+1，每輪一次。"},"T14":{"id":"T14","en":"Emberload","zh":"蓄火再鳴","trigger":"行動開始","target":"自身","zhDesc":"若上一輪未普通攻擊，本次第一次普通攻擊+2；每輪最多一次，不累存。"},"T15":{"id":"T15","en":"Victors' Step","zh":"踏勝追鋒","trigger":"普通攻擊直接擊殺","target":"自身","zhDesc":"如前方為空格，向前移動1格；每輪一次；不追加攻擊。"},"T16":{"id":"T16","en":"Twinmend","zh":"雙息回春","trigger":"行動後","target":"同路最多2名傷兵（不含自己，生命比例升序）","zhDesc":"各回復1生命，每輪一次。"},"T17":{"id":"T17","en":"Echo Volley","zh":"響箭策應","trigger":"友軍普通攻擊命中","target":"該目標","zhDesc":"若自身未攻擊且目標與自身同路射程內，附加1傷；每輪一次，不觸發其他技能。"},"T18":{"id":"T18","en":"Tetherstrike","zh":"纏步絆鋒","trigger":"普通攻擊造成生命傷害","target":"存活敵兵","zhDesc":"下一次只能移動0格，仍可攻擊；每場首2次，每輪一次。"},"T19":{"id":"T19","en":"Last Breath Aid","zh":"危息援手","trigger":"其他友兵受傷後","target":"同路生命比例低於50%且存活的受傷者","zhDesc":"回復1生命，每輪一次，不能防致死。"},"T20":{"id":"T20","en":"Rootfast","zh":"磐根定勢","trigger":"被擊退／定身時","target":"自身","zhDesc":"本場首次免疫其中一次，不能免凍結。"},"T21":{"id":"T21","en":"Armor Fissure","zh":"解鎧裂紋","trigger":"普通攻擊命中","target":"存活敵兵","zhDesc":"下一次承受普通攻擊少1點護甲（最低0），用後或下輪末到期。"},"T22":{"id":"T22","en":"Spoilforge","zh":"戰利回鑄","trigger":"普通攻擊直接擊殺","target":"己方英雄","zhDesc":"返還1法力，僅在己方仍有部署階段時回至當前池；若已結束則下輪部署池+1，仍受上限；每場一次。"},"T23":{"id":"T23","en":"Vanguard Cast","zh":"先鋒投矛","trigger":"入場","target":"同路射程2內最前敵兵","zhDesc":"造成1物理傷，若無不觸發；每場首次入場。"},"T24":{"id":"T24","en":"Hexcleaver","zh":"斷咒之矢","trigger":"普通攻擊命中","target":"存活敵兵","zhDesc":"移除一項暫時正向狀態（優先攻擊增益→移動增益→護甲），每輪一次。"},"T25":{"id":"T25","en":"Runeward","zh":"奧紋護甲","trigger":"受到魔法傷害","target":"自身","zhDesc":"每輪首次魔法傷害減1；與同類取較強，不減真實傷害。"},"H01":{"id":"H01","en":"Vowblade","zh":"勝刃誓言","trigger":"普通攻擊造成至少1生命傷害","target":"自身","zhDesc":"攻擊永久+1；每輪一次，每場最多2次。"},"H02":{"id":"H02","en":"Shoulder the Blade","zh":"併肩承鋒","trigger":"同路後方一格其他友軍將受普通攻擊","target":"自身及友軍","zhDesc":"代承1物理傷（不重複護衛）；每輪一次。"},"H03":{"id":"H03","en":"Crownbanner","zh":"王旗集令","trigger":"入場","target":"同路其他人類至多2名","zhDesc":"下一次普通攻擊+1，下輪末失效，不疊加，每場一次。"},"H04":{"id":"H04","en":"Triumph's Echo","zh":"凱歌餘響","trigger":"普通攻擊直接擊殺","target":"同路其他最低比例友軍","zhDesc":"回復2生命，每輪一次。"},"H05":{"id":"H05","en":"Unbroken Crown","zh":"王誓不墜","trigger":"承受致死傷害","target":"自身","zhDesc":"保留1生命，每場一次；與復生共用救命槽。"},"H06":{"id":"H06","en":"Shieldblade Accord","zh":"鋒盾聯陣","trigger":"自己普通攻擊前","target":"自身","zhDesc":"同路相鄰有其他人類，普通攻擊+1，每輪一次。"},"E01":{"id":"E01","en":"Windstring Sight","zh":"風弦銳眼","trigger":"普通攻擊前","target":"距離≥2格敵兵","zhDesc":"傷害+1，每輪一次。"},"E02":{"id":"E02","en":"Groveghost Step","zh":"林影錯步","trigger":"第一次遭遠距普通攻擊","target":"自身","zhDesc":"後方為空格時後退1格、該次減2傷，每場一次；不能躲魔法。"},"E03":{"id":"E03","en":"Verdant Quarry","zh":"翠痕獵印","trigger":"普通攻擊命中存活敵兵","target":"目標","zhDesc":"標記；下一名其他友軍普通攻擊此敵+1，次輪末到期，不疊加。"},"E04":{"id":"E04","en":"Windletter","zh":"風信捷徑","trigger":"入場","target":"己方牌庫","zhDesc":"每場首次入場檢索牌庫中最上方費用≤2的士兵入手，滿手不觸發；召喚物不觸發。"},"E05":{"id":"E05","en":"Canopy's Arrow","zh":"翠冠伏矢","trigger":"普通攻擊前","target":"同路標記敵兵","zhDesc":"若射程內有翠痕獵印的敵兵，優先鎖定可達目標，攻擊+2，每場首次；不可越過其他敵兵。"},"E06":{"id":"E06","en":"Frostleaf Omen","zh":"霜葉預兆","trigger":"輪初","target":"自己","zhDesc":"每場首次自身遭凍結時，改為移動−1且可以攻擊；若同時定身則仍定身。"},"O01":{"id":"O01","en":"Bloodboil","zh":"沸血戰勢","trigger":"普通攻擊前","target":"自身","zhDesc":"生命不高於一半時，傷害+1。"},"O02":{"id":"O02","en":"Fang of Pursuit","zh":"獠牙逐勝","trigger":"普通攻擊直接擊殺","target":"自身","zhDesc":"回復1生命且若前方空格移動1格，每輪一次。"},"O03":{"id":"O03","en":"Bloodgash","zh":"裂血獠痕","trigger":"普通攻擊命中存活敵兵","target":"目標","zhDesc":"輪末−1生命，持續2個輪末；重複命中刷新，不疊傷。"},"O04":{"id":"O04","en":"Packfang Echo","zh":"群牙應擊","trigger":"其他同路獸人命中敵兵","target":"該目標","zhDesc":"附加1物理傷，每輪一次，不觸發技能。"},"O05":{"id":"O05","en":"Chainbreaking Howl","zh":"戰嚎解縛","trigger":"入場","target":"同路最多2名其他獸人","zhDesc":"下次普通攻擊+1且解除定身，下輪末失效，每場一次。"},"O06":{"id":"O06","en":"Redmoon Hunt","zh":"赤月續獵","trigger":"普通攻擊直接擊殺","target":"同路射程內下一名敵兵","zhDesc":"造成2物理附傷，每場2次且每輪一次；不移動、無連鎖。"},"U01":{"id":"U01","en":"Bonewake","zh":"殘骨還魂","trigger":"首次承受致死傷害","target":"自身","zhDesc":"原格存活，回復最大生命的1/3向上取整（至少1），每場一次；清除暫時狀態，共用救命槽。"},"U02":{"id":"U02","en":"Lifeglean","zh":"噬命餘息","trigger":"普通攻擊造成生命傷害","target":"自身","zhDesc":"回復1生命，每輪一次。"},"U03":{"id":"U03","en":"Gravewither","zh":"寒冢衰咒","trigger":"普通攻擊造成生命傷害","target":"存活目標","zhDesc":"下次普通攻擊−1（最低0），下一輪末失效，不疊加。"},"U04":{"id":"U04","en":"Gravebell Echo","zh":"冥鐘殘響","trigger":"最終死亡","target":"同路最近敵兵","zhDesc":"造成2魔法附傷，每場一次。"},"U05":{"id":"U05","en":"Ashen Legion Will","zh":"亡軍遺志","trigger":"其他友方亡靈最終死亡","target":"自身","zhDesc":"攻擊永久+1，每場最多2次，每輪一次。"},"U06":{"id":"U06","en":"Bonebound Remnant","zh":"白骨替身","trigger":"最終死亡","target":"原格","zhDesc":"若原格可用，生成0費1攻2生命、移動1射程1的白板骸骨，每方每場最多2次，召喚物不帶其他技能。"},"D01":{"id":"D01","en":"Blacksteel Hide","zh":"黑鋼護身","trigger":"承受普通攻擊前","target":"自身","zhDesc":"每輪首次物理普通傷害減1；不減魔法、附傷。"},"D02":{"id":"D02","en":"Anvilkindle","zh":"砧火淬鋒","trigger":"其他己方矮人部署","target":"自身","zhDesc":"永久攻擊+1，每場最多2次，每輪一次。"},"D03":{"id":"D03","en":"Rivetmend","zh":"鉚釘急修","trigger":"行動後","target":"同路受傷其他友軍","zhDesc":"生命回復1，並給下次物理傷減1；每輪一次。"},"D04":{"id":"D04","en":"Brasseye Ambush","zh":"銅眼伏銃","trigger":"敵兵部署","target":"同路射程內新敵兵","zhDesc":"立即1物理附傷；每輪一次，不能命中英雄。"},"D05":{"id":"D05","en":"Ironkin Wrath","zh":"鐵盟怒火","trigger":"其他同路矮人受到生命傷害","target":"自身","zhDesc":"下一次普通攻擊+1，不疊加，次輪末到期；每輪一次。"},"D06":{"id":"D06","en":"Runehammer Shock","zh":"符砧裂震","trigger":"普通攻擊命中","target":"目標及相鄰同欄敵兵（不含主目標）","zhDesc":"主目標護甲失效至下次受擊；相鄰各1魔法附傷，每場2次，每輪一次。"},"F01":{"id":"F01","en":"Magma Scale Brand","zh":"熔鱗炎印","trigger":"普通攻擊命中存活敵兵","target":"目標","zhDesc":"輪末1魔法傷，持續2輪末；不與灼燒疊加，取較強並刷新。"},"F02":{"id":"F02","en":"Wyrmbreath Lance","zh":"龍息貫流","trigger":"普通攻擊命中","target":"目標後方一格敵兵","zhDesc":"1魔法附傷，每輪一次。"},"F03":{"id":"F03","en":"Ashscale","zh":"燼鱗抗炎","trigger":"自身被灼燒時","target":"自身","zhDesc":"免疫士兵灼燒；魔法卡灼燒傷害每次−1（最低0）。"},"F04":{"id":"F04","en":"Moltenwing Escape","zh":"熔翼破縛","trigger":"移動開始","target":"自身","zhDesc":"本場一次解除定身，若本身可飛，可跨越最多2個友軍（各耗1步），不越敵。"},"F05":{"id":"F05","en":"Embervein Accord","zh":"焰脈共燃","trigger":"其他同路巨龍普通攻擊命中","target":"存活目標","zhDesc":"輪末1魔法傷一次；已有灼燒不另加，每輪一次。"},"F06":{"id":"F06","en":"Crown of Cinders","zh":"熔冠橫炎","trigger":"普通攻擊命中","target":"相鄰路線同欄敵兵","zhDesc":"各2魔法附傷，每場2次且每輪一次。"},"M01":{"id":"M01","en":"Bloodcinder Offering","zh":"血燼獻刃","trigger":"普通攻擊前","target":"自身","zhDesc":"自身生命>1時失去1生命，本次攻擊+2；每輪一次，不屬傷害事件。"},"M02":{"id":"M02","en":"Scarlet Lifepact","zh":"赤契回命","trigger":"普通攻擊造成生命傷害","target":"己方指揮官","zhDesc":"回復1生命（不超過上限），每輪一次。"},"M03":{"id":"M03","en":"Withermark","zh":"凋靈蝕療","trigger":"普通攻擊命中","target":"存活目標","zhDesc":"下一次被治療的回復量−2，最低0；兩輪內有效，不疊加。"},"M04":{"id":"M04","en":"Doomkindle","zh":"絕命燃魂","trigger":"普通攻擊前","target":"自身","zhDesc":"半血以下時攻擊+2，每輪一次。"},"M05":{"id":"M05","en":"Abyssbound Fury","zh":"淵盟復仇","trigger":"其他友方惡魔最終死亡","target":"自身","zhDesc":"下一次普通攻擊+2，不疊加、下輪末到期；每輪一次。"},"M06":{"id":"M06","en":"Soulrift Tide","zh":"裂魂返潮","trigger":"最終死亡","target":"同路最近敵兵","zhDesc":"2魔法附傷，若造成生命傷害則己方英雄回1生命，每場一次。"},"A01":{"id":"A01","en":"Dawnbreath","zh":"晨輝生息","trigger":"入場","target":"同路其他友軍最多2名","zhDesc":"各回復1生命，每場一次（仍不超上限）。"},"A02":{"id":"A02","en":"Hallowfeather","zh":"潔羽拂咒","trigger":"行動後","target":"同路最近有異常的其他友軍","zhDesc":"解除一項定身、凍結、灼燒（優先順序如拂咒聖印），每輪一次。"},"A03":{"id":"A03","en":"Descending Grace","zh":"垂光憐命","trigger":"治療其他友軍時","target":"實際受療且原血量≤50%的單位","zhDesc":"額外回復1生命（單一目標，每輪一次）；自身技觸發，不再觸發治療事件。"},"A04":{"id":"A04","en":"Judgmentflame","zh":"聖曜裁焰","trigger":"自己治療使友軍生命增加後","target":"同路最近敵兵","zhDesc":"1魔法附傷，每輪一次。"},"A05":{"id":"A05","en":"Wings of Return","zh":"歸翼賜命","trigger":"最終死亡","target":"己方英雄","zhDesc":"回復2生命；每場一次。"},"A06":{"id":"A06","en":"Feather of Deliverance","zh":"聖羽續命","trigger":"其他同路友軍承受致死傷害","target":"該友軍","zhDesc":"保留1生命；每場一次，且占該友軍共同救命槽；每方每場此類外援最多1次。"},"G01":{"id":"G01","en":"Crownforged Bastion","zh":"王鑄壁壘","trigger":"入場","target":"自身","zhDesc":"本場首次獲得3護盾（護盾上限6；不額外抵銷魔法）。"},"G02":{"id":"G02","en":"Riven Phalanx","zh":"裂陣鋒潮","trigger":"普通攻擊造成生命傷害","target":"同路目標正後一格敵兵","zhDesc":"2物理附傷，每場3次且每輪一次。"},"G03":{"id":"G03","en":"Startrail Arrows","zh":"逐星連矢","trigger":"普通攻擊直接擊殺","target":"同路下一名射程內敵兵","zhDesc":"2物理附傷，每場2次，不連鎖，不越前排。"},"G04":{"id":"G04","en":"Thunderhoof Break","zh":"霆蹄震陣","trigger":"移動≥2格後普通攻擊造成生命傷害","target":"存活目標","zhDesc":"額外1傷並擊退1格（後方為空）；每場2次且每輪一次。"},"G05":{"id":"G05","en":"Twin Radiance","zh":"雙曜聖歌","trigger":"行動後","target":"生命比例最低的最多2名其他友軍（全場）","zhDesc":"各恢復2生命，每場首2次有傷兵時，每輪一次。"},"G06":{"id":"G06","en":"Ranksunder","zh":"橫軍裂斧","trigger":"普通攻擊命中","target":"目標相鄰路線同欄敵兵中最近一名","zhDesc":"2物理附傷，每場2次且每輪一次。"},"G07":{"id":"G07","en":"Ironstorm Siege","zh":"鐵雨破城","trigger":"未移動普通攻擊命中","target":"同路其他最多2名敵兵","zhDesc":"各2物理附傷（最近優先），每場2次且每輪一次。"},"G08":{"id":"G08","en":"Cloudcleft Dive","zh":"裂雲俯擊","trigger":"移動≥2格且普通攻擊命中","target":"存活目標","zhDesc":"本場首次令其下一次移動−2、額外1傷，仍可攻擊。"},"G09":{"id":"G09","en":"Divine Forgeguard","zh":"神鑄護陣","trigger":"其他友軍普通攻擊將承傷","target":"同路相鄰友軍","zhDesc":"減2物理傷，每場2次且每輪一次。"},"G10":{"id":"G10","en":"Gapless Bolt","zh":"無隙穿甲","trigger":"普通攻擊前","target":"射程內敵兵","zhDesc":"本場首次傷害+2、忽略2點物理護甲；不穿透護盾。"},"G11":{"id":"G11","en":"Embercrown Charge","zh":"燼冠槍勢","trigger":"移動≥2格後普通攻擊前","target":"目標","zhDesc":"傷害+2，每場2次且每輪一次。"},"G12":{"id":"G12","en":"Dawnlit Sanctuary","zh":"曙光聖域","trigger":"行動後","target":"全場最低生命比例其他友軍","zhDesc":"回復2生命並解除定身、凍結其中一項，每場2次且每輪一次。"}};
+const dotSample=new Set([0, 2, 3, 51, 64, 75, 84, 103, 1, 6, 27, 23]);
+
+// V133 gameplay laboratory: 12 sample cards only, in the existing test mode.
+// All 96 card specifications are staged in dot-roster.js; no inventory IDs change.
+const dotEnglish={
+ B01:'On entry, reduce the next normal attack received by 1. Consumed on hit.',
+ B03:'Normal shots pass through allies, but not through the foremost enemy. Range still applies.',
+ B04:'After moving at least 2 tiles, normal attack damage +1, once per round.',
+ B05:'After acting, heal the most injured other ally in this lane by 2, once per round.',
+ B06:'Before a normal attack, remove up to 2 shield from the target, once per round.',
+ B07:'Attack only if stationary. On hit, deal 1 extra damage to the enemy directly behind the target.',
+ B08:'May cross one friendly occupied tile, consuming movement. Cannot cross enemies or land on occupied tiles.',
+ B09:'On entry, grant the foremost other ally in this lane armor that reduces one normal hit by 1. Expires next round end.',
+ B11:'After moving at least 2 tiles, a normal hit pushes a surviving enemy back one empty tile, once per round.',
+ B12:'After acting, cleanse root, freeze or burn (in that order) from the lowest-HP other lane ally; otherwise heal 1, once per round.',
+ T01:'After a normal hit, deal 1 physical damage back to the attacker if in range, once per round. No counter chains.',
+ T02:'Prioritize an enemy one tile behind instead of moving, once per round.',
+ T04:'On normal hit, deal 1 physical damage to the lowest-HP enemy in an adjacent lane at the same column, once per round.',
+ T05:'After a normal attack, retreat one empty tile, once per round.',
+ T10:'On entry, the foremost other lane ally gains +1 damage on its next normal attack, until next round end; does not stack.',
+ T11:'After acting, the foremost adjacent lane ally reduces its next normal hit by 1 this round. Does not stack.',
+ T13:'Normal attacks from at least 3 tiles away gain +1 damage, once per round.',
+ T14:'If no normal attack was made last round, the first normal attack this round gains +2 damage; no accumulation.',
+ T15:'After a direct normal-attack kill, advance one empty tile, once per round, without an extra attack.',
+ T16:'After acting, heal up to two other injured lane allies by 1 each, lowest HP ratio first, once per round.',
+ T17:'When an ally hits, if you have not attacked and the target is in range in your lane, deal 1 extra damage once per round; no chains.',
+ T19:'When another lane ally survives damage below half HP, heal it by 1, once per round.',
+ T20:'Ignore the first push or root per battle. Does not block freeze.',
+ T25:'Reduce the first magical damage each round by 1; strongest similar guard applies, not true damage.',
+ H01:'On dealing HP damage with a normal attack, permanently gain +1 attack, once per round and twice per battle.',
+ H02:'Absorb 1 physical damage for an ally one tile behind you when they receive a normal attack, once per round.',
+ H03:'On first entry, grant up to two other humans in this lane +1 on their next normal attack, until next round end.',
+ H05:'Survive lethal damage at 1 HP once per battle, sharing the resurrection slot.',
+ H06:'Normal attack damage +1 when adjacent to another human in your lane, once per round.',
+ E01:'Normal attack damage +1 at a distance of at least 2 tiles, once per round.',
+ E02:'Once per battle, retreat one empty tile when hit by a ranged normal attack and reduce its damage by 2.',
+ E03:'On a normal hit, mark a surviving target. The next other ally normal attack against it gains +1; expires next round end.',
+ E04:'On first entry, draw the first troop costing 2 or less from your deck, if hand space remains. Summons do not trigger this.',
+ E05:'Once per battle, deal +2 damage to a reachable marked enemy with a normal attack. Cannot shoot through enemies.',
+ O01:'Normal attack damage +1 while at or below half health.',
+ O03:'On normal hit, a surviving enemy loses 1 HP at the next two round ends; reapply to refresh, not stack.',
+ O04:'When another orc in your lane hits, deal 1 additional physical damage to its target, once per round. No chains.',
+ O06:'On direct normal-attack kill, deal 2 physical damage to the next in-range lane enemy, twice per battle and once per round.',
+ U01:'Once per battle, survive lethal damage at one third max HP (rounded up), cleansing temporary states; shared rescue slot.',
+ U02:'Heal 1 when a normal attack deals HP damage, once per round.',
+ U04:'On final death, deal 2 magic damage to the closest enemy in this lane, once per battle.',
+ D02:'When another dwarf deploys, permanently gain +1 attack, twice per battle, once per round.',
+ D03:'After acting, heal another injured lane ally by 1 and give one-hit physical armor reducing damage by 1, once per round.',
+ D04:'When an enemy deploys in range in this lane, deal 1 physical damage, once per round; cannot hit heroes.',
+ D05:'When another dwarf in this lane takes HP damage, gain +1 on your next normal attack, until next round end, once per round.',
+ F01:'On a normal hit, burn a surviving target for 1 magic damage at the next two round ends; does not stack with burn, refreshes.',
+ F04:'Once per battle, remove root at movement start; flying units can cross up to two friendly occupied tiles, spending movement.',
+ M02:'When a normal attack deals HP damage, heal your commander by 1, once per round.',
+ M03:'On hit, apply a penalty of 2 to the next heal of a surviving target, for two rounds; does not stack.',
+ M06:'On final death, deal 2 magic damage to the nearest enemy in this lane; if HP damage is dealt, heal your commander by 1. Once per battle.',
+ A01:'On first entry, heal up to two other lane allies by 1 each.',
+ A03:'When healing another ally who was at or below half HP, restore 1 additional HP to one target, once per round.',
+ A04:'When your healing restores allied HP, deal 1 magic damage to the nearest lane enemy, once per round.',
+ A06:'Once per battle, let another lane ally survive lethal damage at 1 HP, sharing its rescue slot. One such rescue per side per battle.',
+ G01:'On first entry, gain 3 shield, capped at 6.',
+ G06:'On normal hit, deal 2 physical damage to one adjacent-lane enemy at the same column, twice per battle and once per round.',
+ G07:'Stationary normal hits deal 2 physical damage to up to two other lane enemies, nearest first, twice per battle and once per round.',
+ G08:'On first normal hit after moving at least 2 tiles, reduce the surviving target’s next movement by 2 and deal 1 extra damage.',
+ G09:'When a nearby lane ally receives a physical normal hit, reduce its damage by 2, twice per battle and once per round.',
+ G11:'After moving at least 2 tiles, normal attack damage +2, twice per battle and once per round.'
+};
+const dotEnabled=()=>typeof dotSample!=='undefined'&&testActive();
+const dotCard=i=>dotEnabled()&&dotSample.has(i);
+const dotUnit=u=>!!u?.dot;
+const dotOldStats=new Map(),dotOldTexts=new Map();
+function dotSync(){
+ if(typeof dotSample==='undefined')return;
+ for(const i of dotSample){
+  if(!dotOldStats.has(i)){dotOldStats.set(i,stats[i].slice());dotOldTexts.set(i,skills[i]);}
+  stats[i]=(dotCard(i)?dotCards[i].stats:dotOldStats.get(i)).slice();
+  skills[i]=dotCard(i)?dotData(dotCards[i].skills[0])[1]:dotOldTexts.get(i);
+ }
+}
+function dotBonus(i,q,hp=false){
+ q=Math.min(5,Math.max(0,q));
+ if(!dotCard(i))return hp?2*q:q;
+ const cost=stats[i][0];
+ return (cost<=3?(hp?[0,1,2,3,4,5]:[0,0,1,1,2,2]):cost<=5?(hp?[0,1,2,4,6,8]:[0,0,1,2,3,4]):(hp?[0,2,4,6,8,10]:[0,1,2,3,4,5]))[q];
+}
+function dotData(k){
+ const d=dotSkills[k];const kind=/治療|回復|生命|heal/i.test(d.trigger)&&!d.trigger.includes('傷害')?['Recovery/恢復','✚']: /移動|定身|擊退|凍結/.test(d.trigger)?['Mobility/機動','➜']: /入場|部署/.test(d.trigger)?['Deployment/入場','◆']: /受.*傷|致死|陣亡|死亡/.test(d.trigger)?['Defense/防護','✧']:['Attack/戰技','✦'];
+ return [d.en+'/'+d.zh,dotEnglish[k]+'/'+d.zhDesc,kind[0],kind[1]];
+}
+function dotHas(u,k){return dotUnit(u)&&dotCards[u.i].skills.slice(0,unitRank(u)+1).includes(k)}
+function dotReady(u,k,limit=Infinity,onceRound=true){
+ const x=u.dotUsed?.[k];return dotHas(u,k)&&(!x||x.n<limit&&(!onceRound||x.round!==g.round));
+}
+function dotUse(u,k,limit=Infinity,onceRound=true){
+ if(!dotReady(u,k,limit,onceRound))return false;
+ u.dotUsed??={};const x=u.dotUsed[k]||{n:0};u.dotUsed[k]={n:x.n+1,round:g.round};showAbility(u,k);return true;
+}
+const dotDir=u=>u.e?-1:1;
+const dotLive=u=>!!u&&g.units.includes(u)&&u.h>0;
+const dotLane=(a,b)=>lane(a.k)===lane(b.k);
+const dotAllies=(u,same=true)=>g.units.filter(v=>v!==u&&v.e===u.e&&(!same||dotLane(u,v))&&v.h>0);
+const dotFoes=(u,same=true)=>g.units.filter(v=>v.e!==u.e&&(!same||dotLane(u,v))&&v.h>0);
+const dotNear=(u,list)=>list.slice().sort((a,b)=>Math.abs(a.k-u.k)-Math.abs(b.k-u.k)||a.k-b.k);
+const dotWeak=list=>list.slice().sort((a,b)=>a.h/a.full-b.h/b.full||a.k-b.k);
+const dotFront=(u,list)=>list.slice().sort((a,b)=>dotDir(u)*(b.k-a.k));
+const dotAdjacent=(u,v)=>dotLane(u,v)&&Math.abs(u.k-v.k)===1;
+const dotInRange=(u,v)=>dotLane(u,v)&&Math.abs(u.k-v.k)<=effectiveRange(u);
+function dotStep(u,dir){const k=u.k+dir;if(k<0||k>=27||lane(k)!==lane(u.k)||at(k))return false;u.k=k;return true}
+function dotPush(u){if(dotUse(u,'T20',1,false))return false;return dotStep(u,-dotDir(u))}
+function dotClean(u){if(u.root){u.root=0;return true}if(u.frozen||u.iced){u.frozen=u.iced=0;return true}if(u.burn||u.dotFire){clearBurn(u);u.dotFire=0;return true}return false}
+function dotHeroHeal(u,n){g.hp[u.e]=Math.min(g.heroMax?.[u.e]??g.hp[u.e],g.hp[u.e]+n)}
+function dotBuff(u,n){u.dotBuff={n:Math.max(n,u.dotBuff?.n||0),until:g.round+1}}
+function dotArmor(u,until,physical=false){u.dotArmor={until:Math.max(until,u.dotArmor?.until||0),physical:physical&&(u.dotArmor?.physical??true)}}
+function dotExtra(source,target,n,type='physical'){if(!dotLive(target)||n<=0)return 0;const before=target.h;hurt(target,n,{kind:'extra',type,source});return Math.max(0,before-(dotLive(target)?target.h:0))}
+function dotHeal(source,target,n){
+ if(!dotLive(target))return 0;const before=target.h,low=before*2<=target.full;
+ heal(target,n);
+ if(target.h>before&&low&&source!==target&&dotUse(source,'A03'))target.h=Math.min(target.full,target.h+1);
+ if(target.h>before&&source!==target){const enemy=dotNear(source,dotFoes(source))[0];if(enemy&&dotUse(source,'A04'))dotExtra(source,enemy,1,'magic')}
+ return Math.max(0,target.h-before);
+}
+function dotDrawLow(u){
+ if(u.e){const idx=g.enemyPile?.findIndex(c=>troop(c.i)&&stats[c.i][0]<=2)??-1;if(idx>=0&&g.enemyHand?.length<8&&dotUse(u,'E04',1,false))g.enemyHand.push(g.enemyPile.splice(idx,1)[0])}
+ else{const idx=g.pile?.findIndex(i=>troop(i)&&stats[i][0]<=2)??-1;if(idx>=0&&g.hand?.length<HAND_LIMIT&&dotUse(u,'E04',1,false)){g.hand.push(g.pile.splice(idx,1)[0]);g.handRanks.push(g.pileRanks.splice(idx,1)[0])}}
+}
+function dotDeploy(u){
+ const allies=dotAllies(u),f=dotFront(u,allies)[0];
+ if(dotUse(u,'B01',1,false))u.dotBrace=true;
+ if(f&&dotUse(u,'B09',1,false))dotArmor(f,g.round+1);
+ if(f&&dotUse(u,'T10',1,false))dotBuff(f,1);
+ const humans=dotFront(u,allies.filter(v=>tribes[v.i]===0)).slice(0,2);
+ if(humans.length&&dotUse(u,'H03',1,false))humans.forEach(v=>dotBuff(v,1));
+ dotDrawLow(u);
+ if(allies.length&&dotUse(u,'A01',1,false))dotWeak(allies).slice(0,2).forEach(v=>dotHeal(u,v,1));
+ if(dotUse(u,'G01',1,false))u.s=Math.min(6,u.s+3);
+}
+function dotOnDeployment(u){
+ for(const a of g.units.slice()){
+  if(a===u||!dotLive(a))continue;
+  if(a.e===u.e&&tribes[u.i]===4&&dotUse(a,'D02',2))a.a++;
+  if(a.e!==u.e&&dotInRange(a,u)&&dotUse(a,'D04'))dotExtra(a,u,1);
+  if(!dotLive(u))break;
+ }
+}
+function dotActionStart(u){
+ if(u.root&&dotUse(u,'F04',1,false))u.root=0;
+ u.dotLoad=dotHas(u,'T14')&&g.round>1&&u.dotAttackRound!==g.round-1;
+}
+function dotRear(u){const v=at(u.k-dotDir(u));return v&&v.e!==u.e&&dotLane(u,v)&&dotReady(u,'T02')?v:null}
+function dotAdvance(u,dist,target){
+ const start=u.k,dir=dotDir(u),limit=effectiveMove(u);let j=0, crossed=0;
+ while(j<limit&&!u.root&&dist()>effectiveRange(u)){
+  const k=u.k+dir;if(k<0||k>=27||lane(k)!==lane(u.k))break;
+  const obstacle=at(k);
+  if(!obstacle){u.k=k;j++}
+  else{
+   const cap=dotHas(u,'B08')?(dotHas(u,'F04')?2:1):0;
+   if(obstacle.e!==u.e||crossed>=cap)break;
+   let n=1;while(n<=cap-crossed&&at(u.k+dir*n)?.e===u.e&&lane(u.k+dir*n)===lane(u.k))n++;
+   const landing=u.k+dir*n;
+   if(n-1>cap-crossed||j+n>limit||landing<0||landing>=27||lane(landing)!==lane(u.k)||at(landing))break;
+   u.k=landing;j+=n;crossed+=n-1;showAbility(u,'B08');
+  }
+  if((g.i===25||g.i>=40&&g.i%10===5)&&u.k%9===4){hurt(u,1,{kind:'extra',type:'physical'});if(!dotLive(u))break}
+ }
+ return Math.abs(u.k-start);
+}
+function dotCanStrike(u,v){
+ if(!dotUnit(u))return true;
+ const dir=v?Math.sign(v.k-u.k):dotDir(u),end=v?v.k:(u.e?lane(u.k)*9-1:lane(u.k)*9+9);
+ for(let k=u.k+dir;k!==end&&lane(k)===lane(u.k);k+=dir){if(at(k)){if(dotHas(u,'B03')&&at(k).e===u.e){dotUse(u,'B03');continue}return false}}
+ return true;
+}
+function dotAttackDamage(u,v,n,steps,dist){
+ const boost=(k,condition,delta,limit=Infinity,round=true)=>{if(condition&&dotUse(u,k,limit,round))n+=delta};
+ boost('B04',steps>=2,1);
+ boost('H06',dotAllies(u).some(a=>tribes[a.i]===0&&dotAdjacent(a,u)),1);
+ boost('T13',!!v&&dist>=3,1);
+ boost('E01',!!v&&dist>=2,1);
+ boost('E05',!!v&&v.dotMark?.until>=g.round,2,1,false);
+ if(dotHas(u,'O01')&&u.h*2<=u.full){n++;showAbility(u,'O01')}
+ boost('G11',steps>=2,2,2);
+ boost('T14',u.dotLoad,2);
+ if(u.dotBuff?.until>=g.round){n+=u.dotBuff.n;delete u.dotBuff}
+ if(v?.dotMark?.until>=g.round&&v.dotMark.source!==u){n++;delete v.dotMark}
+ if(v?.s&&dotUse(u,'B06')){const before=v.s;v.s=Math.max(0,v.s-2);if(v.e&&before&&!v.s)inc('shields')}
+ if(v&&dotRear(u)===v)dotUse(u,'T02');
+ u.dotAttackRound=g.round;u.dotSteps=steps;
+ return n;
+}
+function dotAfterHit(u,v,dist,beforeHP,targetK){
+ if(!dotLive(u)||!v)return;
+ const alive=dotLive(v),hpLoss=Math.max(0,beforeHP-(alive?v.h:0)),dir=dotDir(u);
+ if(alive){
+  if(dotUse(u,'E03'))v.dotMark={source:u,until:g.round+1};
+  if(dotUse(u,'O03'))v.dotBleed=2;
+  if(dotUse(u,'F01')){v.dotFire=2;v.burn=Math.max(v.burn||0,2)}
+  if(dotUse(u,'M03'))v.dotHealBlock=g.round+1;
+  if(u.dotSteps>=2&&dotUse(u,'B11'))dotPush(v);
+  if(u.dotSteps>=2&&dotUse(u,'G08',1,false)){v.dotSlow=2;dotExtra(u,v,1)}
+ }
+ if(hpLoss>0){if(dotUse(u,'H01',2))u.a++;if(dotUse(u,'U02'))dotHeal(u,u,1);if(dotUse(u,'M02'))dotHeroHeal(u,1)}
+ if(!alive){
+  if(dotReady(u,'T15')&&dotStep(u,dir))dotUse(u,'T15');
+  const next=dotNear(u,dotFoes(u).filter(x=>dotInRange(u,x)&&(x.k-u.k)*dir>0))[0];
+  if(next&&dotUse(u,'O06',2))dotExtra(u,next,2);
+ }
+ const rear=at(targetK+dir);
+ if(rear&&rear.e!==u.e&&lane(rear.k)===lane(targetK)&&dotHas(u,'B07')){showAbility(u,'B07');dotExtra(u,rear,1)}
+ const flanks=dotWeak(dotFoes(u,false).filter(x=>Math.abs(x.k-targetK)===9));
+ if(flanks[0]&&dotUse(u,'T04'))dotExtra(u,flanks[0],1);
+ const flank=flanks.find(dotLive);if(flank&&dotUse(u,'G06',2))dotExtra(u,flank,2);
+ const others=dotNear(u,dotFoes(u).filter(x=>x!==v)).slice(0,2);
+ if(!u.dotSteps&&others.length&&dotUse(u,'G07',2))others.forEach(x=>dotExtra(u,x,2));
+ if(dotReady(u,'T05')&&dotStep(u,-dir))dotUse(u,'T05');
+}
+function dotAlliedHit(u,v){
+ if(!dotLive(v))return;
+ for(const a of dotAllies(u)){
+  if(!dotLive(v))break;
+  if(a.dotAttackRound!==g.round&&dotInRange(a,v)&&dotUse(a,'T17'))dotExtra(a,v,1);
+  if(dotLive(v)&&tribes[u.i]===2&&dotUse(a,'O04'))dotExtra(a,v,1);
+ }
+}
+function dotAfterAction(u){
+ if(!dotLive(u))return;
+ const allies=dotAllies(u),wounds=dotWeak(allies.filter(v=>v.h<v.full)),w=wounds[0];
+ if(w&&dotUse(u,'B05'))dotHeal(u,w,2);
+ if(wounds.length&&dotUse(u,'T16'))wounds.slice(0,2).forEach(v=>dotHeal(u,v,1));
+ if(w&&dotUse(u,'D03')){dotHeal(u,w,1);dotArmor(w,g.round+1,true)}
+ const weakest=dotWeak(allies)[0];
+ if(weakest&&(weakest.h<weakest.full||weakest.root||weakest.frozen||weakest.burn)&&dotUse(u,'B12')){if(!dotClean(weakest))dotHeal(u,weakest,1)}
+ const f=dotFront(u,allies.filter(v=>dotAdjacent(u,v)))[0];if(f&&dotUse(u,'T11'))dotArmor(f,g.round);
+ u.dotSlow=0;
+}
+function dotIncoming(u,n,ctx){
+ const normal=ctx.kind==='normal',source=ctx.source,type=ctx.type||'magic';
+ if(n<=0)return 0;
+ if(normal&&dotLive(source)){
+  if(u.dotBrace){n=Math.max(0,n-1);u.dotBrace=false}
+  if(dotReady(u,'E02',1,false)&&type==='physical'&&Math.abs(source.k-u.k)>=2&&dotStep(u,-dotDir(u))){dotUse(u,'E02',1,false);n=Math.max(0,n-2)}
+  const guard=dotAllies(u).find(a=>a.k===u.k+dotDir(u)&&dotReady(a,'H02'));
+  if(n&&type==='physical'&&guard&&dotUse(guard,'H02')){n--;dotExtra(source,guard,1)}
+  const ward=dotAllies(u).find(a=>dotAdjacent(a,u)&&dotReady(a,'G09',2));
+  if(n&&type==='physical'&&ward&&dotUse(ward,'G09',2))n=Math.max(0,n-2);
+ }
+ if(n&&u.dotArmor?.until>=g.round&&(u.dotArmor.physical?type==='physical':normal)){n=Math.max(0,n-1);delete u.dotArmor}
+ if(n&&type==='magic'&&dotUse(u,'T25'))n=Math.max(0,n-1);
+ return n;
+}
+function dotOnHurt(u,oldHP,ctx){
+ if(!dotLive(u)||u.h>=oldHP)return;
+ for(const a of dotAllies(u)){
+  if(u.h*2<u.full&&dotUse(a,'T19'))dotHeal(a,u,1);
+  if(tribes[u.i]===4&&dotUse(a,'D05'))dotBuff(a,1);
+ }
+}
+function dotCounter(u,ctx){
+ const a=ctx.source;if(ctx.kind==='normal'&&dotLive(u)&&dotLive(a)&&dotInRange(u,a)&&dotUse(u,'T01'))dotExtra(u,a,1)
+}
+function dotSurvive(u){
+ if(u.dotRescued||u.lastUsed||u.reborn)return false;
+ if(dotUse(u,'U01',1,false)){u.h=Math.max(1,Math.ceil(u.full/3));u.dotRescued=true;u.root=u.frozen=u.iced=0;clearBurn(u);delete u.dotBuff;delete u.dotMark;delete u.dotArmor;u.dotBleed=u.dotFire=u.dotSlow=0;return true}
+ if(dotUse(u,'H05',1,false)){u.h=1;u.dotRescued=true;return true}
+ g.dotRescues??=[false,false];
+ const rescuer=dotAllies(u).find(a=>dotReady(a,'A06',1,false));
+ if(rescuer&&!g.dotRescues[u.e]&&dotUse(rescuer,'A06',1,false)){u.h=1;u.dotRescued=true;g.dotRescues[u.e]=true;return true}
+ return false;
+}
+function dotDeath(u){
+ const enemy=dotNear(u,dotFoes(u))[0];if(!enemy)return;
+ if(dotUse(u,'U04',1,false))dotExtra(u,enemy,2,'magic');
+ if(dotLive(enemy)&&dotUse(u,'M06',1,false)&&dotExtra(u,enemy,2,'magic')>0)dotHeroHeal(u,1);
+}
+function dotRoundEnd(u,spellFire=false){
+ if(!dotLive(u))return;
+ if(u.dotBleed>0){u.dotBleed--;hurt(u,1,{kind:'extra',type:'true'})}
+ if(!dotLive(u))return;
+ if(u.dotFire>0){u.dotFire--;if(!spellFire)hurt(u,1,{kind:'extra',type:'magic'});u.burn=Math.max(u.burn||0,u.dotFire)}
+ for(const k of ['dotBuff','dotArmor','dotMark'])if(u[k]?.until<=g.round)delete u[k];
+ if(u.dotHealBlock<g.round)delete u.dotHealBlock;
+}
+
+dotSync();

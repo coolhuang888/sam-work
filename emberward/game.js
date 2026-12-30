@@ -231,7 +231,7 @@ function transitionScene(url,render){
   if(active)return render()
  })
 }
-function home(){if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
+function home(){if(typeof dotSync==='function')dotSync();if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
 function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
 function launch(i){return launchConfirmed(i)}
 function launchConfirmed(i){if(!Number.isInteger(i)||i<0||i>=stages.length||(!testActive()&&i>p.stars.length))return;return intro(false,i)}
@@ -263,7 +263,7 @@ function compactStats(i,q=grade(i)){
  // Explicit block rows and inline layout survive a stale stylesheet during deployment.
  return [values.slice(0,2),values.slice(2)].map(row=>'<b class="statPair" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0;line-height:1.15">'+row.map(([label,value])=>'<small style="font:inherit;white-space:nowrap;text-align:center">'+label+' '+value+'</small>').join('')+'</b>').join('')
 }
-function desc(i){return troop(i)?tr(races[tribes[i]])+' · '+statSummary(atk(i),life(i),stats[i][3],stats[i][4])+' · '+tr(skills[i]):spellDescription(i,grade(i))}
+function desc(i){return troop(i)?tr(races[tribes[i]])+(dotCard(i)?' · '+(dotCards[i].type==='magic'?t('Magic','魔法'):t('Physical','物理')):'')+' · '+statSummary(atk(i),life(i),stats[i][3],stats[i][4])+' · '+tr(skills[i]):spellDescription(i,grade(i))}
 function unitDesc(u){return N(u.i)+' · '+statSummary(effectiveAttack(u),u.h,effectiveMove(u),effectiveRange(u))+(troop(u.i)?' · '+tr(skills[u.i]):'')}
 // Heraldic stat icons support the explicit labels; they are decorative only.
 function readoutIcon(kind){
@@ -282,7 +282,7 @@ function cardHint(i,u=null,cardRank=null){
  const q=u?unitRank(u):cardRank??Math.max(0,grade(i)),skill=troop(i)?btn(t('Skills','技能')+' '+skillCount(i,q)+'/6 · '+tr(baseAbility(i)[0]),'viewSkillTree('+i+','+q+')','battleSkillButton'):spellDescription(i,q)
  const status=!u&&g?cardPlayState(i):'',blocked=status==='unaffordable'||status==='noTarget'
  const metric=(css,label,value,title='')=>'<div class="readoutMetric '+css+'"'+(title?' title="'+title+'"':'')+'>'+readoutIcon(css)+'<div class="readoutText"><small>'+label+'</small><strong>'+value+'</strong></div></div>'
- const identity=metric('readoutRace',u?N(i):troop(i)?t('Race','種族'):t('Type','卡種'),troop(i)?tr(races[tribes[i]])+' · '+tr(ranks[q]):t('Spell','法術')+' · '+tr(ranks[q]))
+ const identity=metric('readoutRace',u?N(i):troop(i)?t('Race','種族'):t('Type','卡種'),troop(i)?tr(races[tribes[i]])+' · '+tr(ranks[q])+(dotCard(i)?' · '+(dotCards[i].type==='magic'?t('Magic','魔法'):t('Physical','物理')):''):t('Spell','法術')+' · '+tr(ranks[q]))
  const effect='<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
  if(!troop(i))return '<div class="tacticalReadout spellReadout">'+identity+effect+'</div>'
  return '<div class="tacticalReadout">'+identity+
@@ -326,7 +326,7 @@ function help(){if(lock)return
  modal('<section class="battleGuide" aria-label="'+t('Battle guide','戰鬥指南')+'"><header><small>'+t('Battle guide','戰鬥指南')+'</small><h2>'+t('Break their line','突破防線')+'</h2></header><div class="guidePages"><ol class="guideSteps">'+steps.map(([label,body],i)=>'<li><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+guideIcons[i]+'"/></svg></b><h3>'+label+'</h3><p>'+body+'</p></li>').join('')+'</ol><div class="guideStats">'+statsHelp.map(([label,body])=>'<article><h3>'+label+'</h3><p>'+body+'</p></article>').join('')+'</div><small class="guideNote">'+t('Skills may modify these values.','技能可能改變這些數值。')+'</small></div>'+btn(t('To battle','進入戰場'),'closeBox()','gold guideEnter')+'</section>')
 }
 const at=k=>g.units.find(u=>u.k===k),lane=k=>Math.floor(k/9),row=k=>g.i===0?lane(k)===1:g.i===2||g.i>=40&&g.i%10===2?lane(k)!==1:true,max=()=>Math.min(g.round,g.i%10===6||g.i===35?6:10),wait=n=>new Promise(r=>setTimeout(r,fast?20:n))
-function add(i,k,e,q=e?0:Math.max(0,grade(i)),aiCard=false){let [,a,h,m,r]=stats[i];if(!e){a=atk(i,q);h=life(i,q)}else if(aiCard){a+=rankAttackBonus(q);h+=rankHealthBonus(q)}const u={i,k,e,a,h,m,r,full:h,s:i===1?1:0,first:true,q,aiCard};g.units.push(u);enter(u);rankDeploy(u);return u}
+function add(i,k,e,q=e?0:Math.max(0,grade(i)),aiCard=false){let [,a,h,m,r]=(e&&!aiCard&&dotCard(i)?dotOldStats.get(i):stats[i]);if(!e||aiCard){a=atk(i,q);h=life(i,q)}const dot=dotCard(i)&&(!e||aiCard);const u={i,k,e,a,h,m,r,full:h,s:i===1&&!dot?1:0,first:true,q,aiCard,dot};g.units.push(u);enter(u);rankDeploy(u);if(dotEnabled())dotOnDeployment(u);return u}
 let from=-1
 // A single target predicate drives both actual placement and the hand's playable cue.
 function legalTarget(i,k){return Number.isInteger(k)&&k>=0&&k<27&&row(k)&&!!allowed(i,at(k),k)}
@@ -422,7 +422,19 @@ if(arena && arena.battleState===g && arena.parentNode===app){
  app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+sceneArt(g.i)+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
  const mounted=$('arena');if(mounted)mounted.battleState=g
 };if($('handRail')&&$('handRail').scrollLeft!==scroll)$('handRail').scrollLeft=scroll;if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
-function hurt(u,n){if(!g.units.includes(u))return;if(g.i===69&&g.round%2===0&&u.e&&select>=0)n=Math.max(0,n-2);if(u.first&&u.i===0&&n>0){n=Math.max(0,n-1);showAbility(u,'base')}u.first=false;n=rankIncoming(u,n);let x=Math.min(n,u.s),oldHP=u.h;u.s-=x;if(u.e&&x&&!u.s)inc('shields');u.h-=n-x;if(u.h<=0)fallen(u);else rankHurt(u,oldHP);effect('k'+u.k,'−'+(n-x));sound(180,.18,40)}
+function hurt(u,n,ctx={kind:'extra',type:'magic'}){
+ if(!g.units.includes(u)||!Number.isFinite(n)||n<=0)return;
+ if(g.i===69&&g.round%2===0&&u.e&&select>=0)n=Math.max(0,n-2);
+ if(!dotUnit(u)&&u.first&&u.i===0&&n>0){n=Math.max(0,n-1);showAbility(u,'base')}
+ u.first=false;
+ if(!dotUnit(u)&&ctx.type!=='true')n=rankIncoming(u,n);
+ if(dotEnabled())n=dotIncoming(u,n,ctx);
+ const oldHP=u.h,x=ctx.type==='true'?0:Math.min(n,u.s);u.s-=x;
+ if(u.e&&x&&!u.s)inc('shields');u.h-=n-x;
+ if(u.h<=0)fallen(u);else if(!dotUnit(u))rankHurt(u,oldHP);
+ if(dotEnabled()){dotOnHurt(u,oldHP,ctx);dotCounter(u,ctx)}
+ effect('k'+u.k,'−'+(n-x));sound(180,.18,40)
+}
 async function tile(k){if((g.auto&&!g.autoBusy)||lock)return;let u=at(k);if(!legal(k)){if(u){$('hint').innerHTML=cardHint(u.i,u);$('arena').lastHint=null}return}
  let i=select<0?-2:g.hand[select],q=select<0?0:handRank(select)
  uiCue('place')
@@ -501,30 +513,30 @@ if(!g.i&&g.round!==1&&g.round<8)count=0;for(let j=0;j<count;j++){let choices=ran
 if(g.i===2||g.i%10===1)target=choices.at(-1)
  if(g.i>=40&&targetId==null)targetId=waveUnit(g.i,g.round,j)
 if([5,12,32].includes(g.i)&&choices.includes(g.i===12?26:17))target=g.i===12?26:17
-let i=[targetId??foes[g.i],foes[g.i],14,13,12].find(id=>stats[id][0]<=budget&&(id!==14||g.i>1));if(i===undefined)break;budget-=stats[i][0];add(i,target,1);if(!g.i&&g.round===1){const recruit=at(target);recruit.h=recruit.full=1}if(i===smith){let ally=g.units.find(x=>x.e&&x.k!==target);if(ally)ally.s+=2}}
+let i=[targetId??foes[g.i],foes[g.i],14,13,12].find(id=>stats[id][0]<=budget&&(id!==14||g.i>1));if(i===undefined)break;budget-=stats[i][0];add(i,target,1);if(!g.i&&g.round===1){const recruit=at(target);recruit.h=recruit.full=1}if(i===smith&&!dotUnit(at(target))){let ally=g.units.find(x=>x.e&&x.k!==target);if(ally)ally.s+=2}}
 }if(g.i>=40&&g.i%10===4&&g.round%2===0)g.units.filter(x=>x.e).forEach(x=>x.s++);if(g.i===9&&g.round%2===0){let f=g.units.filter(u=>u.e).sort((a,b)=>a.k%9-b.k%9)[0];if(f){f.s+=2;dialogue.boss(1)}}}
 draw(label);await wait(300)
 for(let u of g.units.filter(x=>x.e===e).sort((a,b)=>lane(a.k)-lane(b.k)||(e?1:-1)*(a.k-b.k))){
 if(g.units.includes(u))rankActionStart(u);if(!g.units.includes(u)||u.ice||u.iced||u.frozen){u.frozen=Math.max(0,(+u.frozen||0)-1);finishSpellAction(u);continue}
-let dir=e?-1:1,target=()=>g.units.filter(v=>v.e!==e&&lane(v.k)===lane(u.k)&&(v.k-u.k)*dir>0).sort((a,b)=>(a.k-b.k)*dir)[0],dist=()=>target()?Math.abs(target().k-u.k):e?u.k%9+1:9-u.k%9,old=u.k
-for(let j=0;j<effectiveMove(u)+(u.i===3&&!target()?1:0)&&!u.root&&dist()>effectiveRange(u)&&!at(u.k+dir);j++){u.k+=dir;if((g.i===25||g.i>=40&&g.i%10===5)&&u.k%9===4){hurt(u,1);if(!g.units.includes(u))break}}
+let dir=e?-1:1,target=()=>dotRear(u)||g.units.filter(v=>v.e!==e&&lane(v.k)===lane(u.k)&&(v.k-u.k)*dir>0).sort((a,b)=>(a.k-b.k)*dir)[0],dist=()=>target()?Math.abs(target().k-u.k):e?u.k%9+1:9-u.k%9,old=u.k
+if(dotUnit(u)){if(!dotRear(u))dotAdvance(u,dist,target)}else for(let j=0;j<effectiveMove(u)+(u.i===3&&!target()?1:0)&&!u.root&&dist()>effectiveRange(u)&&!at(u.k+dir);j++){u.k+=dir;if((g.i===25||g.i>=40&&g.i%10===5)&&u.k%9===4){hurt(u,1);if(!g.units.includes(u))break}}
 if(!g.units.includes(u)){draw(label);continue}if(old!==u.k){await walk(old,u.k);rankMoved(u,Math.abs(u.k-old));draw(label)}
-if(dist()<=effectiveRange(u)&&(u.i!==6||old===u.k)){
- let v=target(),amount=effectiveAttack(u)+(Math.abs(u.k-old)>=2?((u.i===lancer?2:0)+(g.i===30&&g.round%3===0?1:0)):0)
- const distance=dist();amount=rankAttackDamage(u,v,amount,Math.abs(u.k-old),distance);if(u.i===lancer&&Math.abs(u.k-old)>=2)showAbility(u,'base');if(!e)dialogue.soldier(u.i,1)
+if(dist()<=effectiveRange(u)&&(u.i!==6||old===u.k)&&(!dotHas(u,'B07')||old===u.k)&&dotCanStrike(u,target())){
+ let v=target(),amount=effectiveAttack(u)+(Math.abs(u.k-old)>=2?((u.i===lancer&&!dotUnit(u)?2:0)+(g.i===30&&g.round%3===0?1:0)):0)
+ const distance=dist();amount=rankAttackDamage(u,v,amount,Math.abs(u.k-old),distance);if(u.i===lancer&&!dotUnit(u)&&Math.abs(u.k-old)>=2)showAbility(u,'base');if(!e)dialogue.soldier(u.i,1)
  dialogue.fx(u.i===6?2:effectiveRange(u)>1?1:0)
  await strike(u,v)
  if(v){
- const beforeHP=v.h,targetK=v.k;if(u.i===5&&v.s){if(v.e)inc('shields');v.s=0;showAbility(u,'base')}
- hurt(v,amount)
- if(v.counter&&amount)hurt(u,v.counter===true?2:v.counter)
- if(u.i===bolt||tribes[u.i]===5){let rear=at(v.k+dir);if(rear&&rear.e!==u.e&&lane(rear.k)===lane(v.k)){hurt(rear,1);showAbility(u,'base')}}
- rankAfterHit(u,v,distance,beforeHP,targetK)
+ const beforeHP=v.h,targetK=v.k;if(!dotUnit(u)&&u.i===5&&v.s){if(v.e)inc('shields');v.s=0;showAbility(u,'base')}
+ hurt(v,amount,{kind:'normal',type:dotUnit(u)?dotCards[u.i].type:'physical',source:u})
+ if(v.counter&&amount&&g.units.includes(v))hurt(u,v.counter===true?2:v.counter,{kind:'extra',type:'physical',source:v})
+ if(!dotUnit(u)&&(u.i===bolt||tribes[u.i]===5)){let rear=at(v.k+dir);if(rear&&rear.e!==u.e&&lane(rear.k)===lane(v.k)){hurt(rear,1);showAbility(u,'base')}}
+ rankAfterHit(u,v,distance,beforeHP,targetK);if(dotEnabled())dotAlliedHit(u,v)
  }else heroHit(u,amount)
  await wait(235);draw(label);if(g.hp[1-e]<=0)return result(!e)
 }
-if(u.i===4){let f=g.units.find(v=>v!==u&&v.e===e&&v.h<v.full&&lane(v.k)===lane(u.k));if(f){f.h=Math.min(f.full,f.h+2);effect('k'+f.k,'+');showAbility(u,'base');await wait(170)}}rankAfterAction(u);finishSpellAction(u);draw(label)}}
-bossTick();rankRoundEnd();g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++});if(defend(g.i)&&g.round>=8)return result(true);if(++g.round>25)return result(false);g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false);lock=false;draw()}
+if(!dotUnit(u)&&u.i===4){let f=g.units.find(v=>v!==u&&v.e===e&&v.h<v.full&&lane(v.k)===lane(u.k));if(f){f.h=Math.min(f.full,f.h+2);effect('k'+f.k,'+');showAbility(u,'base');await wait(170)}}rankAfterAction(u);finishSpellAction(u);draw(label)}}
+bossTick();rankRoundEnd();g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(!dotUnit(u)&&tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++});if(defend(g.i)&&g.round>=8)return result(true);if(++g.round>25)return result(false);g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false);lock=false;draw()}
 
 var rewardAudio=new Audio('victory.mp3')
 rewardAudio.preload='auto'
