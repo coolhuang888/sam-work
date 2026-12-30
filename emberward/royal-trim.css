@@ -566,3 +566,77 @@
  #app #arena .qualityAura :is(.auraOrbit,.auraCounter,.auraCrown),#app #arena .auraMotes>i,#app #arena .cell .unit[data-quality]::before{animation:none!important}
  #app #arena .auraMotes>i{opacity:.45}
 }
+
+/* Result dispatch: shared quota typography and a ceremonial victory layout. */
+#app .dailyAttempts strong{display:inline-flex;align-items:baseline;white-space:nowrap;flex:none;gap:.10em}
+#app .dailyAttempts strong small{display:inline;white-space:nowrap;flex:none}
+#app #box .reportQuota{display:flex;align-items:center;justify-content:center;min-width:0;padding:.24em 0;border-bottom:1px solid #aa8e5350;background:linear-gradient(90deg,transparent,#b2914511,transparent)}
+#app #box .reportQuota .dailyAttempts{margin:0;justify-content:center;align-items:center;gap:.48em;font:650 clamp(11px,min(1.4cqw,2.5cqh),21px)/1.16 var(--text);white-space:nowrap}
+#app #box .reportQuota .dailyAttempts strong{font-size:1.17em;gap:.13em}
+#app #box .reportQuota .dailyAttempts .attemptReset{display:inline;white-space:nowrap;padding-left:.6em;border-left:1px solid #c29f6466;font-size:.77em}
+#app #box .defeatReport .reportQuota{border-color:#a57b4d55;background:linear-gradient(90deg,transparent,#ae75451a,transparent)}
+#app #box .panel:has(.victoryReport){width:min(86cqw,920px);padding:clamp(9px,1.8cqh,22px) clamp(12px,2.45cqw,31px);background:radial-gradient(ellipse at 50% 0%,#4a4d2d9c,transparent 50%),linear-gradient(130deg,#263e2cf5,#0d241af8 68%,#081913fa),url(stone.webp) center/cover}
+#app #box .victoryReport{gap:clamp(5px,.9cqh,12px)}
+#app #box .victoryHeader{position:relative;isolation:isolate;display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.2em;gap:.65em;align-items:center;padding:.35em .6em .45em;border-block:1px solid #c9a35f92;background:linear-gradient(90deg,#0d2019b8,#14291cc2 28%,#373d2399 50%,#14291cc2 72%,#0d2019b8),var(--victory-scene) center 48%/cover;box-shadow:inset 0 0 .8em #0c201ab8}
+#app #box .victoryHeader::before,#app #box .victoryHeader::after{content:"";position:absolute;top:4px;bottom:4px;width:10px;pointer-events:none;background:url(finial.svg) center/contain no-repeat;opacity:.75}
+#app #box .victoryHeader::before{left:4px}#app #box .victoryHeader::after{right:4px}
+#app #box .victoryCrest{width:4.1em;height:4.1em;filter:drop-shadow(0 2px 2px #0b170d) drop-shadow(0 0 .4em #c8984180)}
+#app #box .victoryTitle{min-width:0;text-align:center}
+#app #box .victoryTitle>small{font:650 clamp(11px,min(1.48cqw,2.8cqh),22px)/1.15 var(--text);color:#eacf93;letter-spacing:.05em;text-shadow:0 1px 3px #0e1b11;overflow-wrap:anywhere}
+#app #box .victoryReport .victoryHeader h2{font:750 clamp(29px,min(5cqw,8.6cqh),64px)/1.07 var(--display);letter-spacing:.065em;color:#ffe29c;text-shadow:0 2px 1px #59401f,0 0 .4em #e9b65b65;margin:.05em 0 0}
+#app #box .victoryScore{border:0;border-block:1px solid #b99b5b9c;background:linear-gradient(90deg,transparent,#ccac6525,transparent);box-shadow:none;border-radius:0;padding:.35em .12em;white-space:nowrap}
+#app #box .victoryScore b{font:700 1.38em/1 Numeral,Georgia,serif;color:#ffe4a0;white-space:nowrap}
+#app #box .victoryScore small{font:650 .74em/1.1 var(--text);margin:.22em 0 0;color:#e7c584}
+#app #box .victoryReport .merit{gap:0;border-bottom:1px solid #b395565c;padding:.25em 0 .45em}
+#app #box .victoryReport .merit>div{border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at 50% 35%,#c3963d16,transparent 72%);padding:.18em .45em .3em;gap:.23em;font:600 clamp(11px,min(1.45cqw,2.65cqh),21px)/1.19 var(--text);color:#eddbb0;min-width:0;overflow-wrap:anywhere}
+#app #box .victoryReport .merit>div+div{border-left:1px solid #b69b6155}
+#app #box .victoryReport .merit b{font-size:clamp(23px,min(4.6cqw,7.5cqh),55px);line-height:.96;color:#99866b;text-shadow:0 2px 4px #0b1a11}
+#app #box .victoryReport .merit b.earned{color:#ffdc78;text-shadow:0 1px 2px #9c6929,0 0 .27em #d7a34c99}
+#app #box .victorySpoils{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:center;gap:1.15em;padding:.16em 0 .35em;min-width:0}
+#app #box .victorySpoils>.victoryGroup:only-child{grid-column:1/-1}
+#app #box .victorySpoils>.victoryTreasury:not(:only-child){border-left:1px solid #b6995c64;padding-left:.85em}
+#app #box .victoryGroup h3{font:650 clamp(11px,min(1.45cqw,2.65cqh),21px)/1.15 var(--display);color:#e5c68a;letter-spacing:.055em;justify-content:center;gap:.45em;margin:0 0 .4em!important}
+#app #box .victoryGroup h3::before,#app #box .victoryGroup h3::after{background:linear-gradient(90deg,transparent,#bb9855aa,transparent)}
+#app #box .victoryReport .victoryDrops{display:grid;grid-template-columns:repeat(var(--drop-count,1),minmax(0,1fr));gap:.5em;justify-content:center;align-items:start}
+#app #box .victoryReport .victoryDrops>span{width:100%;max-width:11em;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:.25em;padding:.28em .22em;text-align:center;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,color-mix(in srgb,var(--gem) 9%,#193427),transparent 82%);border-top:2px solid var(--gem);border-bottom:1px solid #b6975445}
+#app #box .victoryReport .victoryDrops .victoryCardArt{min-width:0;width:min(100%,clamp(42px,12cqh,100px));aspect-ratio:1;padding:.12em;background:var(--gem);outline:1px solid #6d5a32;outline-offset:1px;border-radius:.25em;box-shadow:0 2px 5px #0009}
+#app #box .victoryReport .victoryDrops img{width:100%;height:100%;max-width:100%;border:0;border-radius:.17em;object-fit:contain;background:#14251c;display:block}
+#app #box .victoryReport .victoryDrops>span:only-child{max-width:15em;flex-direction:row;justify-content:center;text-align:left;gap:.65em;padding:.35em .45em}
+#app #box .victoryReport .victoryDrops>span:only-child .victoryCardArt{flex:none}
+#app #box .victoryCardInfo{min-width:0;max-width:100%;display:grid;gap:.1em}
+#app #box .victoryCardInfo small{font:650 .68em/1.15 var(--text);color:var(--gem)}
+#app #box .victoryCardInfo strong{font:650 .88em/1.18 var(--display);color:#ffedc2;overflow-wrap:anywhere}
+#app #box .victoryTreasury .victoryRewards{display:grid;gap:.26em;justify-content:stretch}
+#app #box .victoryTreasury:only-child .victoryRewards{grid-template-columns:repeat(auto-fit,minmax(8em,1fr));max-width:24em;margin:auto}
+#app #box .victoryReward{display:grid;grid-template-columns:2.35em minmax(0,1fr);gap:.48em;align-items:center;text-align:left;white-space:normal;border:0;border-radius:0;border-bottom:1px solid #b69a5c46;background:linear-gradient(90deg,#263a284f,transparent);padding:.21em .45em;box-shadow:none;color:#e6ce9d}
+#app #box .victoryReward>i{width:2.35em;height:2.35em;display:grid;place-items:center;color:#ffdf8d}
+#app #box .victoryReward>i svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px #0a160d)}
+#app #box .victoryReward>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.16em .45em;min-width:0}
+#app #box .victoryReward span{font:600 .94em/1.2 var(--text);overflow-wrap:anywhere}
+#app #box .victoryReward b{font:700 1.39em/1.05 Numeral,Georgia,serif;white-space:nowrap;color:#ffe19c}
+#app #box .victoryActions{border-top:1px solid #c3a35e65;padding:.48em 0 0;display:flex;align-items:center;justify-content:center;gap:.62em;flex-wrap:nowrap}
+#app #box .victoryActions button{width:28%;min-width:0;min-height:2.25em;padding:.35em .45em;font:650 .9em/1.12 var(--display);white-space:normal}
+#app #box .victoryActions button:last-child.gold:not(:disabled){background:transparent url(plaque.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #000a);width:36%;min-height:2.75em;padding:.45em .9em}
+#app #box .victoryActions button:last-child.gold:not(:disabled)::before,#app #box .victoryActions button:last-child.gold:not(:disabled)::after{display:none!important}
+@container(max-height:460px){
+ #app #box .panel:has(.victoryReport){width:min(93cqw,780px);padding:1.15cqh 1.6cqw}
+ #app #box .victoryReport{gap:.45cqh;font-size:clamp(11px,min(1.9cqw,3cqh),16px)}
+ #app #box .victoryHeader{grid-template-columns:3.2em minmax(0,1fr) 3.25em;padding:.22em .48em .26em}
+ #app #box .victoryCrest{width:3.05em;height:3.05em}
+ #app #box .victoryReport .victoryHeader h2{font-size:clamp(22px,7.2cqh,36px)}
+ #app #box .reportQuota{padding:.18em 0}
+ #app #box .reportQuota .dailyAttempts{font-size:clamp(10px,2.6cqh,14px);gap:.36em}
+ #app #box .victoryReport .merit{padding:.12em 0 .2em}
+ #app #box .victoryReport .merit>div{padding:.12em .25em .22em;gap:.08em}
+ #app #box .victorySpoils{gap:.6em;padding:0 0 .18em}
+ #app #box .victorySpoils>.victoryTreasury:not(:only-child){padding-left:.4em}
+ #app #box .victoryReport .victoryDrops{gap:.3em}
+ #app #box .victoryReport .victoryDrops>span{padding:.17em .12em;gap:.15em}
+ #app #box .victoryReport .victoryDrops .victoryCardArt{width:min(100%,clamp(28px,9cqh,48px))}
+ #app #box .victoryGroup h3{margin-bottom:.22em!important;font-size:clamp(10px,2.6cqh,14px)}
+ #app #box .victoryReward{grid-template-columns:1.85em minmax(0,1fr);gap:.25em;padding:.12em .17em}
+ #app #box .victoryReward>i{width:1.85em;height:1.85em}
+ #app #box .victoryActions{padding:.28em 0 0;gap:.4em}
+ #app #box .victoryActions button{min-height:2em;font-size:clamp(10px,2.8cqh,15px)}
+ #app #box .victoryActions button:last-child.gold:not(:disabled){min-height:2.3em}
+}
