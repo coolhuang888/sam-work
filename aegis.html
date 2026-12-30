@@ -425,10 +425,15 @@ main [data-view=level] .artCard:lang(en) span{font-size:1.3cqw}
 main [data-view=level] .arts~p{margin:0;line-height:1.35}
 main [data-view=level] .arts~.reward{margin:0;height:4.4cqw;padding:0 2.5cqw;font-size:1.6cqw}
 
-</style>
-<main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><section>Loading…</section></main>
+/* AFK movement is available only when replaying a cleared stage 10+. */
+ #afkWalk{position:absolute;right:1%;top:8.9%;z-index:3;min-width:9.6cqw;height:3.45cqw;min-height:24px;padding:0 .9cqw;margin:.55cqw;font:bold clamp(10px,1.34cqw,19px)/1 Georgia,"Noto Serif CJK TC",serif;color:#ffe3ad;background:linear-gradient(#282e39,#121823);border-color:#b69861;box-shadow:inset 0 0 0 .18cqw #111928,inset 0 0 0 .26cqw #6c573d,0 2px 5px #0009;white-space:nowrap}
+ #afkWalk[aria-pressed=true]{color:#d9ffea;border-color:#d8e6a7;background:linear-gradient(#345e4c,#102c25);box-shadow:inset 0 0 0 .18cqw #122d25,inset 0 0 0 .26cqw #a7b986,0 0 .5cqw #91d89d66}
+ #afkWalk:hover{transform:none;filter:brightness(1.12)}
+ #afkWalk[hidden]{display:none}
+ </style>
+ <main><canvas width=1280 height=720></canvas><button id=pause hidden>Ⅱ</button><button id=afkWalk type=button aria-pressed="false" hidden>AFK: OFF</button><section>Loading…</section></main>
 <script>
-const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),ui=$('section'),pause=$('#pause'),bg=document.createElement('canvas')
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),ui=$('section'),pause=$('#pause'),afkWalk=$('#afkWalk'),bg=document.createElement('canvas')
 
 let painted='',mode='load',stage=0,p,foes,gems,fx,zones,kills,t,spawn,boss,keys={},stick,coins=0,rank=0,cleared=0,ac,muted=false,last=0,toast='',until=0
 let gear=Array(6).fill(0),stored=true
@@ -1710,7 +1715,7 @@ function jingle(){
 
 function tone(f,end,len=.1,v=.04){if(!ac||muted)return;let o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,s+len);a.gain.value=v;a.gain.exponentialRampToValueAtTime(.0001,s+len);o.connect(a).connect(output);o.start();o.stop(s+len)}
 function screen(m,html=''){if(sdk&&mode!==m){if(mode==='play')sdk.game.gameplayStop();if(m==='play')sdk.game.gameplayStart()}
-painted='';mode=m;mix();ui.setAttribute('data-view',m);ui.scrollTop=0;ui.innerHTML=html;localize();pause.hidden=m!='play';stick=null;keys={};ui.style.background=m=='home'?'linear-gradient(90deg,#100e0c15 9%,#110d0ba0 43%,#16120ffb 66%)':'';ui.style.paddingRight='';ui.classList.toggle('aegis-home',m==='home')}
+painted='';mode=m;mix();ui.setAttribute('data-view',m);ui.scrollTop=0;ui.innerHTML=html;localize();pause.hidden=m!='play';syncAFK();stick=null;keys={};ui.style.background=m=='home'?'linear-gradient(90deg,#100e0c15 9%,#110d0ba0 43%,#16120ffb 66%)':'';ui.style.paddingRight='';ui.classList.toggle('aegis-home',m==='home')}
 let persephoneUnlocked=false,testRoster=false
 const gates=[0,0,0,3,10,15,20,25,30]
 function heroLock(i){
@@ -1758,7 +1763,42 @@ function selectStage(page){
   ctx.drawImage(im,4,4,216,216)
  })
 }
-function start(){
+// Auto-walk uses the same movement input path as keyboard/touch, without changing combat.
+ function replayWalkAllowed(s=stage,wins=mapWins()){return s>=9&&!!(wins&(1<<s))}
+ function syncAFK(){
+  const active=mode==='play'&&p?.afkAllowed
+  afkWalk.hidden=!active
+  const on=!!(active&&p.afkActive)
+  afkWalk.setAttribute('aria-pressed',String(on))
+  afkWalk.textContent=on?tr('掛機：開','AFK: ON'):tr('掛機：關','AFK: OFF')
+  afkWalk.title=tr('隨機移動（仍須手動選擇升級）','Random walking (choose upgrades manually)')
+ }
+ afkWalk.onclick=()=>{
+  if(mode!=='play'||!p?.afkAllowed)return
+  p.afkActive=!p.afkActive
+  if(p.afkActive){p.afkOriginX=p.x;p.afkOriginY=p.y;p.afkHeading=Math.random()*tau;p.afkTurn=t+1.5+Math.random()*1.4}
+  syncAFK()
+ }
+ function walkInput(dx,dy){
+  if(!p.afkAllowed||!p.afkActive)return [dx,dy]
+  // Deliberate manual movement temporarily overrides auto-walk and recenters its route.
+  if(dx||dy){p.afkOriginX=p.x;p.afkOriginY=p.y;p.afkTurn=t;return [dx,dy]}
+  // Walk directly out of an active blood curse rather than disabling its damage/healing rules.
+  if(p.hex){
+   const x=p.x-p.hex.x,y=p.y-p.hex.y,d=Math.hypot(x,y)
+   if(d>1)return [x/d,y/d]
+   return [Math.cos(p.afkHeading),Math.sin(p.afkHeading)]
+  }
+  const x=p.afkOriginX-p.x,y=p.afkOriginY-p.y,r=Math.hypot(x,y)
+  if(r>440&&x*Math.cos(p.afkHeading)+y*Math.sin(p.afkHeading)<=0){
+   p.afkHeading=Math.atan2(y,x)+(Math.random()-.5)*1.4;p.afkTurn=t+1.5+Math.random()*1.4
+  }else if(t>=p.afkTurn){
+   p.afkHeading=r>330?Math.atan2(y,x)+(Math.random()-.5)*1.6:p.afkHeading+(Math.random()-.5)*Math.PI*1.5
+   p.afkTurn=t+1.5+Math.random()*1.4
+  }
+  return [Math.cos(p.afkHeading),Math.sin(p.afkHeading)]
+ }
+ function start(){
 if(stage>stageLimit()||stage<0||!checkRun())return
 scaling=encounter(stage,gearPoints())
 if(realm>=2){
@@ -1771,7 +1811,7 @@ unlock()
 partner()
 preloadParty()
 const stats=generalStats(growth[hero],hero)
-p={mobCount:0,nextJade:2,nextCharge:0,nextMobCast:1.2/mobTier().haste,hits:[],hitTime:0,stats,link:0,aid:0,ally:generalStats(growth[deputy],deputy),fury:0,ult:null,x:640,y:360,h:stats.hp,max:stats.hp,xp:0,lv:1,inv:0,face:1,s:[1,...Array(realm?10:5).fill(0)],ward:0,rush:0,cd:[0,0,0,0]}
+p={afkAllowed:replayWalkAllowed(),afkActive:false,mobCount:0,nextJade:2,nextCharge:0,nextMobCast:1.2/mobTier().haste,hits:[],hitTime:0,stats,link:0,aid:0,ally:generalStats(growth[deputy],deputy),fury:0,ult:null,x:640,y:360,h:stats.hp,max:stats.hp,xp:0,lv:1,inv:0,face:1,s:[1,...Array(realm?10:5).fill(0)],ward:0,rush:0,cd:[0,0,0,0]}
 foes=[];zones=[];gems=[];fx=[];kills=t=spawn=0;boss=null;scatterJade(12);screen('play');until=0;if(cleared||highestRealm||stage)say(tr('拾百晶升級　◆　命中蓄力，擊殺加速','100 aether shards to upgrade · Hits charge, kills boost'));eventSound('deploy')
 for(let i=0;i<16;i++)enemy(tier()&&i%4===0?5+tier():i%5===0?3:i%3===0?2:1,640+Math.cos(i*tau/16)*270,360+Math.sin(i*tau/16)*245)
 }
@@ -1946,7 +1986,7 @@ if(p.regenClock>=1){
  recoverHP(p.stats.regen)
  if(Math.ceil(p.h)>before)combatNotice(p,'+'+(Math.ceil(p.h)-before),'#6bff9c')
 }
-let dx=stick?stick.dx:(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dy=stick?stick.dy:(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),v=dt*p.stats.move*(220+22*p.s[3])/(Math.hypot(dx,dy)||1)
+let dx=stick?stick.dx:(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dy=stick?stick.dy:(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);[dx,dy]=walkInput(dx,dy);let v=dt*p.stats.move*(220+22*p.s[3])/(Math.hypot(dx,dy)||1)
 if(p.rush>t)v*=1.8
 v*=p.stop>t?0:p.glue>t?.34:p.chill>t?.52:1
 p.vx=dx*v/dt||0;p.vy=dy*v/dt||0
