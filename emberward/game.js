@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),app=$('app'),music=$('bg'),range=n=>Array.from({length:n},(_,i)=>i),key='emberward.alpha1'
 const freshProfile=()=>({zh:false,on:true,voice:true,stars:[],gold:0,deck:range(12).map(i=>i===7||i===11?0:3)})
-const testHost=typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)
+const testHost=typeof location!=='undefined'&&(['localhost','127.0.0.1'].includes(location.hostname)||(location.hostname==='coolhuang888.github.io'&&location.pathname.startsWith('/sam-work/emberward/')))
 let p=freshProfile(),g,select=-1,lock=false,ac,fast=false
 try{Object.assign(p,JSON.parse(localStorage.getItem(key)))}catch{}
 const testActive=()=>testHost&&p.testMode===true
