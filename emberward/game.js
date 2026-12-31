@@ -596,3 +596,34 @@ window.syncAudio=silent=>{
  if(silent){music.pause();ac?.suspend().catch(()=>{})}
  else if(ac&&p.on&&!$("prologue"))play()
 }
+
+// Fit the actual rendered text after fonts/viewport changes, not a character-count guess.
+// The fixed game board remains stable and all effect text stays accessible.
+function fitReadoutText(){
+ const hint=$('hint');if(!hint)return
+ for(const copy of hint.querySelectorAll('.spellEffectCopy')){
+  copy.style.removeProperty('font-size')
+  let base=parseFloat(getComputedStyle(copy).fontSize)||12
+  const min=Math.min(base,Math.max(7.5,Math.min(11,base*.70)))
+  let size=base
+  while(copy.scrollHeight>copy.clientHeight+1&&size>min){
+   size=Math.max(min,size-.5);copy.style.fontSize=size+'px'
+  }
+  const scroll=copy.scrollHeight>copy.clientHeight+1
+  copy.classList.toggle('readoutScrollable',scroll)
+  if(scroll){copy.tabIndex=0;copy.setAttribute('aria-label',t('Scroll to read full effect','捲動查看完整效果'))}
+  else{copy.removeAttribute('tabindex');copy.removeAttribute('aria-label')}
+ }
+}
+let fittedHint=null,readoutFrame=0
+const scheduleReadoutFit=()=>{if(!readoutFrame)readoutFrame=requestAnimationFrame(()=>{readoutFrame=0;fitReadoutText()})}
+const readoutResize=new ResizeObserver(scheduleReadoutFit)
+const readoutChanges=new MutationObserver(scheduleReadoutFit)
+new MutationObserver(()=>{
+ const hint=$('hint')
+ if(hint===fittedHint)return
+ readoutResize.disconnect();readoutChanges.disconnect();fittedHint=hint
+ if(hint){readoutResize.observe(hint);readoutChanges.observe(hint,{childList:true});scheduleReadoutFit()}
+}).observe(app,{childList:true})
+document.fonts?.ready.then(scheduleReadoutFit)
+window.addEventListener('resize',scheduleReadoutFit,{passive:true})

@@ -934,3 +934,49 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .prizeArt{position:relative}
 #app .prizeArt .prizeLineage{top:.18em;right:.18em;width:clamp(15px,18%,44px)}
 #app .portraitLineage .lineage,#app .prizeLineage .lineage{display:block;position:static;margin:0;width:100%;height:100%;max-width:none;max-height:none}
+
+/* V155: reserve breathing room inside the gilded information plaque;
+   actual text fitting additionally protects browser zoom and fallback fonts. */
+#arena .zone{height:51%}
+#arena .hint{height:9%;padding:.35cqh 1.6cqw}
+#arena .tacticalReadout.spellReadout,#arena .tacticalReadout.commanderReadout{width:96cqw;max-width:100%;padding:.5cqh 1.65cqw;align-items:stretch}
+#arena .tacticalReadout.spellReadout{grid-template-columns:minmax(0,1.15fr) minmax(0,5.8fr)}
+#arena .tacticalReadout.commanderReadout{grid-template-columns:minmax(0,1.4fr) minmax(0,1.0fr) minmax(0,4.9fr)}
+#arena .spellReadoutEffect{min-height:0;justify-content:flex-start;gap:.5cqw;padding:.15cqh .6cqw;overflow:hidden}
+#arena .spellReadoutEffect .readoutSeal{width:clamp(18px,min(2.9cqw,4.8cqh),50px)}
+#arena .spellEffectCopy{flex:1 1 0;min-width:0;min-height:0;max-height:100%;padding:.06em 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding:.15em;line-height:1.23;font-size:clamp(9px,min(1.14cqw,2.08cqh),20px);font-weight:550;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#arena .spellEffectCopy.longCopy{font-size:clamp(9px,min(1.07cqw,1.95cqh),18px)}
+#arena .spellEffectCopy.readoutScrollable{scrollbar-width:thin;touch-action:pan-y;scrollbar-color:#b6a065 transparent}
+#arena .spellEffectCopy small{color:#e4c4ff;font-size:.83em;font-weight:700;line-height:inherit;margin-right:.42em;vertical-align:baseline}
+#arena .spellEffectCopy strong{font:inherit;line-height:inherit;word-break:normal}
+#arena .spellReadoutIdentity .readoutText{max-width:100%;min-height:0}
+#arena .spellReadoutIdentity .readoutText strong{font-size:clamp(10px,min(1.16cqw,2.15cqh),20px)}
+#arena .commanderReadout .readoutMetric .readoutText{min-width:0;max-width:100%}
+#arena .commanderReadout .readoutMetric strong,#arena .commanderReadout .readoutMetric small{white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+#arena .commanderReadout .readoutMetric strong{font-size:clamp(10px,min(1.2cqw,2.2cqh),20px)}
+/* Long names and dossier effects grow their rows, not the neighboring column. */
+#app :is(.cardFacts,.skillEntry,.skillEntryIdentity,.spellForgeNotes article,.runeDetail){min-width:0;min-height:0}
+#app #box .skillEntryEffect,#app .spellForgeNotes p,#app .runeDetail p,#app .bondReferenceCard p{max-width:100%;overflow-wrap:anywhere;word-break:normal;white-space:normal;line-height:1.35}
+#app #box .skillEntry,#app #box .spellRankList button.spellRankChoice{height:auto;min-height:0;align-items:center}
+#app #box .skillEntryIdentity strong{overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+#app #arena .card.unitCard>.cardName,#app #arena .card:not(.unitCard)>.cardName{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:clamp(7px,min(1.13cqw,1.95cqh),22px);line-height:1.12}
+#app .workbench .folio strong{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.15}
+#app .summon .prizeCard strong{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+@container(max-height:460px){
+ #arena .tacticalReadout.spellReadout,#arena .tacticalReadout.commanderReadout{padding:.35cqh 1.4cqw}
+ #arena .spellReadoutEffect{gap:.35cqw;padding-inline:.4cqw}
+ #arena .spellEffectCopy{font-size:clamp(8px,min(1.34cqw,2.1cqh),11px);line-height:1.18}
+ #arena .spellEffectCopy.longCopy{font-size:clamp(7.5px,min(1.24cqw,1.97cqh),10px)}
+ #arena .spellReadoutIdentity .readoutText strong,#arena .commanderReadout .readoutMetric strong{font-size:clamp(8px,min(1.32cqw,2.05cqh),12px)}
+ #arena .commanderReadout .readoutMetric small{font-size:clamp(7px,1.6cqh,10px);letter-spacing:0}
+}
+
+/* CJK glyph bounds are taller than Latin ascenders. Give actual text a
+   full line box, and let art absorb any extra line rather than clip a name. */
+#app #arena .card:not(.unitCard){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:center}
+#app #arena .card:not(.unitCard)>img{height:0!important;min-height:0;flex:1 1 0;width:100%;object-fit:cover;margin:0}
+#app #arena .card>.cardName{flex:0 0 auto;line-height:1.48!important;padding:.03em .08em;overflow:visible!important}
+#app #arena .card:not(.unitCard)>div:last-child{flex:0 0 auto;line-height:1.45;padding-bottom:.15em}
+#app #box .cardFacts h2{line-height:1.36!important}
+#app #box .skillEntryEffect,#app #box .skillEntryIdentity strong{line-height:1.46!important}
+#app .workbench .folio strong,#app .summon .prizeCard strong{line-height:1.38!important}
