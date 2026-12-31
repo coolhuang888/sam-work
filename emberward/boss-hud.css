@@ -1,0 +1,38 @@
+/* V156: isolated battle-only additions; V155 card typography is untouched. */
+#app #arena .top .battleRoundPlaque{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.04em;padding:0 12%;line-height:1.08;white-space:normal;text-align:center}
+#arena .battleRoundPlaque>strong{font-size:.93em;line-height:1.15;overflow-wrap:anywhere;color:#fff1c5}
+#arena .battleRoundCount{font-style:normal;font-size:.82em;line-height:1.15;color:#ffe3a1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#arena .battleRoundCount small{font-size:.89em;font-weight:600}
+#arena .battleRoundCount.warning,#arena .battleRoundCount.critical{color:#ff9281;text-shadow:0 1px 3px #310b05}
+#arena .battleRoundCount.critical{color:#ffc1b0;background:#601e19;border:1px solid #dc8a59;border-radius:.25em;padding:.08em .35em;animation:roundUrgent 1.15s ease-in-out infinite alternate}
+@keyframes roundUrgent{from{background:#601e19}to{background:#a73427}}
+#app #arena .bossPortrait{z-index:2}
+#app #arena .bossSkillButton{display:block;position:relative;width:100%;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;transform:translateY(-.2em);cursor:pointer}
+#app #arena .bossSkillButton::before,#app #arena .bossSkillButton::after{content:none}
+#app #arena .bossSkillButton .bossAvatar{box-shadow:0 0 0 .1em #23170b,0 0 0 .23em #c99649,0 .3em .4em #000a}
+#app #arena .bossSkillButton::after{content:"";position:absolute;inset:-.14em;border:1px solid #fff1ad;border-radius:50%;box-shadow:0 0 .6em .1em #e9b94f;opacity:.65;pointer-events:none;animation:bossAura 2.6s ease-in-out infinite alternate}
+@keyframes bossAura{from{opacity:.45}to{opacity:1}}
+#app #arena .bossSkillButton:focus-visible{outline:2px solid #fff0ae;outline-offset:4px}
+#app #arena .bossSkillTag{position:absolute;left:50%;bottom:-1.8em;transform:translateX(-50%);font:700 clamp(9px,min(1.15cqw,2.25cqh),18px)/1.18 var(--text);white-space:nowrap;background:#14291f;color:#ffe3a0;border:1px solid #c3a15b;padding:.25em .48em;border-radius:.22em;pointer-events:none;z-index:2;text-shadow:0 1px 2px #000}
+#app #arena .bossSkillTag.immune{background:#54251a;color:#ffda96;border-color:#ffd58b}
+#box .panel:has(.bossDossier){width:min(77cqw,760px);max-height:92cqh;overflow:auto;box-sizing:border-box;padding:clamp(10px,2.5cqh,24px);background:radial-gradient(ellipse at top,#3d4931,#132921 66%,#0c1a14);border:1px solid #e8c67c;box-shadow:0 0 0 3px #302719,0 0 0 5px #9f804d,0 12px 32px #000b}
+#box .bossDossier{display:grid;gap:clamp(5px,1.3cqh,14px);color:#f0e2c5;text-align:left;font:500 clamp(11px,min(1.7cqw,3cqh),18px)/1.4 var(--text)}
+#box .bossDossier header{display:grid;grid-template-columns:clamp(46px,13cqh,105px) minmax(0,1fr) auto;align-items:center;gap:.75em;border-bottom:1px solid #a88a4c;padding-bottom:.55em}
+#box .bossDossier .bossAvatar{border:2px solid #d7ad5d}
+#box .bossDossier header small{color:#c9b58b;font-size:.78em}
+#box .bossDossier h2{font:700 1.45em/1.16 var(--display);color:#f9dc91;margin:.12em 0;overflow-wrap:anywhere}
+#box .bossDossier header strong{color:#ffe4a0;font-size:1em;overflow-wrap:anywhere}
+#box .bossDossier button{font-size:.85em;padding:.45em .7em;white-space:nowrap}
+#box .bossLiveState{font-weight:700;color:#cbebaf;border:1px solid #899860;background:#263d2a;padding:.45em .7em;overflow-wrap:anywhere}
+#box .bossLiveState.immune{color:#ffdab0;border-color:#d89962;background:#4a241d}
+#box .bossDossier dl{display:grid;gap:.5em;margin:0}
+#box .bossDossier dl>div{display:grid;grid-template-columns:minmax(5em,22%) minmax(0,1fr);gap:.65em;align-items:start;padding:.35em 0;border-bottom:1px solid #ae905444}
+#box .bossDossier dt{font-weight:700;color:#e8c47e;overflow-wrap:anywhere}
+#box .bossDossier dd{margin:0;overflow-wrap:anywhere}
+#box .defeatCause{display:grid;gap:.12em;border-block:1px solid #ab775d;background:linear-gradient(90deg,#572d2355,#562a23a0,#572d2355);text-align:center;color:#f4d4b6;padding:.35em .6em;font:500 clamp(11px,min(1.55cqw,2.65cqh),17px)/1.25 var(--text)}
+#box .defeatCause strong{color:#ffb094;font-size:1.12em}
+#box .defeatCause p{margin:0;overflow-wrap:anywhere}
+#box .defeatCause small{color:#e7ce95;font-size:.87em}
+@container(max-height:480px){#box .bossDossier dl>div{padding:.2em 0}#box .bossDossier{gap:.35em}#box .bossDossier header{padding-bottom:.25em}#box .defeatCause{padding:.25em .45em}}
+@media(prefers-reduced-motion:reduce){#app #arena .bossSkillButton::after,#arena .battleRoundCount.critical{animation:none}}
+.ember-lite #app #arena .bossSkillButton::after,.ember-lite #arena .battleRoundCount.critical{animation:none}

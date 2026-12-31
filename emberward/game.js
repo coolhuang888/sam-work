@@ -428,7 +428,26 @@ function refreshTiles(){
   cell.dataset.pose=stamp
  }
 }
-function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):typeof enemy108==='function'?enemy108(g.i):legacyCardImg(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
+function portrait(e){
+ const boss=e&&isBoss(g.i)
+ return '<div id="hero'+e+'" class="portrait'+(boss?' bossPortrait':'')+'">'+(boss?'<button type="button" class="bossSkillButton" onclick="openBossSkills()" aria-label="'+t('View boss skills','查看頭目技能')+'">'+bossFace(chap(g.i))+'</button><small class="bossSkillTag" aria-hidden="true">'+bossTag()+'</small>':e?(typeof enemy108==='function'?enemy108(g.i):legacyCardImg(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'
+}
+function bossTag(){return bossImmunity()?t('IMMUNE','免疫中'):t('Boss skill','頭目技能')}
+function bossSkillPanel(){
+ const rule=bossRules[chap(g.i)],immune=bossImmunity()
+ return '<section class="bossDossier" role="dialog" aria-modal="true" aria-labelledby="bossDossierTitle"><header>'+bossFace(chap(g.i))+'<div><small>'+t('Boss abilities','頭目技能')+'</small><h2 id="bossDossierTitle">'+tr(bosses[chap(g.i)])+'</h2><strong>'+tr(rule[0])+'</strong></div>'+btn(t('Close','關閉'),'closeBossSkills()','roundel')+'</header><div class="bossLiveState'+(immune?' immune':'')+'" role="status">'+bossStateText()+'</div><dl>'+[[t('Effect','效果'),tr(rule[1])],[t('Trigger','觸發條件'),tr(rule[2])],[t('Counter / immunity','解除免疫／應對'),tr(rule[3])]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></section>'
+}
+function openBossSkills(){
+ if(!g||!isBoss(g.i)||g.finished||$('box'))return
+ modal(bossSkillPanel());$('arena').inert=true
+ $('box').querySelector('button').focus({preventScroll:true})
+}
+function closeBossSkills(){const arena=$('arena');if(arena)arena.inert=false;closeBox();arena?.querySelector('.bossSkillButton')?.focus({preventScroll:true})}
+function roundInfo(){const limit=defend(g.i)?8:25,remaining=Math.max(0,limit-g.round);return {limit,remaining,level:!defend(g.i)&&remaining<=3?' critical':!defend(g.i)&&remaining<=10?' warning':''}}
+function roundMarkup(){
+ const {limit,remaining,level}=roundInfo()
+ return '<span class="battleRoundPlaque"><strong>'+tr(stages[g.i])+'</strong><em class="battleRoundCount'+level+'">'+t('Round ','回合 ')+Math.min(g.round,limit)+' / '+limit+'<small>'+t(' · Remaining ',' · 剩餘 ')+remaining+t('',' 回合')+(defend(g.i)?t(' · Defend',' · 防守'):'')+'</small></em></span>'
+}
 function commanderSkillControl(){
  const remaining=commandRemaining(),inactive=lock||!commandCanCast()||g.discard
  const status=remaining?t('Cooldown · '+remaining+' R','冷卻 · '+remaining+' 回合'):g.mana<commanderMana?t('Not enough mana','法力不足'):select===-2?t('Select target','選擇目標'):lock?t('Turn in progress','回合中'):g.discard?t('Discard a card','請選擇棄牌'):t('✦ Ready','✦ 技能就緒')
@@ -436,7 +455,7 @@ function commanderSkillControl(){
  return '<button type="button" class="commanderSkill'+(select===-2?' selected':'')+state+'" style="--commander-accent:'+commanderTones[g.hero]+'" aria-pressed="'+(select===-2)+'" onclick="choose(-2)" '+(inactive?'disabled':'')+'><div class="commanderSkillTop"><div class="commanderSeal skillSeal">'+commanderIcon(g.hero)+'</div><div class="commanderSkillLabel"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+(commandLevel(g.hero)?' · Lv.'+commandLevel(g.hero):'')+'</strong></div><span class="commanderCost"><i aria-hidden="true">◆</i><b>'+commanderMana+'</b><small>'+t('Mana','法力')+'</small></span></div><div class="commanderEffect"><small>'+t('Effect','效果')+'</small><p>'+commandDescription(g.hero)+'</p></div><div class="commanderStatus">'+status+'</div></button>'
 }
 function draw(note=''){const scroll=$('handRail')?.scrollLeft||0;let hint=note||(g.swapFirst&&g.hand[select]===124?t('Choose the second ally','請選擇第二名友軍'):g.discard?t('Select a card to discard','選一張手牌丟棄'):select>=0?cardHint(g.hand[select],null,handRank(select)):select===-2?commandHint():intel())
-const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+(typeof autoBattleControl==='function'?autoBattleControl():'')+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map(handCardMarkup).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
+const topHTML=roundMarkup()+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+(typeof autoBattleControl==='function'?autoBattleControl():'')+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map(handCardMarkup).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
 const arena=$('arena')
 if(arena && arena.battleState===g && arena.parentNode===app){
  if(arena.lastTop!==topHTML){arena.querySelector('.top').innerHTML=topHTML;arena.lastTop=topHTML}
@@ -459,9 +478,11 @@ if(arena && arena.battleState===g && arena.parentNode===app){
   const hp=$('hero'+side).querySelector('b'),label='♥ '+g.hp[side]
   if(hp.textContent!==label)hp.textContent=label
  }
+ const tag=arena.querySelector('.bossSkillTag');if(tag){const text=bossTag();if(tag.textContent!==text)tag.textContent=text;tag.classList.toggle('immune',bossImmunity())}
+ const live=$('box')?.querySelector?.('.bossLiveState');if(live){live.textContent=bossStateText();live.classList.toggle('immune',bossImmunity())}
 }else{
  app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+(typeof battleSceneArt==='function'?battleSceneArt(g.i):sceneArt(g.i))+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
- const mounted=$('arena');if(mounted)mounted.battleState=g
+ const mounted=$('arena');if(mounted){mounted.battleState=g;mounted.querySelector('.bossSkillTag')?.classList.toggle('immune',bossImmunity())}
 };if($('handRail')&&$('handRail').scrollLeft!==scroll)$('handRail').scrollLeft=scroll;if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
 function hurt(u,n,ctx={kind:'extra',type:'magic'}){
  if(!g.units.includes(u)||!Number.isFinite(n)||n<=0)return;
@@ -488,9 +509,9 @@ async function tile(k){if((g.auto&&!g.autoBusy)||lock)return;let u=at(k);if(!leg
  g.mana-=i===-2?commanderMana:dotEnabled()?v31Spend(i):stats[i][0]
  if(troop(i)){add(i,k,0,q);dialogue.soldier(i,0)}else useMagic(i,k,u,q,0,first)
 select=-1;draw();effect('k'+k,'✦')}
-function result(win){
+function result(win,reason='hero'){
  const checks=[win,win&&g.hp[0]>=12,win&&goal(g.i)[1](g.report)],stars=checks.filter(Boolean).length
- if(g.finished)return;g.finished=true;g.auto=false;if(typeof cleanupBattleFX==='function')cleanupBattleFX()
+ if(g.finished)return;g.finished=true;g.defeatReason=win?null:reason;g.auto=false;if($('arena'))$('arena').inert=false;if(typeof cleanupBattleFX==='function')cleanupBattleFX()
  if(win&&!g.test&&!recordStageClear(g.i)){
   lock=false;dialogue.stop()
   return modal('<section class="quickReward" aria-label="'+t('Daily clear limit','每日通關上限')+'"><header><h2>'+t('Daily clears complete','今日通關次數已滿')+'</h2><p>'+t('This stage already has three successful clears today. No additional rewards or progress were recorded.','本關今日已成功通關三次，本場不再發放獎勵或增加進度。')+'</p></header>'+attemptBadge(g.i,true)+'<footer>'+btn(t('Campaign','返回戰役'),'map('+g.i+')','gold')+'</footer></section>')
@@ -538,11 +559,16 @@ function starRows(checks){
 function starGuide(){
  modal('<h2>'+t('Campaign stars','戰役星數')+'</h2>'+starRows()+'<p>'+t('Each goal awards one star on victory. Your best total per stage is saved.','勝利時每達成一項得一星，每關保留最高星數。')+'</p>'+btn(t('Close','關閉'),'closeBox()','gold'))
 }
+function defeatCause(){
+ const reason=g.defeatReason||'hero'
+ const cause=reason==='timeout'?[t('Round limit reached','回合超時'),t('25 rounds have ended without defeating the enemy hero.','25 回合已結束，尚未擊敗敵方英雄。')]:reason==='fatigue'?[t('Fatal fatigue damage','疲勞傷害致敗'),t('The deck was empty and fatigue damage reduced your hero HP to zero.','牌庫耗盡，疲勞傷害使我方英雄生命歸零。')]:[t('Hero defeated','英雄生命歸零'),t('Your hero has no remaining HP.','我方英雄生命已歸零。')]
+ return '<div class="defeatCause" data-reason="'+reason+'"><strong>'+cause[0]+'</strong><p>'+cause[1]+'</p><small>'+t('Daily clears not consumed','本場不扣每日通關次數')+'</small></div>'
+}
 function defeatPanel(){
  const ids=roster.filter(i=>p.deck[i]>0&&grade(i)>=0&&grade(i)<5).sort((a,b)=>grade(a)-grade(b)||stats[a][0]-stats[b][0])
  const rows=ids.map(i=>{const q=grade(i),n=p.copies[i][q]||0;return '<li class="defeatUnit '+rankClass(i)+'"><div class="defeatPortrait">'+img(i)+'</div><div class="defeatUnitName"><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+' → '+tr(ranks[q+1])+'</small></div><div class="defeatLevel"><small>'+t('Copies','持有素材')+'</small><b>'+n+' / 10</b></div></li>'}).join('')
  const list=ids.length?'<div class="defeatMaterials"><span>'+t('Fuse identical cards to unlock higher ranks and skills.','合成同名同品質卡牌，解鎖更高品質及技能。')+'</span></div><ul class="defeatRoster">'+rows+'</ul>':'<p class="defeatEmpty">'+t('Try a different deck or summon more cards.','嘗試調整牌組或召喚更多卡牌。')+'</p>'
- return '<section class="defeatReport" aria-label="'+t('Defeat report','戰敗戰報')+'"><header class="defeatHeader"><div class="defeatCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 52 13V34Q50 47 32 58 14 47 12 34V13Z" fill="#4b2320" stroke="#d9b479" stroke-width="2"/><path d="m33 8-7 18 10 5-9 12 5 15" fill="none" stroke="#d1a773" stroke-width="2.2"/><path d="m15 20 8 9m18-6 8-9M19 42l7-6m13 7 8-6" stroke="#906b49" fill="none" stroke-width="1.7"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Defeat','戰敗')+'</h2>'+'</div><div class="defeatSeal"><small>'+t('Round','回合')+'</small><b>'+Math.min(25,g.round)+'</b></div></header>'+(g.test?'':reportQuota(g.i))+(g.test?'<p class="defeatPractice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':'')+'<div class="defeatHeading"><h3>'+t('Fusion recommendations','合成建議')+'</h3><span>'+ids.length+' '+t(ids.length===1?'card':'cards','種卡牌')+'</span></div>'+list+'<footer class="defeatActions">'+btn(t('Forge','鍛造'),'forge()','defeatForge')+battleActions(false)+'</footer></section>'
+ return '<section class="defeatReport" aria-label="'+t('Defeat report','戰敗戰報')+'"><header class="defeatHeader"><div class="defeatCrest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 52 13V34Q50 47 32 58 14 47 12 34V13Z" fill="#4b2320" stroke="#d9b479" stroke-width="2"/><path d="m33 8-7 18 10 5-9 12 5 15" fill="none" stroke="#d1a773" stroke-width="2.2"/><path d="m15 20 8 9m18-6 8-9M19 42l7-6m13 7 8-6" stroke="#906b49" fill="none" stroke-width="1.7"/></svg></div><div><small>'+t('Stage ','關卡 ')+String(g.i+1).padStart(2,'0')+' · '+tr(stages[g.i])+'</small><h2>'+t('Defeat','戰敗')+'</h2>'+'</div><div class="defeatSeal"><small>'+t('Round','回合')+'</small><b>'+Math.min(25,g.round)+'</b></div></header>'+(g.test?'':reportQuota(g.i))+defeatCause()+(g.test?'<p class="defeatPractice">'+t('Practice · No rewards','練習戰 · 無獎勵')+'</p>':'')+'<div class="defeatHeading"><h3>'+t('Fusion recommendations','合成建議')+'</h3><span>'+ids.length+' '+t(ids.length===1?'card':'cards','種卡牌')+'</span></div>'+list+'<footer class="defeatActions">'+btn(t('Forge','鍛造'),'forge()','defeatForge')+battleActions(false)+'</footer></section>'
 }
 // The results screen is read-only; all upgrades stay in the Forge.
 function strengthen(){modal(defeatPanel())}
@@ -580,7 +606,7 @@ if(!u.dotNoAttack&&dist()<=effectiveRange(u)&&(u.i!==6||dotUnit(u)||old===u.k)&&
  await wait(235);draw(label);if(g.hp[1-e]<=0)return result(!e)
 }
 if(!dotUnit(u)&&u.i===4){let f=g.units.find(v=>v!==u&&v.e===e&&v.h<v.full&&lane(v.k)===lane(u.k));if(f){f.h=Math.min(f.full,f.h+2);effect('k'+f.k,'+');showAbility(u,'base');await wait(170)}}rankAfterAction(u);finishSpellAction(u);draw(label)}}
-bossTick();rankRoundEnd();if(g.v31Embers)g.v31Embers=g.v31Embers.filter(x=>x.until>g.round);if(g.v31Discount)g.v31Discount.forEach(d=>delete d[g.round]);g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(!dotUnit(u)&&tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++});if(defend(g.i)&&g.round>=8)return result(true);if(++g.round>25)return result(false);g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false);lock=false;draw()}
+bossTick();rankRoundEnd();if(g.v31Embers)g.v31Embers=g.v31Embers.filter(x=>x.until>g.round);if(g.v31Discount)g.v31Discount.forEach(d=>delete d[g.round]);g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(!dotUnit(u)&&tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++});if(defend(g.i)&&g.round>=8)return result(true);if(g.round>=25)return result(false,'timeout');g.round++;g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false,'fatigue');lock=false;draw()}
 
 var rewardAudio=new Audio('victory.mp3')
 rewardAudio.preload='auto'

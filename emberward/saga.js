@@ -48,7 +48,20 @@ const commandCanCast=()=>!!g&&!g.finished&&!g.power&&!commandRemaining()&&g.mana
 const commandTerms=()=>t('Mana '+commanderMana+' · CD '+commanderCooldown+' rounds','法力 '+commanderMana+' · 冷卻 '+commanderCooldown+' 回合')
 const campaign=split('Borderlands/邊境|Belfry/鐘樓|Mistvale/霧墓|Citadel/王都|Dragon Roost/龍巢|Rift/裂谷|Iron Peak/鐵峰|Icefield/冰原|Sky Gate/天門|Crownfall/熔冠深淵')
 const bosses=split('Orc Warlord/獸人督軍|Bell Golem/鐘樓魔像|Grave Lord/亡靈領主|Ash King/灰燼之王|Broodmother/焰翼龍母|Blood Duke/血契公爵|Rune Titan/符文泰坦|Frost Queen/霜鏡女王|Fallen Seraph/墮落熾天使|Crownsmith/鑄冠者')
-const lore=split('Front orc gains 2 shield on even rounds/偶數輪敵前排加 2 盾|Every third round: cannon fire hits a lane for 3/每三回合砲擊一路 3 傷|Below 15 HP: flank reinforcements/低於 15 血兩翼增援|24 HP: armor · 12 HP: lane fire/24 血加盾，12 血啟動火焰|Even rounds: adjacent allies take 2/偶數輪相鄰友軍受 2 傷|Every third round: sacrifice to heal 3/每三輪獻祭回血 3|Odd: physical resist · even: spell resist/奇數輪物防，偶數輪魔防|Destroy ice crystals to thaw allies/擊破冰晶解凍友軍|Kill both healers together or they return/同輪擊殺兩名醫士，否則復生|Hit all 3 lanes to break immunity/三路各命中一次解除無敵')
+// Boss copy matches the existing encounter rules; skill values are unchanged.
+const bossRules=[
+ ['Iron Front/鐵壁前鋒','The frontmost enemy gains 2 shield./最前方敵兵獲得 2 點護盾。','Even rounds, before enemy movement; requires an enemy unit./偶數回合敵軍行動前，場上須有敵兵。','No immunity. Break the shield with attacks./無免疫，攻擊可擊破護盾。'],
+ ['Bell Tower Barrage/鐘樓砲擊','Deals 3 damage to every unit on the targeted lane, including enemies./對指定一路所有士兵造成 3 傷害，包含敵兵。','At the end of every third round; rotates through lanes 1–3./每三回合結束時，依序砲擊第 1 至 3 路。','No immunity. Avoid the targeted lane./無免疫，避開砲擊路線。'],
+ ['Grave Reinforcements/亡靈增援','Summons a lancer in each flank if its reinforcement tile is free./兩翼指定空格各增援一名槍兵。','After a hit reduces boss HP below 15; once per battle./頭目被命中後生命低於 15，整場一次。','No immunity. Clear reinforcements and keep attacking./無免疫，清除增援並繼續攻擊。'],
+ ['Ashen Armor & Fire/灰燼甲火','At 24 HP, enemies gain 2 shield once. At 12 HP, lane fire begins next round and deals 3 damage to every unit on its rotating lane./生命降至 24 時敵軍獲得 2 盾一次；降至 12 時下回合開始輪流焚燒一路，所有士兵受 3 傷。','Triggered by hits at the HP thresholds; lane fire resolves at round end./被命中達到生命門檻時觸發；火焰在回合結束結算。','No immunity. Break shields and avoid the burning lane./無免疫，破盾並避開灼燒路線。'],
+ ['Scorching Formation/灼翼連陣','Player units orthogonally adjacent to another ally take 2 damage./與其他友軍上下左右相鄰的我方士兵各受 2 傷。','At the end of even rounds./偶數回合結束時。','No immunity. Leave space between allies./無免疫，分散佈陣。'],
+ ['Blood Offering/血契祭禮','Deals 999 damage to the first enemy unit and heals the boss by 3, up to its maximum HP./對首名敵兵造成 999 傷害，頭目回復 3 生命，不超過上限。','At the end of every third round, if an enemy unit exists./每三回合結束時，場上須有敵兵。','No immunity. Clear enemy units before the ritual./無免疫，儀式前清除敵兵。'],
+ ['Rune Resistance/符文抗性','Odd rounds: hits on the boss lose 2 damage (minimum 1). Even rounds: damage to enemy units while a player card is selected loses 2 (minimum 0)./奇數回合頭目受擊傷害減 2（最低 1）；偶數回合我方選牌期間對敵兵造成的傷害減 2（最低 0）。','Alternates each round./每回合交替生效。','No full boss immunity. Attack on even rounds for full boss damage./頭目並非完全免疫，偶數回合攻擊頭目可造成完整傷害。'],
+ ['Icebound Prison/霜鏡冰牢','Creates a 2 HP ice crystal and freezes the first allied unit; destroying a crystal thaws all allies./生成 2 生命冰晶並凍結首名我方士兵；擊破冰晶可解凍所有友軍。','Every third round at round end, if allies exist, no crystal exists and a crystal tile is free./每三回合結束時，須有我方士兵、無冰晶且指定格為空。','No boss immunity. Destroy the ice crystal to unfreeze allies./頭目無免疫，擊破冰晶解除凍結。'],
+ ['Seraphic Sanctuary/熾天庇護','The boss is immune while any marked healer survives. At round end missing healers return on free flank tiles if one survives./任一專屬醫士存活時頭目免疫；回合結束若仍有一名存活，缺少的醫士會在兩翼指定空格復生。','Two healers start in the outer lanes; immunity persists while either survives./開場兩翼各一名醫士，任一存活即維持免疫。','Defeat both marked healers before the same round ends; then hit the boss./同一回合結束前擊殺兩名專屬醫士，即可解除免疫並攻擊頭目。'],
+ ['Threefold Rune Seal/三路符文封印','All boss damage is blocked while any rune remains, including the hit that breaks the last rune./任一符文尚存時所有頭目傷害均無效，包含解除最後符文的命中。','Three lane runes are active at battle start; a hit on the boss from a lane clears its rune./開場三路符文生效，各路命中頭目一次即可消除該路符文。','Hit the boss from all three lanes once; subsequent hits deal damage./三路各命中頭目一次，後續命中才會造成傷害。']
+]
+const lore=split('Even rounds: front enemy gains 2 shield/偶數輪敵前排加 2 盾|Every third round: rotating lane takes 3 damage/每三回合輪流砲擊一路 3 傷|Below 15 HP: flank reinforcements once/低於 15 血兩翼增援一次|24 HP: 2 shield · 12 HP: lane fire next round/24 血加 2 盾，12 血下輪啟動火焰|Even rounds: adjacent player allies take 2/偶數輪相鄰我方士兵受 2 傷|Every third round: 999 damage to enemy unit, heal 3/每三輪對敵兵造成 999 傷，頭目回血 3|Odd: boss hit −2 · even: selected-card damage to enemy units −2/奇數輪頭目減傷 2，偶數輪敵兵抵抗選牌傷害 2|Every third round: ice crystal freezes ally/每三輪冰晶凍結友軍，擊破冰晶解凍|Immune while a marked healer lives. Defeat both in one round./醫士存活時免疫，同輪擊殺兩名解除|Immune until all 3 lanes hit the boss once/三路各命中頭目一次解除免疫')
 const areas=split('Gate/隘口|Raid/奇襲|Fork/岔道|Rescue/救援|Keep/堡壘|Pass/山道|Seal/封印|Siege/守城|Vanguard/前鋒')
 const bossHP=[20,26,28,36,40,42,44,46,48,50],chap=i=>Math.floor(i/10),isBoss=i=>i%10===9,defend=i=>i%10===7||i===22
 for(let i=10;i<100;i++){
@@ -430,15 +443,35 @@ function bossStart(){
  if(g.i===89){reinforce(4,7,{priest:true});reinforce(4,25,{priest:true})}
  if(g.i===99)g.runes=[0,1,2]
 }
+function bossImmunity(){
+ if(g.i===89)return g.units.some(v=>v.priest)
+ if(g.i===99)return !!g.runes?.length
+ return false
+}
+function bossStateText(){
+ const r=g.round, enemies=g.units.filter(x=>x.e), allies=g.units.filter(x=>!x.e)
+ switch(chap(g.i)){
+ case 0:return r%2===0?t('Shield ritual this round','本回合護盾強化'):t('Next round: shield ritual','下回合護盾強化')
+ case 1:return danger()>=0?t('Barrage: lane ','砲擊第 ')+(danger()+1)+t(' at round end',' 路（回合結束）'):t('Next barrage in ','距下次砲擊 ')+(3-r%3)+t(' rounds',' 回合')
+ case 2:return g.wings?t('Reinforcements triggered','增援已觸發'):t('Waiting: boss HP below 15','待觸發：頭目生命低於 15')
+ case 3:return (g.armor?t('Armor triggered','護盾已觸發'):t('Armor pending: 24 HP','護盾待觸發：24 生命'))+' · '+(danger()>=0?t('Fire: lane ','焚燒第 ')+(danger()+1)+t(' at round end',' 路（回合結束）'):g.fire?t('Fire starts next round','下回合開始焚燒'):t('Fire pending: 12 HP','火焰待觸發：12 生命'))
+ case 4:return r%2===0?t('Adjacent allies at risk this round','本回合相鄰友軍將受傷'):t('Next round: formation damage','下回合觸發連陣傷害')
+ case 5:return r%3===0?t(enemies.length?'Blood offering this round':'No enemy unit; ritual unavailable',enemies.length?'本回合獻祭':'無敵兵，儀式無法觸發'):t('Next ritual in ','距下次儀式 ')+(3-r%3)+t(' rounds',' 回合')
+ case 6:return r%2?t('Boss damage −2 (minimum 1)','頭目受擊減傷 2（最低 1）'):t('Enemy units resist selected-card damage by 2','敵兵抵抗選牌傷害 2')
+ case 7:return enemies.some(x=>x.ice)?t('Ice crystal active · frozen allies: ','冰晶生效 · 凍結友軍：')+allies.filter(x=>x.iced).length:t('No crystal active','目前無冰晶')
+ case 8:return bossImmunity()?t('IMMUNE · healers alive: ','免疫中 · 存活醫士：')+enemies.filter(x=>x.priest).length+'/2':t('Immune seal broken · vulnerable','免疫解除 · 可造成傷害')
+ case 9:return bossImmunity()?t('IMMUNE · remaining lanes: ','免疫中 · 剩餘符文路線：')+g.runes.map(x=>x+1).join(' · '):t('All runes broken · vulnerable','三路符文已破 · 可造成傷害')
+ }
+}
 function heroHit(u,damage){
- let e=u.e,r=g.report,l=lane(u.k)
+ let e=u.e,r=g.report,l=lane(u.k),blocked=false
  if(!e){
  if(!r.hits.includes(l))r.hits.push(l)
  if(inc('hitsNow')>=2)r.twice=true
  if(u.i===3)r.scout=true
- if(g.i===99&&g.runes.length){g.runes=g.runes.filter(x=>x!==l);damage=0}
+ if(g.i===99&&bossImmunity()){g.runes=g.runes.filter(x=>x!==l);damage=0;blocked=true}
  if(g.i===69&&g.round%2)damage=Math.max(1,damage-2)
- if(g.i===89&&g.units.some(v=>v.priest))damage=0
+ if(g.i===89&&bossImmunity()){damage=0;blocked=true}
  }
  g.hp[1-e]-=damage
  if(!e&&isBoss(g.i)&&g.hp[1]>0){
@@ -448,12 +481,12 @@ function heroHit(u,damage){
  if(!e&&g.i===29&&g.hp[1]<15&&!g.wings){g.wings=true;[7,25].forEach(k=>reinforce(lancer,k))}
  if(!e&&g.i===39){if(g.hp[1]<=24&&!g.armor){g.armor=true;g.units.filter(x=>x.e).forEach(x=>x.s+=2)}
  if(g.hp[1]<=12&&!g.fire)g.fire=g.round+1}
- effect('hero'+(1-e),'−'+damage);sound(160,.3,30)
+ effect('hero'+(1-e),blocked?t('IMMUNE','免疫'):'−'+damage);sound(160,.3,30)
 }
 function danger(){return g.i===19&&g.round%3===0?(g.round/3-1)%3:g.fire&&g.round>=g.fire?(g.round-g.fire)%3:-1}
 function intel(){
  if(danger()>=0)return '⚠ '+t('Lane fire · ','砲擊路線 ')+(danger()+1)+' · −3 HP'
- if(g.i===99&&g.runes?.length)return t('Hit lanes ','命中路線 ')+g.runes.map(x=>x+1).join(' · ')
+ if(isBoss(g.i))return bossStateText()
  if(g.i>=40&&g.i%10===5)return t('Rubble · column 5 deals 1 damage','第五欄碎石造成 1 傷')
  if(g.i>=40&&g.i%10===4)return t('Even turns: enemies gain 1 shield','偶數輪敵軍加 1 盾')
  if(defend(g.i))return t('Survive 8 rounds','守住 8 輪')

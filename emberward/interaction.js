@@ -4,7 +4,7 @@ function center(el){let r=el.getBoundingClientRect();return {...local(r.x+r.widt
 function fx(x,y,w,html=''){let n=document.createElement('div');n.className='fx';n.innerHTML=html;Object.assign(n.style,{left:x-w/2+'px',top:y-w/2+'px',width:w+'px',height:w+'px'});stage.append(n);return n}
 async function animate(n,frames,d,remove=false){try{await n.animate(frames,{duration:d,easing:'linear',fill:'forwards'}).finished}finally{if(remove)n.remove()}}
 const pos=(x,y)=>'translate('+x+'px,'+y+'px)'
-function effect(id,msg){let el=$(id);if(!el)return;let {x,y,size}=center(el),v=fx(x,y-size*.22,size,msg);v.style.cssText+=';text-align:center;font:bold '+size*.4+'px Georgia;color:#fff0a3;text-shadow:0 2px 4px black;z-index:44'
+function effect(id,msg){let el=$(id);if(!el)return;let {x,y,size}=center(el),v=fx(x,y-size*.22,size,msg);v.style.cssText+=';text-align:center;font:bold '+(String(msg).length>4?size*.18:size*.4)+'px Georgia;color:#fff0a3;text-shadow:0 2px 4px black;z-index:44'
 animate(v,[{transform:pos(0,0)},{transform:pos(0,-size*.65),opacity:0}],710,true)
 if(el.classList.contains('portrait')){
  const bar=el.querySelector('b')
