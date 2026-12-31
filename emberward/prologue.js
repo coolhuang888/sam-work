@@ -21,6 +21,9 @@ function openPrologue(replay=false){
  const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),title=root.querySelector('.signature'),caption=root.querySelector('.inscription'),wick=root.querySelector('.wick')
  const INTRO_DURATION=12, TIMELINE_DURATION=16.8, PACE=TIMELINE_DURATION/INTRO_DURATION
  const clip=new Audio('prologue.mp3?v=cinematic62'),pictures=['night','scenes/chapter-10','arch','home'].map(k=>{const pic=new Image();pic.src=k+'.webp';return pic})
+ // Optional extras: use the original roster's transparent sprite atlases.
+ // Never hold the opening timeline for these background cameos.
+ const raceCameos=Object.fromEntries([48,50,79].map(id=>{const pic=new Image();pic.src='battle-sprites/'+id+'.webp';return [id,pic]}))
  clip.playbackRate=PACE;clip.preservesPitch=true
  const sat=x=>Math.min(1,Math.max(x,0)),smooth=x=>{let z=sat(x);return z*z*(3-2*z)}
  let frame,done=false,s=0,last=0,paused=false,ready=false,w,h,attempting=false,wasAllowed=false
@@ -67,6 +70,25 @@ function openPrologue(replay=false){
   const scale=Math.max(w/650,h/366)*zoom,x=(w-scale*650)*focus,y=(h-scale*366)*.39
   ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.scale(scale,scale)
   if(img.naturalWidth)ctx.drawImage(img,0,0,650,366)
+ }
+ // Compose at the same world scale and parallax as the painted backdrop.
+ function raceSilhouette(id,pose,x,y,size,alpha){
+  const img=raceCameos[id]
+  if(!img?.naturalWidth||img.naturalWidth<(pose+1)*224||alpha<=0)return
+  ctx.save();ctx.globalAlpha*=alpha
+  ctx.drawImage(img,pose*224,0,224,224,x-size/2,y-size/2,size,size)
+  ctx.restore()
+ }
+ function valleySpirits(){
+  const t=sat((s-.35)/3.4),fade=smooth((s-.35)/.65)*smooth((3.85-s)/.7)
+  // Two distinct undead silhouettes emerge from the mist; a slow drift, not a combat animation.
+  raceSilhouette(48,1,410+92*t,260-15*t+4*Math.sin(s*1.8),86,.72*fade)
+  raceSilhouette(50,0,358+66*t,268-10*t+3*Math.sin(s*1.5+.8),69,.62*fade)
+ }
+ function distantDragon(){
+  const t=sat((s-3.55)/3.15),fade=smooth((s-3.55)/.55)*smooth((6.7-s)/.8)
+  // The flight pose is a real atlas frame; glide through the far, ash-filled sky.
+  raceSilhouette(79,1,152+170*t,67+7*Math.sin(t*Math.PI),87,.88*fade)
  }
  function beacon(){
   let heat=smooth((s-1.16)/.5),pulse=1+.06*Math.sin(16*s)+.035*Math.cos(28*s)
@@ -154,8 +176,8 @@ function openPrologue(replay=false){
  }
  function paint(){
   ctx.fillStyle='#05090e';ctx.fillRect(0,0,w,h)
-  if(s<4.15){scene(pictures[0],1+s*.019,.46,1);beacon();ctx.restore()}
-  if(s>3.25&&s<7.2){scene(pictures[1],1.04+(s-3.25)*.028,.57,smooth((s-3.25)/.7));ctx.restore();battlefield()}
+  if(s<4.15){scene(pictures[0],1+s*.019,.46,1);valleySpirits();beacon();ctx.restore()}
+  if(s>3.25&&s<7.2){scene(pictures[1],1.04+(s-3.25)*.028,.57,smooth((s-3.25)/.7));distantDragon();ctx.restore();battlefield()}
   if(s>6.4&&s<10.3){scene(pictures[2],1.12-.022*(s-6.4),.22,smooth((s-6.4)/.75));ctx.globalCompositeOperation='lighter';lamp(16,151,82,.52+.25*Math.sin(5*s));ctx.restore();awakening()}
   if(s>9.5&&s<12.85){scene(pictures[3],1.05+(s-9.5)*.024,.9,smooth((s-9.5)/.8));ctx.restore();silhouetteLight()}
   if(s>=12.05){ctx.fillStyle='rgba(4,8,14,'+smooth((s-12.05)/.6)+')';ctx.fillRect(0,0,w,h);if(s<13)flight();lamp(w/2,h*.46,h*.83,.27,'158,81,28')}
