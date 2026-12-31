@@ -647,3 +647,7 @@
  #app .battleSkillRow{gap:clamp(4px,.65cqw,9px)}
  #app .skillModal header button{padding:.35em .75em!important}
 }
+
+/* Preserve colored quality names; unlocked effect copy is clearly brighter. */
+#app #box .skillEntry.unlocked .skillEntryEffect{color:#fff1cd}
+#app #box .skillEntry.sealed .skillEntryEffect{color:#87948f}

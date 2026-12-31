@@ -77,7 +77,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('focus',refreshAttemptDisplay)
  if(typeof setInterval==='function')setInterval(refreshAttemptDisplay,30000)
 }
-const t=(a,b)=>p.zh?b:a, tr=s=>s.split('/')[+p.zh],img=i=>'<img alt="" style="filter:hue-rotate('+tint(i)+'deg)" src="c'+(art[i]??i)+'.webp">',btn=(s,fn,c='',d=false)=>'<button class="'+c+'" '+(d?'disabled':'')+' onclick="'+fn+'">'+s+'</button>',names=['Sentry/哨兵','Tower Guard/塔盾衛','Longbow/長弓手','Wolf Rider/狼騎兵','Cleric/祭司','Axeman/破盾者','Cannon/砲手','Hawk/戰鷹','Ward/聖盾','Fireball/火球','Snare/藤縛','Tempest/雷暴','Orc/獸人','Golem/魔像','Wraith/亡魂','Ash Knight/灰燼騎士'],N=i=>tr(names[i]),stages=['Broken Bridge/斷橋','Orc Patrol/獸人巡邏隊','Twin Banners/雙旗谷','The Rescue/林間救援','Stonebreaker/裂石者','Gale Pass/風嘯峽','Silent Ruins/沉默遺跡','Last Stand/堅守陣線','The Vanguard/先鋒軍','Orc Warlord/獸人督軍'],foes=[12,12,14,12,13,14,13,14,15,12],stats=[[1,1,3,1,1],[2,1,6,1,1],[3,2,3,1,3],[2,2,2,2,1],[3,1,4,1,2],[4,4,5,1,1],[6,5,7,1,3],[2,1,2,3,1],[1],[2],[1],[4],[1,1,2,1,1],[3,2,6,1,1],[2,1,3,1,2],[4,3,6,1,1]],skills=['Blocks the first hit by 1/首次減傷一點','Starts with 1 shield/入場獲得一點護盾','Shoots over allies/可越過友軍射擊','Advances two tiles/前進兩格','Heals a lane ally by 2/治療同路友軍兩點','Breaks shields/擊碎護盾','Cannot fire after moving/移動後不能開砲','Flies three tiles/前進三格','Give an ally 3 shield/友軍獲得三點護盾','Deal 3 to an enemy unit/對敵兵造成三點傷害','Stop one enemy moving this round/定身一名敵兵一輪','Deal 3 to all enemies in one lane/對一路敵兵各造成三點傷害']
+const t=(a,b)=>p.zh?b:a, tr=s=>s.split('/')[+p.zh],legacyCardImg=i=>'<img class="cardIllustration" alt="" style="object-position:50% 0%;filter:hue-rotate('+tint(i)+'deg)" src="c'+(art[i]??i)+'.webp">',newCardArt=i=>typeof cardArtV31!=='undefined'?cardArtV31[i]:null,img=i=>newCardArt(i)?'<img class="cardIllustration" alt="" decoding="async" style="object-position:50% 0%" src="'+newCardArt(i).src+'">':legacyCardImg(i),btn=(s,fn,c='',d=false)=>'<button class="'+c+'" '+(d?'disabled':'')+' onclick="'+fn+'">'+s+'</button>',names=['Sentry/哨兵','Tower Guard/塔盾衛','Longbow/長弓手','Wolf Rider/狼騎兵','Cleric/祭司','Axeman/破盾者','Cannon/砲手','Hawk/戰鷹','Ward/聖盾','Fireball/火球','Snare/藤縛','Tempest/雷暴','Orc/獸人','Golem/魔像','Wraith/亡魂','Ash Knight/灰燼騎士'],cardDisplayName=i=>newCardArt(i)?.name??names[i],N=i=>tr(cardDisplayName(i)),stages=['Broken Bridge/斷橋','Orc Patrol/獸人巡邏隊','Twin Banners/雙旗谷','The Rescue/林間救援','Stonebreaker/裂石者','Gale Pass/風嘯峽','Silent Ruins/沉默遺跡','Last Stand/堅守陣線','The Vanguard/先鋒軍','Orc Warlord/獸人督軍'],foes=[12,12,14,12,13,14,13,14,15,12],stats=[[1,1,3,1,1],[2,1,6,1,1],[3,2,3,1,3],[2,2,2,2,1],[3,1,4,1,2],[4,4,5,1,1],[6,5,7,1,3],[2,1,2,3,1],[1],[2],[1],[4],[1,1,2,1,1],[3,2,6,1,1],[2,1,3,1,2],[4,3,6,1,1]],skills=['Blocks the first hit by 1/首次減傷一點','Starts with 1 shield/入場獲得一點護盾','Shoots over allies/可越過友軍射擊','Advances two tiles/前進兩格','Heals a lane ally by 2/治療同路友軍兩點','Breaks shields/擊碎護盾','Cannot fire after moving/移動後不能開砲','Flies three tiles/前進三格','Give an ally 3 shield/友軍獲得三點護盾','Deal 3 to an enemy unit/對敵兵造成三點傷害','Stop one enemy moving this round/定身一名敵兵一輪','Deal 3 to all enemies in one lane/對一路敵兵各造成三點傷害']
 function sound(f=500,len=.12,end=220){if(muted||document.hidden||!p.on||p.sfx===0||!ac)return;let o=ac.createOscillator(),v=ac.createGain(),a=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(end,a+len);v.gain.setValueAtTime(.002*(p.sfx??80)+.00001,a);v.gain.exponentialRampToValueAtTime(.001,a+len);o.connect(v).connect(ac.destination);o.start();o.stop(a+len)}
 // UI cues are short, original game sound effects, independent of the soundtrack.
 const uiBuffers=new Map()
@@ -231,7 +231,7 @@ function transitionScene(url,render){
   if(active)return render()
  })
 }
-function home(){if(typeof dotSync==='function')dotSync();if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
+function home(){if(typeof dotSync==='function')dotSync();if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Card Codex','卡牌圖鑑'),'homeCardCodex()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
 function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
 function launch(i){return launchConfirmed(i)}
 function launchConfirmed(i){if(!Number.isInteger(i)||i<0||i>=stages.length||(!testActive()&&i>p.stars.length))return;return intro(false,i)}
@@ -279,10 +279,11 @@ function readoutIcon(kind){
  return '<span class="readoutSeal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+art[kind]+'</svg></span>'
 }
 function cardHint(i,u=null,cardRank=null){
- const q=u?unitRank(u):cardRank??Math.max(0,grade(i)),skill=troop(i)?battleSkillNames(i,q):spellDescription(i,q)
- const status=!u&&g?cardPlayState(i):'',blocked=status==='unaffordable'||status==='noTarget'
+ const q=u?unitRank(u):cardRank??Math.max(0,grade(i)),skill=u?.summon?t('No abilities','無技能'):troop(i)?battleSkillNames(i,q,v31BondLabel(i,u)):spellDescription(i,q)
+ const status=!u&&g?cardPlayState(i,q):'',blocked=status==='unaffordable'||status==='noTarget'
  const metric=(css,label,value,title='')=>'<div class="readoutMetric '+css+'"'+(title?' title="'+title+'"':'')+'>'+readoutIcon(css)+'<div class="readoutText"><small>'+label+'</small><strong>'+value+'</strong></div></div>'
- const identity=metric('readoutRace',u?N(i):troop(i)?t('Race','種族'):t('Type','卡種'),troop(i)?tr(races[tribes[i]])+' · '+tr(ranks[q])+(dotCard(i)?' · '+(dotCards[i].type==='magic'?t('Magic','魔法'):t('Physical','物理')):''):t('Spell','法術')+' · '+tr(ranks[q]))
+ const damageType=dotCard(i)?(dotCards[i].type==='magic'?t('Magic','魔法'):t('Physical','物理')):''
+ const identity=troop(i)?'<div class="readoutMetric readoutRace troopReadoutIdentity" title="'+N(i)+'"><span class="readoutIdentityIcon">'+readoutIcon('readoutRace')+'</span><div class="readoutText"><small>'+(u?.phantom?t('Phantom','幻影'):u?.summon?t('Skeleton','骸骨'):t('Race','種族'))+(damageType?' · '+damageType:'')+'</small><strong><span>'+tr(races[tribes[i]])+'</span><span class="readoutRank q'+q+'">'+tr(ranks[q])+'</span></strong></div></div>':metric('readoutRace',t('Type','卡種'),t('Spell','法術')+' · '+tr(ranks[q]))
  const effect=troop(i)?skill:'<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
  if(!troop(i))return '<div class="tacticalReadout spellReadout">'+identity+effect+'</div>'
  return '<div class="tacticalReadout">'+identity+
@@ -297,7 +298,8 @@ const copy=x=>JSON.parse(JSON.stringify(x))
 function start(i,test=false){
  if(!Number.isInteger(i)||i<0||i>=stages.length)return
  if(!test&&!attemptsLeft(i))return renderIntro(test,i)
- return transitionScene(typeof sceneArt==='function'?sceneArt(i):null,()=>startBattle(i,test))
+ if(!validBuild(p.deck,p.deckRanks)){return modal('<h2>'+t('Complete your deck','請補齊牌組')+'</h2><p>'+t('After the card update, the active deck needs 30 owned cards, at least 18 troops.','卡池更新後，請將出戰牌組補至 30 張已持有卡牌，至少 18 張士兵。')+'</p>'+btn(t('Deck Builder','牌組編輯'),'closeBox();deck()','gold')+btn(t('Close','關閉'),'closeBox()'))}
+ return transitionScene(typeof battleSceneArt==='function'?battleSceneArt(i):typeof sceneArt==='function'?sceneArt(i):null,()=>startBattle(i,test))
 }
 function startBattle(i,test=false){
  if(window.foes108&&!window.foes108[chap(i)]){
@@ -311,7 +313,7 @@ function startBattle(i,test=false){
 }
 function begin108(i,test=false){if(!test&&!attemptsLeft(i)){g=null;return renderIntro(test,i)}let physical=physicalPile();for(let j=physical.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[physical[j],physical[k]]=[physical[k],physical[j]]}
 for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){if(j>=physical.length)break;let k=physical.findIndex((card,k)=>k>=j&&card.i===id);if(k>=0)[physical[j],physical[k]]=[physical[k],physical[j]]}
-g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,commandReadyRound:0,auto:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function'&&!(typeof emberLite==='function'&&emberLite()))warmSceneChapter(i)}
+g={i,test,hero:p.hero,report:{hits:[]},hand:physical.slice(0,4).map(c=>c.i),handRanks:physical.slice(0,4).map(c=>c.q),pile:physical.slice(4).map(c=>c.i),pileRanks:physical.slice(4).map(c=>c.q),units:[],hp:[heroHP(),enemyHP(i)],round:1,mana:1,shift:false,power:false,commandReadyRound:0,auto:false,fat:0,heroMax:[heroHP(),enemyHP(i)]};select=-1;lock=false;initEnemyDeck(i);if(typeof battleArtWarm==='function')g.hand.forEach(battleArtWarm);bossStart();draw();dialogue.start();if(!i)help();if(typeof warmSceneChapter==='function'&&!(typeof emberLite==='function'&&emberLite()))warmSceneChapter(i)}
 
 function help(){if(lock)return
  const steps=[
@@ -326,30 +328,46 @@ function help(){if(lock)return
  modal('<section class="battleGuide" aria-label="'+t('Battle guide','戰鬥指南')+'"><header><small>'+t('Battle guide','戰鬥指南')+'</small><h2>'+t('Break their line','突破防線')+'</h2></header><div class="guidePages"><ol class="guideSteps">'+steps.map(([label,body],i)=>'<li><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+guideIcons[i]+'"/></svg></b><h3>'+label+'</h3><p>'+body+'</p></li>').join('')+'</ol><div class="guideStats">'+statsHelp.map(([label,body])=>'<article><h3>'+label+'</h3><p>'+body+'</p></article>').join('')+'</div><small class="guideNote">'+t('Skills may modify these values.','技能可能改變這些數值。')+'</small></div>'+btn(t('To battle','進入戰場'),'closeBox()','gold guideEnter')+'</section>')
 }
 const at=k=>g.units.find(u=>u.k===k),lane=k=>Math.floor(k/9),row=k=>g.i===0?lane(k)===1:g.i===2||g.i>=40&&g.i%10===2?lane(k)!==1:true,max=()=>Math.min(g.round,g.i%10===6||g.i===35?6:10),wait=n=>new Promise(r=>setTimeout(r,fast?20:n))
-function add(i,k,e,q=e?0:Math.max(0,grade(i)),aiCard=false){let [,a,h,m,r]=(e&&!aiCard&&dotCard(i)?dotOldStats.get(i):stats[i]);if(!e||aiCard){a=atk(i,q);h=life(i,q)}const dot=dotCard(i)&&(!e||aiCard);const u={i,k,e,a,h,m,r,full:h,s:i===1&&!dot?1:0,first:true,q,aiCard,dot};g.units.push(u);enter(u);rankDeploy(u);if(dotEnabled())dotOnDeployment(u);return u}
+function add(i,k,e,q=e?0:Math.max(0,grade(i)),aiCard=false){let [,a,h,m,r]=(e&&!aiCard&&dotCard(i)?dotOldStats.get(i):stats[i]);if(!e||aiCard){a=atk(i,q);h=life(i,q)}const dot=dotCard(i)&&(!e||aiCard);const u={i,k,e,a,h,m,r,full:h,s:i===1&&!dot?1:0,first:true,q,aiCard,dot,dotBaseAttack:a};g.units.push(u);enter(u);rankDeploy(u);if(dotEnabled())dotOnDeployment(u);return u}
 let from=-1
 // A single target predicate drives both actual placement and the hand's playable cue.
-function legalTarget(i,k){return Number.isInteger(k)&&k>=0&&k<27&&row(k)&&!!allowed(i,at(k),k)}
-function cardPlayState(i){
+function legalTarget(i,k,q=0,first=null){return Number.isInteger(k)&&k>=0&&k<27&&row(k)&&!!allowed(i,at(k),k,q,first)}
+function cardPlayState(i,q=Math.max(0,grade(i))){
  if(!g||lock||g.finished)return 'waiting'
  if(g.discard)return 'discardChoice'
- if(!stats[i]||stats[i][0]>g.mana)return 'unaffordable'
+ if(!stats[i]||(dotEnabled()?v31Afford(i):stats[i][0])>g.mana)return 'unaffordable'
  if(!Array.isArray(g.units))return 'waiting'
- return range(27).some(k=>legalTarget(i,k))?'playable':'noTarget'
+ return range(27).some(k=>legalTarget(i,k,q))?'playable':'noTarget'
 }
 function legal(k,selected=select){
  if(lock||g.finished||g.discard||selected===-1||selected<-2)return false
  if(selected===-2)return commandCanCast()&&legalTarget(-2,k)
  const i=g.hand[selected]
- return !!stats[i]&&stats[i][0]<=g.mana&&legalTarget(i,k)
+ return !!stats[i]&&(dotEnabled()?v31Afford(i):stats[i][0])<=g.mana&&legalTarget(i,k,handRank(selected),i===124&&g.swapFirst?.j===selected?g.swapFirst.k:null)
 }
+function lineageCrest(i){
+ if(!troop(i))return '<svg class="lineage spellLineage" viewBox="0 0 32 36" role="img" aria-label="'+t('Spell','法術')+'"><title>'+t('Spell','法術')+'</title><path fill="#273965" stroke="#edca85" d="M2 2H30V21L16 34 2 21Z"/><path d="M16 7L19 15 27 18 19 21 16 29 13 21 5 18 13 15Z" fill="none" stroke="#ffedbc" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+ const r=tribes[i],name=tr(races[r])
+ const marks=[
+ 'M8 10l4 4 4-8 4 8 4-4-2 10H10zM11 23h10',
+ 'M9 22Q5 11 23 6Q25 22 9 22M7 25L20 10M15 17v-5',
+ 'M6 7l8 8-1 10-6-9zM26 7l-8 8 1 10 6-9z',
+ 'M10 20Q2 9 16 6Q30 9 22 20L20 24H12zM10 14l4 2M22 14l-4 2M16 21v3',
+ 'M7 10l5-4 13 10-5 5zM15 14L7 24M18 16l-8 10',
+ 'M9 23l9-6-9-1 8-5-3-5 10 6-1 8-9 5z',
+ 'M6 6l7 8h6l7-8-3 12-7 7-7-7zM12 17l2 1M20 17l-2 1',
+ 'M16 24L5 10l10 4 1 10 1-10 10-4zM12 8h8'
+ ]
+ return '<svg class="lineage" viewBox="0 0 32 36" role="img" aria-label="'+name+'"><title>'+name+'</title><path fill="'+['#133665','#175340','#702921','#383651','#633819','#8d2e12','#501d4a','#645220'][r]+'" stroke="#edca85" d="M2 2H30V21L16 34 2 21Z"/><path d="'+marks[r]+'" fill="none" stroke="#ffedbc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+}
+
 function handCardMarkup(i,j){
- const q=handRank(j),state=cardPlayState(i),unit=troop(i)
+ const q=handRank(j),state=cardPlayState(i,q),unit=troop(i)
  const label={playable:t('Playable','可以出牌'),unaffordable:t('Not enough mana','法力不足'),noTarget:t('No legal target','沒有合法出牌目標'),discardChoice:t('Choose a card to discard','選擇要丟棄的卡牌'),waiting:t('Turn in progress','回合進行中')}[state]
- const content=(unit?img(i).replace('style="','style="height:54%;object-position:center 38%;'):img(i))+skillPips(i,q)+'<span>'+stats[i][0]+'</span><div class="cardName">'+N(i)+'</div><div'+(unit?' class="cardMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(unit?compactStats(i,q):t('Spell','法術'))+'</div>'
+ const content=(unit?img(i).replace('style="','style="height:54%;'):img(i))+lineageCrest(i)+'<span>'+(dotEnabled()?v31Afford(i):stats[i][0])+'</span><div class="cardName">'+N(i)+'</div><div'+(unit?' class="cardMetrics" style="display:block;white-space:normal;overflow:visible;text-overflow:clip"':'')+'>'+(unit?compactStats(i,q):t('Spell','法術'))+'</div>'
  return btn(content,'choose('+j+')','card '+rankClass(i,q)+(unit?' unitCard':'')+(j===select?' sel':'')+' '+state,lock).replace('<button ','<button data-playstate="'+state+'" title="'+label+'" ')
 }
-function choose(j){if((g.auto&&!g.autoBusy)||lock||j<-2||(j===-2&&!commandCanCast()))return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;select=select===j?-1:j;draw()}
+function choose(j){if((g.auto&&!g.autoBusy)||lock||j<-2||(j===-2&&!commandCanCast()))return;if(g.discard){if(j<0)return;discardHand(j);g.discard=false;draw();return}from=-1;g.swapFirst=null;select=select===j?-1:j;draw()}
 // Luminous heraldic ground crests: layered solid strokes create a strong
 // coloured glow without SVG filters or an always-running particle system.
 function rankAura(u){
@@ -364,15 +382,15 @@ function rankAura(u){
  const myth=q===5?'<path d="M60 25l2.5 3-2.5 3-2.5-3Z" fill="#fff5cf" stroke="none"/><path d="M45 25l-5-3m40 3 5-3" stroke="#fff5cf" opacity="1"/>':''
  return '<span class="qualityAura auraQ'+q+'" aria-hidden="true"><svg viewBox="0 0 120 34" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">'+rim+tips+crest+engraving+royal+myth+'</svg></span>'
 }
-function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" data-actor="'+[u.i,u.e,unitRank(u)].join(':')+'" >'+rankAura(u)+actor(u)+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
-function unitStamp(u){return u?[u.i,u.e,effectiveAttack(u),u.h,u.s,u.q,!!u.root,!!u.burn,!!(u.ice||u.iced||u.frozen)].join('|'):''}
+function unitMarkup(u){return '<div class="unit '+(u.e?'red':'')+'" data-quality="'+unitRank(u)+'" data-actor="'+[u.i,u.e,unitRank(u)].join(':')+'" >'+rankAura(u)+(u.phantom?'<div class="miniature phantomSprite"><img src="battle-vfx/phantom.webp" alt=""></div>':actor(u))+(u.frozen&&!u.ice?'<i class="forgeStatus forgeFrozen"></i>':'')+(u.spellWeakens?.silence||u.spellWeakens?.vortex?'<i class="forgeStatus forgeCursed"></i>':'')+'<b class="stat atk">'+effectiveAttack(u)+'</b><b class="stat hp">'+u.h+'</b><span class="ability">'+(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':'')+'</span></div>'}
+function unitStamp(u){return u?[u.i,u.e,effectiveAttack(u),u.h,u.s,u.q,!!u.root,!!u.burn,!!(u.ice||u.iced||u.frozen),!!(u.spellWeakens?.silence||u.spellWeakens?.vortex)].join('|'):''}
 function board(){return range(27).map(k=>{let u=at(k);return '<button aria-label="Tile '+k+'" onclick="tile('+k+')" id="k'+k+'" class="cell '+(!row(k)?'off':k%9<2?'home':k%9>=7?'away':'')+(legal(k)?' lit':'')+'" '+(!row(k)?'disabled':'')+' data-pose="'+unitStamp(u)+'">'+(u?unitMarkup(u):'')+'</button>'}).join('')}
 function refreshTiles(){
  const cells=$('board').children
  for(let k=0;k<27;k++){
   const cell=cells[k],u=at(k),stamp=unitStamp(u)
   cell.classList.remove('cast-on','flash','aim')
-  cell.classList.toggle('lit',!!legal(k))
+  cell.classList.toggle('lit',!!legal(k));cell.classList.toggle('swapFirst',g.swapFirst?.k===k&&g.hand[select]===124)
   if(cell.dataset.pose===stamp)continue
   // A hit/status change must not destroy the moving sprite or restart idle animation.
   const unit=cell.firstElementChild
@@ -380,21 +398,21 @@ function refreshTiles(){
    const set=(sel,value)=>{const el=unit.querySelector(sel);if(el&&el.textContent!==String(value))el.textContent=value}
    set('.stat.atk',effectiveAttack(u));set('.stat.hp',u.h)
    set('.ability',(u.s?'◈'+u.s:'')+(u.ice||u.iced||u.frozen?'❄':u.root?'❧':''))
-   for(const [selector,active,markup] of [['.aegis',!!u.s,()=>'<i class="aegis"></i>'],['.roots',!!u.root,vines],['.burning',!!u.burn,flames]]){
+   for(const [selector,active,markup] of [['.aegis',!!u.s,()=>'<i class="aegis"></i>'],['.roots',!!u.root,vines],['.burning',!!u.burn,flames],['.forgeFrozen',!!u.frozen&&!u.ice,()=>'<i class="forgeStatus forgeFrozen"></i>'],['.forgeCursed',!!(u.spellWeakens?.silence||u.spellWeakens?.vortex),()=>'<i class="forgeStatus forgeCursed"></i>']]){
     const old=unit.querySelector(selector);if(active&&!old)unit.insertAdjacentHTML('beforeend',markup());else if(!active&&old)old.remove()
    }
   }else cell.innerHTML=u?unitMarkup(u):''
   cell.dataset.pose=stamp
  }
 }
-function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):typeof enemy108==='function'?enemy108(g.i):img(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
+function portrait(e){return '<div id="hero'+e+'" class="portrait">'+(e?(isBoss(g.i)?bossFace(chap(g.i)):typeof enemy108==='function'?enemy108(g.i):legacyCardImg(foes[g.i])):face(g.hero))+'<b>♥ '+g.hp[e]+'</b></div>'}
 function commanderSkillControl(){
  const remaining=commandRemaining(),inactive=lock||!commandCanCast()||g.discard
  const status=remaining?t('Cooldown · '+remaining+' R','冷卻 · '+remaining+' 回合'):g.mana<commanderMana?t('Not enough mana','法力不足'):select===-2?t('Select target','選擇目標'):lock?t('Turn in progress','回合中'):g.discard?t('Discard a card','請選擇棄牌'):t('✦ Ready','✦ 技能就緒')
  const state=remaining?' cooling':!inactive?' cooldownReady':''
  return '<button type="button" class="commanderSkill'+(select===-2?' selected':'')+state+'" style="--commander-accent:'+commanderTones[g.hero]+'" aria-pressed="'+(select===-2)+'" onclick="choose(-2)" '+(inactive?'disabled':'')+'><div class="commanderSkillTop"><div class="commanderSeal skillSeal">'+commanderIcon(g.hero)+'</div><div class="commanderSkillLabel"><small>'+t('Commander skill','指揮官技能')+'</small><strong>'+tr(powers[g.hero])+(commandLevel(g.hero)?' · Lv.'+commandLevel(g.hero):'')+'</strong></div><span class="commanderCost"><i aria-hidden="true">◆</i><b>'+commanderMana+'</b><small>'+t('Mana','法力')+'</small></span></div><div class="commanderEffect"><small>'+t('Effect','效果')+'</small><p>'+commandDescription(g.hero)+'</p></div><div class="commanderStatus">'+status+'</div></button>'
 }
-function draw(note=''){const scroll=$('handRail')?.scrollLeft||0;let hint=note||(g.discard?t('Select a card to discard','選一張手牌丟棄'):select>=0?cardHint(g.hand[select],null,handRank(select)):select===-2?commandHint():intel())
+function draw(note=''){const scroll=$('handRail')?.scrollLeft||0;let hint=note||(g.swapFirst&&g.hand[select]===124?t('Choose the second ally','請選擇第二名友軍'):g.discard?t('Select a card to discard','選一張手牌丟棄'):select>=0?cardHint(g.hand[select],null,handRank(select)):select===-2?commandHint():intel())
 const topHTML='<span>'+tr(stages[g.i])+'　 ·　 '+t('Round ','第 ')+g.round+t(""," 輪")+'</span>'+btn('<svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 20 20" aria-label="Pause"><path fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"></path></svg>','pause()','roundel battleUtility',lock)+(typeof autoBattleControl==='function'?autoBattleControl():'')+btn('?','help()','roundel battleUtility',lock)+'',bottomHTML='<div class="side commandSide"><div class="mana">♦ '+g.mana+' / '+max()+'</div>'+commanderSkillControl()+'</div><div class="handFrame"><div class="handCaption"><span>'+t('Hand','手牌')+' '+g.hand.length+'/'+HAND_LIMIT+'</span><small>'+ (g.hand.length>=HAND_LIMIT?t('Full · draw paused','已滿 · 暫停抽牌'):g.hand.length>5?t('Swipe to browse','左右滑動查看'):'')+'</small></div><div class="handNav">'+btn('‹','scrollHand(-1)','handArrow')+'<div id="handRail" class="hand" tabindex="0" aria-label="'+t('Hand cards','手牌')+'">'+g.hand.map(handCardMarkup).join('')+'</div>'+btn('›','scrollHand(1)','handArrow')+'</div></div><div class="side"><p class="pileCount"><span>'+t('Deck remaining','牌庫剩餘')+'</span><b>'+g.pile.length+t(g.pile.length===1?' card':' cards',' 張')+'</b></p>'+btn(lock?t('In Progress','回合中'):t('End Turn','結束回合'),'end()','gold',lock||g.discard)+'</div>'
 const arena=$('arena')
 if(arena && arena.battleState===g && arena.parentNode===app){
@@ -419,7 +437,7 @@ if(arena && arena.battleState===g && arena.parentNode===app){
   if(hp.textContent!==label)hp.textContent=label
  }
 }else{
- app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+sceneArt(g.i)+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
+ app.innerHTML='<div id="arena" class="battleChapter scene-'+battleChapter(g.i)+'" style="--battle-art:url('+(typeof battleSceneArt==='function'?battleSceneArt(g.i):sceneArt(g.i))+');--scene-position:'+scenePosition(g.i)+'%"><div class="top">'+topHTML+'</div><div class="zone">'+portrait(0)+'<div id="board">'+board()+'</div>'+portrait(1)+'</div><div class="hint" id="hint">'+hint+'</div><div class="bottom">'+bottomHTML+'</div></div>'
  const mounted=$('arena');if(mounted)mounted.battleState=g
 };if($('handRail')&&$('handRail').scrollLeft!==scroll)$('handRail').scrollLeft=scroll;if(typeof scheduleAutoBattle==='function')scheduleAutoBattle()}
 function hurt(u,n,ctx={kind:'extra',type:'magic'}){
@@ -429,20 +447,23 @@ function hurt(u,n,ctx={kind:'extra',type:'magic'}){
  u.first=false;
  if(!dotUnit(u)&&ctx.type!=='true')n=rankIncoming(u,n);
  if(dotEnabled())n=dotIncoming(u,n,ctx);
- const oldHP=u.h,x=ctx.type==='true'?0:Math.min(n,u.s);u.s-=x;
+ const oldHP=u.h,wasRescued=u.dotRescued||u.reborn||u.lastUsed,x=ctx.type==='true'?0:Math.min(n,u.s);u.s-=x;
  if(u.e&&x&&!u.s)inc('shields');u.h-=n-x;
  if(u.h<=0)fallen(u);else if(!dotUnit(u))rankHurt(u,oldHP);
- if(dotEnabled()){dotOnHurt(u,oldHP,ctx);dotCounter(u,ctx)}
- effect('k'+u.k,'−'+(n-x));sound(180,.18,40)
+ const impact={hpLoss:Math.max(0,Math.min(oldHP,n-x)),shieldLoss:x,died:!g.units.includes(u),rescued:!wasRescued&&!!(u.dotRescued||u.reborn||u.lastUsed)};
+ if(dotEnabled()){dotOnHurt(u,oldHP,{...ctx,rescued:impact.rescued});dotCounter(u,ctx)}
+ effect('k'+u.k,'−'+(n-x));sound(180,.18,40);return impact
 }
 async function tile(k){if((g.auto&&!g.autoBusy)||lock)return;let u=at(k);if(!legal(k)){if(u){$('hint').innerHTML=cardHint(u.i,u);$('arena').lastHint=null}return}
  let i=select<0?-2:g.hand[select],q=select<0?0:handRank(select)
- uiCue('place')
+ const first=i===124&&g.swapFirst?.j===select?g.swapFirst.k:null;
+ if(i===124&&first==null){g.swapFirst={k,j:select};uiCue('select');draw(t('Choose the second ally','請選擇第二名友軍'));return}
+ g.swapFirst=null;uiCue('place')
  if(i===-2)dialogue.cue(g.hero,[1,2],4)
- if(!troop(i)){lock=true;try{if(i===-2)await cast([8,9,8,8,8,10,8,11,8,9,8,10][g.hero],k);else if(typeof castSpellGrowth==='function')await castSpellGrowth(i,k,0);else await cast(art[i]??i,k)}finally{lock=false}}
+ if(!troop(i)){lock=true;try{if(i===-2)await cast([8,9,8,8,8,10,8,11,8,9,8,10][g.hero],k);else if(typeof castSpellGrowth==='function')await castSpellGrowth(i,k,0,first);else await cast(art[i]??i,k)}finally{lock=false}}
  if(i>=0)discardHand(select);else {g.power=true;g.commandReadyRound=g.round+commanderCooldown}
- g.mana-=i===-2?commanderMana:stats[i][0]
- if(troop(i)){add(i,k,0,q);dialogue.soldier(i,0)}else useMagic(i,k,u,q,0)
+ g.mana-=i===-2?commanderMana:dotEnabled()?v31Spend(i):stats[i][0]
+ if(troop(i)){add(i,k,0,q);dialogue.soldier(i,0)}else useMagic(i,k,u,q,0,first)
 select=-1;draw();effect('k'+k,'✦')}
 function result(win){
  const checks=[win,win&&g.hp[0]>=12,win&&goal(g.i)[1](g.report)],stars=checks.filter(Boolean).length
@@ -507,36 +528,36 @@ function strengthen(){modal(defeatPanel())}
 
 
 
-async function end(){if((g.auto&&!g.autoBusy)||lock||g.discard)return;lock=true;select=-1;for(let e of [0,1]){let label=e?t('Enemy turn','敵方回合'):t('Advancing','我方推進');if(e){if(g.i===15&&g.round%2)for(let k of [8,17,26])if(!g.units.some(v=>v.e&&lane(v.k)===lane(k)))reinforce(0,k)
+async function end(){if((g.auto&&!g.autoBusy)||lock||g.discard)return;lock=true;select=-1;g.swapFirst=null;for(let e of [0,1]){let label=e?t('Enemy turn','敵方回合'):t('Advancing','我方推進');if(e){if(g.i===15&&g.round%2)for(let k of [8,17,26])if(!g.units.some(v=>v.e&&lane(v.k)===lane(k)))reinforce(0,k)
 if(g.i>=10){enemyPlayTurn()}else{let budget=Math.min(max(),g.i<3?2:7),count=g.round%(g.i<3?2:4)===0?0:g.i>=4&&g.round%3===0?2:1
 if(!g.i&&g.round!==1&&g.round<8)count=0;for(let j=0;j<count;j++){let choices=range(27).filter(k=>row(k)&&k%9===8&&!at(k));if(!choices.length)break;let target=choices.sort((a,b)=>g.units.filter(u=>!u.e&&lane(u.k)===lane(b)).length-g.units.filter(u=>!u.e&&lane(u.k)===lane(a)).length)[0];let targetId=({0:12,2:3,5:2,10:g.round%2?0:smith,12:g.round%2?1:2,20:4,22:g.round%2?3:lancer,32:g.round%2?6:4,35:g.round%2?smith:2})[g.i]
 if(g.i===2||g.i%10===1)target=choices.at(-1)
  if(g.i>=40&&targetId==null)targetId=waveUnit(g.i,g.round,j)
 if([5,12,32].includes(g.i)&&choices.includes(g.i===12?26:17))target=g.i===12?26:17
-let i=[targetId??foes[g.i],foes[g.i],14,13,12].find(id=>stats[id][0]<=budget&&(id!==14||g.i>1));if(i===undefined)break;budget-=stats[i][0];add(i,target,1);if(!g.i&&g.round===1){const recruit=at(target);recruit.h=recruit.full=1}if(i===smith&&!dotUnit(at(target))){let ally=g.units.find(x=>x.e&&x.k!==target);if(ally)ally.s+=2}}
+let i=[targetId??foes[g.i],foes[g.i],14,13,12].map(id=>activeEnemyCard(({12:35,13:58,14:48,15:51})[id]??id)).find(id=>stats[id][0]<=budget);if(i===undefined)break;budget-=stats[i][0];add(i,target,1,0,true);if(!g.i&&g.round===1){const recruit=at(target);recruit.a=1;recruit.h=recruit.full=1}if(i===smith&&!dotUnit(at(target))){let ally=g.units.find(x=>x.e&&x.k!==target);if(ally)ally.s+=2}}
 }if(g.i>=40&&g.i%10===4&&g.round%2===0)g.units.filter(x=>x.e).forEach(x=>x.s++);if(g.i===9&&g.round%2===0){let f=g.units.filter(u=>u.e).sort((a,b)=>a.k%9-b.k%9)[0];if(f){f.s+=2;dialogue.boss(1)}}}
 draw(label);await wait(300)
 for(let u of g.units.filter(x=>x.e===e).sort((a,b)=>lane(a.k)-lane(b.k)||(e?1:-1)*(a.k-b.k))){
-if(g.units.includes(u))rankActionStart(u);if(!g.units.includes(u)||u.ice||u.iced||u.frozen){u.frozen=Math.max(0,(+u.frozen||0)-1);finishSpellAction(u);continue}
-let dir=e?-1:1,target=()=>dotRear(u)||g.units.filter(v=>v.e!==e&&lane(v.k)===lane(u.k)&&(v.k-u.k)*dir>0).sort((a,b)=>(a.k-b.k)*dir)[0],dist=()=>target()?Math.abs(target().k-u.k):e?u.k%9+1:9-u.k%9,old=u.k
-if(dotUnit(u)){if(!dotRear(u))dotAdvance(u,dist,target)}else for(let j=0;j<effectiveMove(u)+(u.i===3&&!target()?1:0)&&!u.root&&dist()>effectiveRange(u)&&!at(u.k+dir);j++){u.k+=dir;if((g.i===25||g.i>=40&&g.i%10===5)&&u.k%9===4){hurt(u,1);if(!g.units.includes(u))break}}
-if(!g.units.includes(u)){draw(label);continue}if(old!==u.k){await walk(old,u.k);rankMoved(u,Math.abs(u.k-old));draw(label)}
-if(dist()<=effectiveRange(u)&&(u.i!==6||old===u.k)&&(!dotHas(u,'B07')||old===u.k)&&dotCanStrike(u,target())){
+const actionOrigin=u.k;if(g.units.includes(u))rankActionStart(u);if(!g.units.includes(u)||u.ice||u.iced||u.frozen){u.frozen=Math.max(0,(+u.frozen||0)-1);finishSpellAction(u);continue}
+let dir=e?-1:1,target=()=>dotRear(u)||g.units.filter(v=>v.e!==e&&lane(v.k)===lane(u.k)&&(v.k-u.k)*dir>0).sort((a,b)=>(a.k-b.k)*dir)[0],dist=()=>target()?Math.abs(target().k-u.k):e?u.k%9+1:9-u.k%9,old=actionOrigin
+if(dotUnit(u)){const steps=dotRear(u)||u.dotNoAttack?0:dotAdvance(u,dist,target);if(dotLive(u))v31AfterMove(u,steps)}else for(let j=0;j<effectiveMove(u)+(u.i===3&&!target()?1:0)&&!u.root&&dist()>effectiveRange(u)&&!at(u.k+dir);j++){u.k+=dir;if(dotEnabled())v31Ember(u);if(!g.units.includes(u))break;if((g.i===25||g.i>=40&&g.i%10===5)&&u.k%9===4){hurt(u,1);if(!g.units.includes(u))break}}
+if(!g.units.includes(u)){draw(label);continue}if(!dotUnit(u)){u.dotActualSteps=Math.abs(u.k-old);if(u.dotActualSteps)u.dotMovedRound=g.round}if(old!==u.k){await walk(old,u.k);rankMoved(u,Math.abs(u.k-old));draw(label)}
+if(!u.dotNoAttack&&dist()<=effectiveRange(u)&&(u.i!==6||dotUnit(u)||old===u.k)&&(!dotHas(u,'B07')||!u.dotActualSteps&&old===u.k)&&dotCanStrike(u,target())){
  let v=target(),amount=effectiveAttack(u)+(Math.abs(u.k-old)>=2?((u.i===lancer&&!dotUnit(u)?2:0)+(g.i===30&&g.round%3===0?1:0)):0)
- const distance=dist();amount=rankAttackDamage(u,v,amount,Math.abs(u.k-old),distance);if(u.i===lancer&&!dotUnit(u)&&Math.abs(u.k-old)>=2)showAbility(u,'base');if(!e)dialogue.soldier(u.i,1)
+ const distance=dist();amount=rankAttackDamage(u,v,amount,dotUnit(u)?u.dotActualSteps:Math.abs(u.k-old),distance);if(u.i===lancer&&!dotUnit(u)&&Math.abs(u.k-old)>=2)showAbility(u,'base');if(!e)dialogue.soldier(u.i,1)
  dialogue.fx(u.i===6?2:effectiveRange(u)>1?1:0)
  await strike(u,v)
  if(v){
  const beforeHP=v.h,targetK=v.k;if(!dotUnit(u)&&u.i===5&&v.s){if(v.e)inc('shields');v.s=0;showAbility(u,'base')}
- hurt(v,amount,{kind:'normal',type:dotUnit(u)?dotCards[u.i].type:'physical',source:u})
+ const impact=hurt(v,amount,{kind:'normal',type:dotUnit(u)&&!u.summon?dotCards[u.i].type:'physical',source:u})
  if(v.counter&&amount&&g.units.includes(v))hurt(u,v.counter===true?2:v.counter,{kind:'extra',type:'physical',source:v})
  if(!dotUnit(u)&&(u.i===bolt||tribes[u.i]===5)){let rear=at(v.k+dir);if(rear&&rear.e!==u.e&&lane(rear.k)===lane(v.k)){hurt(rear,1);showAbility(u,'base')}}
- rankAfterHit(u,v,distance,beforeHP,targetK);if(dotEnabled())dotAlliedHit(u,v)
- }else heroHit(u,amount)
+ rankAfterHit(u,v,distance,beforeHP,targetK,impact);if(dotEnabled())dotAlliedHit(u,v)
+ }else{heroHit(u,amount);if(dotUnit(u)&&amount>0)u.dotDamageRound=g.round}
  await wait(235);draw(label);if(g.hp[1-e]<=0)return result(!e)
 }
 if(!dotUnit(u)&&u.i===4){let f=g.units.find(v=>v!==u&&v.e===e&&v.h<v.full&&lane(v.k)===lane(u.k));if(f){f.h=Math.min(f.full,f.h+2);effect('k'+f.k,'+');showAbility(u,'base');await wait(170)}}rankAfterAction(u);finishSpellAction(u);draw(label)}}
-bossTick();rankRoundEnd();g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(!dotUnit(u)&&tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++});if(defend(g.i)&&g.round>=8)return result(true);if(++g.round>25)return result(false);g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false);lock=false;draw()}
+bossTick();rankRoundEnd();if(g.v31Embers)g.v31Embers=g.v31Embers.filter(x=>x.until>g.round);if(g.v31Discount)g.v31Discount.forEach(d=>delete d[g.round]);g.report.kills=g.report.hitsNow=0;g.units.forEach(u=>{if(u.bonus){u.r--;u.bonus=false}if(!dotUnit(u)&&tribes[u.i]===4&&u.i>=16&&u.i!==smith)u.s++});if(defend(g.i)&&g.round>=8)return result(true);if(++g.round>25)return result(false);g.mana=max();g.shift=g.power=false;if(g.pile.length){drawCards(1)}else if((g.hp[0]-=++g.fat)<=0)return result(false);lock=false;draw()}
 
 var rewardAudio=new Audio('victory.mp3')
 rewardAudio.preload='auto'

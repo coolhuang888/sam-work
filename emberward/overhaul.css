@@ -1,7 +1,7 @@
-/* Royal menu: five separate destinations, same hand-crafted gilded frames. */
-#app>#main button{height:min(5.8cqw,10.2cqh);margin:.22cqh 0}
+/* Royal menu: six separate destinations, same hand-crafted gilded frames. */
+#app>#main button{height:min(5.8cqw,9.3cqh);margin:.22cqh 0}
 #app>#main .brand{margin-bottom:1cqh}
-@container(max-height:420px){#app>#main button{height:min(5.8cqw,9.9cqh);margin:.15cqh 0}}
+@container(max-height:420px){#app>#main button{height:min(5.8cqw,9.1cqh);margin:.15cqh 0}}
 /* Ten chapter scenes, all with a distinct arena material and edge lighting. */
 #arena.battleChapter{background:linear-gradient(180deg,#08120fc9 0%,transparent 20%,#050b0a22 63%,#06100df0 100%),var(--battle-art) var(--scene-position,50%) center/cover no-repeat}
 .battleChapter{--stoneTint:#78915a;--floorShade:#233a20;--edge:#b1c985;--seam:#253826}
@@ -126,8 +126,6 @@
 .skillExplanation small{font-size:clamp(8px,1.45cqh,13px);color:#babeac}
 .skillExplanation p,.forgeSkillPreview p{margin:.35cqh 0;line-height:1.35;color:#ddd9c9;font-size:clamp(10px,1.8cqh,16px)}
 .skillStatus{color:var(--gem,#d4c07a)!important}
-.skillPips{position:absolute;top:.35cqh;right:.35cqh;background:#071719ed;color:#f3e5b5;border:1px solid var(--gem,#d5ba72);border-radius:4px;padding:.1cqh .35cqh;font-size:clamp(9px,1.65cqh,15px);font-style:normal;line-height:1.25;z-index:3;pointer-events:none}
-.skillPips i{position:static!important;font-style:normal;color:var(--gem,#d5ba72);margin-left:.15em;background:none!important;border:0!important;font-size:inherit!important}
 .folio .art{position:relative}
 .forgeSkillPreview{display:flex;align-items:center;justify-content:space-between;gap:1cqw;background:#0e2020;border:1px solid #b09b5b70;padding:.8cqh .8cqw;border-radius:5px;margin:.65cqh 0}
 .forgeSkillPreview>div{display:grid;gap:.35cqh;min-width:0}

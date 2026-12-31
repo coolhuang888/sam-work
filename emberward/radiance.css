@@ -51,7 +51,8 @@
 /* Native editing stays enabled for search and other form controls. */
 :is(#stage,#prologue),:is(#stage,#prologue) *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 :is(#stage,#prologue) :is(input,textarea,select,[contenteditable]:not([contenteditable="false"])){ -webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
-#app .folio .art .lineage{position:absolute;left:4%;bottom:5%;top:auto;width:22%;height:auto;max-height:36%;pointer-events:none;filter:drop-shadow(0 1px 2px #000);z-index:2}
+#app .folio .art .lineage,#app .hand .card .lineage{position:absolute;right:4%;top:3%;left:auto;bottom:auto;width:20%;height:auto;max-height:32%;pointer-events:none;filter:drop-shadow(0 1px 2px #000);z-index:3}
+#app .hand .card .lineage{right:4%;top:3%;width:22%;max-height:25%}
 #app .folio .art,#app .forgeThumb,#app .prizeArt{outline:1px solid color-mix(in srgb,var(--gem,#cba65c) 74%,#37270e);outline-offset:-2px}
 #app .folio .art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#fff2,transparent 27%),linear-gradient(0deg,#07120d70,transparent 30%);box-shadow:inset 0 0 .65em #11090288}
 #app .leaderPortrait img{border-radius:48% 48% 8% 8%;border:2px ridge var(--hero-accent);box-shadow:0 0 0 2px #21170b,0 0 0 3px #c5a15a,0 0 1.1em color-mix(in srgb,var(--hero-accent) 40%,transparent)}

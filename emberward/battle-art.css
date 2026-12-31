@@ -1,0 +1,75 @@
+/* Independent cutout frame atlas: 8 aligned frames, no per-unit hue filters. */
+#app #arena .cell .actionMiniature{filter:none!important;display:grid;align-items:end;justify-items:center;pointer-events:none;z-index:1}
+#app #arena .actionSprite,.battleDeathSprite{display:block;width:100%;aspect-ratio:1;background-image:var(--action-atlas);background-size:800% 100%;background-repeat:no-repeat;background-position:0 50%;pointer-events:none}
+#app #arena .actionSprite{animation:forgeIdle 2.4s steps(1,end) var(--idle-offset,0s) infinite}
+@keyframes forgeIdle{0%,100%{background-position:0% 50%}50%{background-position:14.285714% 50%}}
+@keyframes forgeWalk{0%,100%{background-position:28.571429% 50%}50%{background-position:42.857143% 50%}}
+#app #arena .march .actionSprite{animation:forgeWalk .32s steps(1,end) infinite}
+#app #arena .actionMiniature[data-action="prepare"] .actionSprite{animation:none;background-position:57.142857% 50%}
+#app #arena .actionMiniature[data-action="strike"] .actionSprite{animation:none;background-position:71.428571% 50%}
+#app #arena .flash .actionSprite,#app #arena .actionMiniature[data-action="hit"] .actionSprite{animation:none;background-position:85.714286% 50%}
+#stage .battleDeathFx{z-index:24;pointer-events:none}
+#stage .battleDeathSprite{background-position:100% 50%;background-size:var(--atlas-size,800%) 100%;height:100%}
+#stage .enemyDeath{transform:scaleX(-1)}
+.ember-lite #app #arena .actionSprite{animation-duration:3.6s}
+.ember-lite #app #arena .march .actionSprite{animation-duration:.38s}
+@media(prefers-reduced-motion:reduce){#app #arena .actionSprite{animation:none!important}}
+/* A static dark vignette separates the board from the scenery; no extra render loop. */
+#app #arena.battleChapter .zone{position:relative;isolation:isolate}
+#app #arena.battleChapter .zone::before{content:"";position:absolute;z-index:-1;inset:-2% 6%;pointer-events:none;background:radial-gradient(ellipse at 50% 54%,#08120e70 0%,#08120e45 49%,transparent 73%)}
+#app #arena.battleChapter #board{border:1px solid var(--edge);box-shadow:0 0 0 .12em #151b16,0 0 0 .22em var(--edge),0 0 0 .35em #222b21,0 .52em 1.1em #0009}
+#app #arena.battleChapter #board::before,#app #arena.battleChapter #board::after{width:.44em;top:-.31em;bottom:-.31em;background:linear-gradient(90deg,#14231a,var(--edge) 37%,#f4d999 52%,var(--floorShade) 80%);border:1px solid var(--edge);border-radius:.08em}
+#app #arena.battleChapter #board::before{left:-.48em}
+#app #arena.battleChapter #board::after{right:-.48em;transform:scaleX(-1)}
+#app #arena.battleChapter .cell{transition:none}
+#app #arena.battleChapter .cell.home{border-color:#66a68b7a}
+#app #arena.battleChapter .cell.away{border-color:#bb825a80}
+/* Projectile silhouettes are drawn independently from the character atlas. */
+#stage .emberBolt.battleArrow{background:none;filter:none}
+#stage .emberBolt.battleArrow::before{right:0;top:44%;width:270%;height:13%;background:linear-gradient(90deg,transparent,#bb8b56 18%,#fff3c9 80%);clip-path:none}
+#stage .emberBolt.battleArrow::after{content:"";position:absolute;right:-27%;top:29%;width:58%;height:42%;background:#fff0bc;clip-path:polygon(0 0,100% 50%,0 100%,30% 50%)}
+#stage .emberBolt.battleCannon{background:radial-gradient(circle,#fff5dc 0%,#ff9d35 35%,#803005 55%,transparent 74%);filter:none}
+#stage .emberBolt.battleCannon::before{background:linear-gradient(90deg,transparent,#e96d20,#ffe0a4);height:65%;top:15%;width:300%;border-radius:50%}
+#stage .emberBolt.battleFlame{background:radial-gradient(circle,#fff9dc 0%,#ffd656 22%,#f4511a 51%,transparent 72%);filter:none}
+#stage .emberBolt.battleFlame::before{background:linear-gradient(90deg,transparent,#b8320e,#ffe496);height:80%;top:10%;width:450%}
+#stage .emberBolt.battleArcane{background:radial-gradient(circle,#fff 0%,#bbdfff 22%,#a783ff 45%,transparent 72%);filter:none}
+#stage .emberBolt.battleArcane::before{background:linear-gradient(90deg,transparent,#9175f5,#f0e8ff);height:48%;top:26%;width:340%}
+/* A hit animates the actor, not the entire terrain tile. */
+#app #arena .cell.flash{animation:none}
+
+/* V148 reusable spell silhouettes, transparent alpha assets with inexpensive CSS fallback. */
+#stage .forgeVfx{z-index:40;pointer-events:none;background:transparent center/contain no-repeat;mix-blend-mode:screen}
+#stage .forgeVfxArt{background-size:contain}
+#stage .forgeVfx i,#stage .forgeVfx b,#stage .forgeVfx em{position:absolute;display:block;pointer-events:none;background:none}
+#stage .forgeVfx:not(.forgeVfxArt)::before{content:"";position:absolute;inset:9%;background:radial-gradient(ellipse,var(--vfx-color) 0%,transparent 65%);opacity:.32}
+#stage .forgeVfx:not(.forgeVfxArt) i{inset:15%;border:3px solid var(--vfx-color);border-radius:50%;box-shadow:0 0 .3em var(--vfx-color),inset 0 0 .3em var(--vfx-color)}
+#stage .forgeVfx:not(.forgeVfxArt) b{inset:26%;background:var(--vfx-color);clip-path:polygon(50% 0,57% 39%,100% 50%,57% 58%,50% 100%,43% 58%,0 50%,43% 39%)}
+#stage .forgeVfx-blade:not(.forgeVfxArt) i{inset:15% 8%;border:0;border-bottom:8px solid var(--vfx-color);border-radius:50%;transform:rotate(-35deg)}
+#stage .forgeVfx-arrows:not(.forgeVfxArt) b{inset:10%;background:repeating-linear-gradient(115deg,transparent 0 18%,var(--vfx-color) 19% 21%,transparent 22% 32%);clip-path:polygon(0 0,100% 0,100% 70%,20% 100%)}
+#stage .forgeVfx-fire:not(.forgeVfxArt) b{inset:12%;background:radial-gradient(circle,#fff7ce,#ffb448 30%,#f05714 52%,transparent 72%);clip-path:none}
+#stage .forgeVfx-lightning:not(.forgeVfxArt) b{inset:0 25%;background:linear-gradient(#fff,var(--vfx-color));clip-path:polygon(55% 0,15% 45%,48% 43%,14% 100%,89% 37%,57% 39%,88% 0)}
+#stage .forgeVfx-frost:not(.forgeVfxArt) b{inset:15%;clip-path:polygon(50% 0,62% 35%,95% 12%,72% 48%,98% 78%,62% 65%,50% 100%,35% 65%,2% 85%,28% 48%,4% 12%,39% 35%)}
+#stage .forgeVfx-root:not(.forgeVfxArt) i{border-radius:25% 75%;transform:rotate(35deg);border:5px double var(--vfx-color)}
+#stage .forgeVfx-curse:not(.forgeVfxArt) i{border:5px double var(--vfx-color);transform:rotate(-30deg) scaleY(.58)}
+#stage .forgeVfx-wave:not(.forgeVfxArt) b,#stage .forgeVfx-shock:not(.forgeVfxArt) b{inset:42% 4% 14%;clip-path:polygon(0 75%,20% 35%,38% 58%,62% 0,75% 42%,100% 15%,100% 100%,0 100%)}
+#stage .forgeVfx-speed:not(.forgeVfxArt) b{inset:15%;clip-path:polygon(0 20%,65% 20%,65% 0,100% 35%,65% 70%,65% 50%,0 50%)}
+#stage .forgeVfx-phantom:not(.forgeVfxArt) b{inset:15%;clip-path:polygon(38% 0,62% 0,69% 18%,65% 25%,91% 35%,81% 72%,64% 61%,72% 100%,28% 100%,36% 61%,19% 72%,9% 35%,35% 25%,31% 18%)}
+#stage .forgeVfx-tome:not(.forgeVfxArt) b{inset:30% 10%;clip-path:polygon(0 0,48% 22%,52% 22%,100% 0,100% 80%,50% 100%,0 80%)}
+#stage .forgeVfx-rally:not(.forgeVfxArt) b{inset:14% 25%;clip-path:polygon(0 0,100% 0,75% 42%,10% 42%,10% 100%,0 100%)}
+#stage .forgeShatter{filter:sepia(.5)}
+#stage .forgeVfx:not(.forgeVfxArt).forgeShatter i{border-style:dashed}
+
+/* Four actual action drawings in the expansion: idle, stride, attack, defeat. */
+#app #arena .actionMiniature[data-frames="4"] .actionSprite{background-size:400% 100%;animation:none;background-position:0 50%}
+#app #arena .march .actionMiniature[data-frames="4"] .actionSprite{animation:forgeWalk4 .32s steps(1,end) infinite}
+@keyframes forgeWalk4{0%,100%{background-position:0 50%}50%{background-position:33.333333% 50%}}
+#app #arena .actionMiniature[data-frames="4"][data-action="strike"] .actionSprite{animation:none;background-position:66.666667% 50%}
+#app #arena .flash .actionMiniature[data-frames="4"] .actionSprite{animation:none;background-position:0 50%;opacity:.68}
+
+#app #arena .forgeStatus{position:absolute;inset:10% 0 7%;z-index:2;pointer-events:none;background:center/contain no-repeat;mix-blend-mode:screen;opacity:.55}
+#app #arena .forgeFrozen{background-image:url(battle-vfx/frost.webp)}
+#app #arena .forgeCursed{background-image:url(battle-vfx/curse.webp);transform:scale(.77);opacity:.42}
+#app #arena .phantomSprite img{object-fit:contain;opacity:.85}
+
+#stage .forgeDoom{filter:hue-rotate(55deg) saturate(1.5)}
+#stage .forgeVortex{filter:hue-rotate(-25deg)}

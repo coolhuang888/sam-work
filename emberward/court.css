@@ -89,7 +89,7 @@
 #app #forgeRoster button.forgeEntry:not(.chosen):not(:focus-visible){outline:none}
 #app #forgeRoster button.forgeEntry.chosen{background:#59351c!important;outline:1px solid #e9bd75}
 #app #forgeRoster button.forgeEntry:focus-visible{outline:2px solid #fff0b8}
-#app #forgeRoster .forgeThumb{background-image:url(roster.webp);background-size:1600% 800%;background-repeat:no-repeat;box-shadow:none;pointer-events:none}
+#app #forgeRoster .forgeThumb{background:#171d19;box-shadow:none;pointer-events:none}
 /* The rotating orrery and the crystal already provide the wizard's light. */
 #app .portal .ritualAura{animation:none;mix-blend-mode:normal}
 #app .portal .ritualGround,#app .portal .ritualMage img,#app .drawRitual .drawMage,#app .drawRitual .drawLightPillar{filter:none}
@@ -109,9 +109,9 @@
  #app .portal .rateBadge:is(.q4,.q5):after{animation:none}
 }
 
-/* Summoning: paired card-management shortcuts, followed by the two draw actions. */
+/* Summoning: paired shortcuts, free daily draw, and the two paid draw actions. */
 #app .summon>footer.summonActions{
- display:grid;grid-template-columns:minmax(0,25fr) repeat(2,minmax(0,36fr));align-items:center;
+ display:grid;grid-template-columns:minmax(0,25fr) repeat(3,minmax(0,28fr));align-items:center;
  gap:1.4cqw;padding:0 2.6cqw;
 }
 #app .summonShortcuts{display:flex;align-items:center;justify-content:center;gap:.65cqw;min-width:0}
@@ -144,4 +144,14 @@
  #app .forgeScreen>header h2:before,#app .forgeScreen>header h2:after{margin:0 .3em}
  #app .forgeTopRight{gap:.7cqw}
  #app .forgeShortcuts .roundel{font-size:clamp(10px,min(1.65cqw,2.65cqh),16px);padding:.45em .85em}
+}
+
+/* Daily draw uses the same engraved button silhouette, with a compact reset label. */
+#app .summonActions .dailyFreeDraw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18em;line-height:1.05;letter-spacing:0}
+#app .summonActions .dailyFreeDraw small{display:block;font-size:.63em;color:#ffe6a6;font-weight:600;line-height:1.1}
+#app .summonActions .dailyFreeDraw:not(:disabled){filter:drop-shadow(0 0 .42em #edca74a0)}
+#app .summonActions .dailyFreeDraw:disabled small{color:#dfd0aa}
+@container(max-height:420px){
+ #app .summonActions .dailyFreeDraw{font-size:clamp(10px,min(1.6cqw,3cqh),15px)}
+ #app .summonActions .dailyFreeDraw small{font-size:.72em}
 }

@@ -19,7 +19,7 @@ function initCollection(){
   p.copies={}
   for(const i of roster){p.copies[i]=[Math.max(Number(!gate[i]||gate[i]<=p.stars.length),Math.min(3,p.deck[i]||0)),0,0,0,0,0]}
  }
- for(const i of roster)p.copies[i]??=range(6).map(()=>0)
+ for(const i of roster)p.copies[i]??=testActive()?[1,0,0,0,0,0]:range(6).map(()=>0)
  reconcileDecks();save()
 }
 function grade(i){return p.copies[i]?.findLastIndex(n=>n>0)??-1}
@@ -70,7 +70,7 @@ function physicalPile(){
  const m=normalizeDeckRanks(p.deck,p.deckRanks,!p.deckRanks)
  return roster.flatMap(i=>range(6).flatMap(q=>Array(rankCount(m,i,q)).fill(null).map(()=>({i,q}))))
 }
-function give(i,q){p.copies[i][q]++;return {i,q}}
+function give(i,q){if(!v31CardSet.has(i))throw Error("Inactive card ID "+i);p.copies[i]??=[0,0,0,0,0,0];p.copies[i][q]++;return {i,q}}
 function randomCard(weights){
  return give(roster[Math.floor(Math.random()*roster.length)],chooseRank(weights))
 }
@@ -134,6 +134,7 @@ function bonusText(i){
  return troop(i)?t('Rank bonus','品階加成')+' · '+t('Attack +','攻擊 +')+rankAttackBonus(q,i)+' · '+t('Health +','生命 +')+rankHealthBonus(q,i):spellDescription(i,q)
 }
 function revealArt(i){
+ if(newCardArt(i))return img(i)
  const source=art[i]??i
  // Four spell tiles contain a thin strip from the next atlas row at the bottom.
  // The original spell art occupies the first 284px; crop only the unwanted spill.
@@ -152,14 +153,43 @@ function summonRitual(){
  }).join('')
  return '<div class="summonRitual" aria-hidden="true"><div class="ritualAura"></div><div class="ritualSeal"><i></i><b></b></div><div class="ritualGround"></div><div class="ritualMage"><img src="summoner-mage.webp" alt=""></div><div class="ritualMotes">'+motes+'</div><div class="ritualMagic"></div></div>'
 }
+// One local-calendar free summon per profile/device. The independent ledger
+// survives test-mode resets and stale tabs, like the daily-clear ledger.
+const freeSummonKey=key+'.freeSummonDay'
+let freeSummonMemory=''
+function lastFreeSummonDay(){
+ let disk='',profile=''
+ try{disk=localStorage.getItem(freeSummonKey);profile=JSON.parse(localStorage.getItem(key))?.freeSummonDay}catch{}
+ return [disk,profile,p.freeSummonDay,freeSummonMemory].filter(s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)).sort().at(-1)||''
+}
+function freeSummonAvailable(){return lastFreeSummonDay()<attemptDate()}
+function markFreeSummon(day){
+ freeSummonMemory=day;p.freeSummonDay=day
+ try{localStorage.setItem(freeSummonKey,day)}catch{}
+}
+function freeSummonButton(){
+ const available=freeSummonAvailable()
+ return btn('<span>'+ (available?t('Daily free draw','每日免費一抽'):t('Claimed today','今日已領取'))+'</span><small>'+t('Resets at 00:00','00:00 重置')+'</small>','summon(1,true)','crestbtn dailyFreeDraw',!available)
+}
+function refreshFreeSummon(){
+ const button=document.querySelector?.('.summonActions .dailyFreeDraw')
+ if(button&&button.disabled===freeSummonAvailable())button.outerHTML=freeSummonButton()
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('storage',e=>{if(e.key===freeSummonKey||e.key===key)refreshFreeSummon()})
+ window.addEventListener('focus',refreshFreeSummon)
+ if(typeof setInterval==='function')setInterval(refreshFreeSummon,30000)
+}
+let codexSummonReturn={results:null,stable:false}
 function summonPage(results=null,stable=false){
+ codexSummonReturn={results,stable}
  cancelReveal()
  if(typeof dialogue!=='undefined')dialogue.prepareSummon()
  const rates=ranks.map((r,q)=>'<div class="rateBadge q'+q+'">'+starJewel(q)+'<small>'+tr(r)+'</small><strong>'+chances[q]+'<span>%</span></strong></div>').join('')
- app.innerHTML='<section class="summon'+(stable?' stableResult':'')+'"><header>'+btn(t('Home','首頁'),'home()','roundel')+'<h2>'+t('Hall of Echoes','英靈召喚')+'</h2><b>◈ '+p.gold+'</b></header>'+
+ app.innerHTML='<section class="summon'+(stable?' stableResult':'')+'"><header>'+ '<nav class="summonHeaderNav">'+btn(t('Home','首頁'),'home()','roundel')+btn(t('Codex','圖鑑'),'summonCardCodex()','roundel')+'</nav><h2>'+t('Hall of Echoes','英靈召喚')+'</h2><b>◈ '+p.gold+'</b></header>'+
  (results?'<div class="summonResults">'+btn(t('Rates','機率'),'summonPage()','roundel summonRates')+'<div class="rewards '+(results.length===1?'solo':'')+'">'+results.map((card,j)=>reveal(card,j,true)).join('')+'</div>'+pityDisplay()+'</div>':
  '<div class="portal">'+summonRitual()+'<h3>'+t('Awaken the echoes of the fallen.','以吾之名，喚醒沉睡的英靈。')+'</h3><div class="rates">'+rates+'</div>'+pityDisplay()+'</div>')+
- '<footer class="summonActions"><nav class="summonShortcuts" aria-label="'+t('Card shortcuts','卡牌捷徑')+'">'+btn(t('Deck','牌組'),results?'deck(0,p.recent[0].i)':'deck()','roundel')+btn(t('Forge','鍛造'),'forge()','roundel')+'</nav>'+btn(t('Draw 1','單抽')+' · ◈50','summon(1)','crestbtn',p.gold<50)+btn(t('Draw 10','十連抽')+' · ◈450 <small>−10%</small>','summon(10)','crestbtn',p.gold<450)+'</footer></section>'
+ '<footer class="summonActions"><nav class="summonShortcuts" aria-label="'+t('Card shortcuts','卡牌捷徑')+'">'+btn(t('Deck','牌組'),results?'deck(0,p.recent[0].i)':'deck()','roundel')+btn(t('Forge','鍛造'),'forge()','roundel')+'</nav>'+freeSummonButton()+btn(t('Draw 1','單抽')+' · ◈50','summon(1)','crestbtn',p.gold<50)+btn(t('Draw 10','十連抽')+' · ◈450 <small>−10%</small>','summon(10)','crestbtn',p.gold<450)+'</footer></section>'
 }
 // Commit the draw once, then show an automatic, resumable-in-order cinematic.
 let revealSession=null
@@ -252,10 +282,14 @@ function finishReveal(homeInstead=false){
  if(homeInstead){home();return}
  summonPage(results,true)
 }
-function summon(n){
- const cost=n===10?450:50
- if(revealSession||![1,10].includes(n)||p.gold<cost||!document.querySelector('.summon'))return
- p.gold-=cost;p.recent=range(n).map(()=>drawSummon());save()
+function summon(n,free=false){
+ if(revealSession||![1,10].includes(n)||!document.querySelector('.summon'))return
+ if(free&&(n!==1||!freeSummonAvailable())){refreshFreeSummon();return}
+ const cost=free?0:n===10?450:50
+ if(!free&&p.gold<cost)return
+ p.gold-=cost;p.recent=range(n).map(()=>drawSummon())
+ if(free)markFreeSummon(attemptDate())
+ save()
  revealSession={results:p.recent.slice(),phase:'ritual',timer:null,revealed:0,index:-1}
  ritualBurst(revealSession)
 }

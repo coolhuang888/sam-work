@@ -16,7 +16,7 @@ function prepare108(c){
 }
 function enemy108(i){
  const src=window.foes108[chap(i)]?.[i%10]
- return src?'<img src="'+src+'" alt="">':img(foes[i])
+ return src?'<img src="'+src+'" alt="">':legacyCardImg(foes[i])
 }
 function hdSource108(url){
  const key=/^scenes\/chapter-(\d+)\.webp$/.exec(url)

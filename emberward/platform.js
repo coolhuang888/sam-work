@@ -29,7 +29,7 @@ async function connectSDK(){
  }catch(err){loading=false;console.info('Standalone play',err.message)}
 }
 if(window.CrazyGames?.SDK)connectSDK()
-else if(!location.hostname.endsWith('chatgpt.site')&&!location.hostname.endsWith('chatgpt.com')&&!location.hostname.endsWith('chatgptusercontent.com')&&!location.hostname.endsWith('chatgpt-apps.com')&&location.hostname!=='127.0.0.1'&&location.hostname!=='coolhuang888.github.io'){
+else if(!location.hostname.endsWith('chatgpt.site')&&!location.hostname.endsWith('chatgpt.com')&&!location.hostname.endsWith('chatgptusercontent.com')&&!location.hostname.endsWith('chatgpt-apps.com')&&location.hostname!=='127.0.0.1'){
  const script=document.createElement('script')
  script.src='https://sdk.crazygames.com/crazygames-sdk-v3.js'
  script.onload=connectSDK

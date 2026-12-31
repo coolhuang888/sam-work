@@ -74,7 +74,7 @@ function toggleAutoBattle(){
  if(!autoBattleUnlocked())return
  g.auto=!g.auto
  const control=document.querySelector('.autoBattleSwitch');if(control)control.outerHTML=autoBattleControl()
- if(!lock){select=-1;draw()}
+ if(!lock){select=-1;g.swapFirst=null;draw()}
  scheduleAutoBattle()
 }
 let autoBattleTimer=null
@@ -106,7 +106,7 @@ function autoChoice(){
  const candidates=[]
  for(let j=-2;j<g.hand.length;j++){
   if(j===-1)continue
-  const i=j===-2?-2:g.hand[j],cost=j===-2?commanderMana:stats[i]?.[0],q=j===-2?0:handRank(j)
+  const i=j===-2?-2:g.hand[j],cost=j===-2?commanderMana:dotEnabled()?v31Afford(i):stats[i]?.[0],q=j===-2?0:handRank(j)
   if(!Number.isFinite(cost)||cost>g.mana)continue
   const tiles=range(27).filter(k=>legal(k,j)).map(k=>({j,k,cost,score:autoTargetScore(i,k,q)})).sort((a,b)=>b.score-a.score||a.k-b.k)
   if(tiles.length&&tiles[0].score>=0)candidates.push(tiles[0])
@@ -131,7 +131,7 @@ async function stepAutoBattle(battle){
    if(index===undefined)battle.discard=false;else choose(index)
   }else{
    const c=autoChoice()
-   if(c){select=c.j;await tile(c.k)}
+   if(c){select=c.j;await tile(c.k);if(g.swapFirst&&g.hand[select]===124){const k=range(27).find(k=>legal(k,select));if(k!==undefined)await tile(k);else{g.swapFirst=null;select=-1}}}
    else await end()
   }
  }finally{battle.autoBusy=false;if(g===battle)scheduleAutoBattle()}

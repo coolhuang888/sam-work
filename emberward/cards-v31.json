@@ -1,0 +1,462 @@
+{
+  "0": {
+    "src": "cards-v31/0.webp",
+    "name": "Sentry/哨兵",
+    "group": "人類"
+  },
+  "1": {
+    "src": "cards-v31/1.webp",
+    "name": "Tower Guard/塔盾衛",
+    "group": "人類"
+  },
+  "2": {
+    "src": "cards-v31/2.webp",
+    "name": "Longbow/長弓手",
+    "group": "精靈"
+  },
+  "3": {
+    "src": "cards-v31/3.webp",
+    "name": "Wolf Rider/狼騎兵",
+    "group": "獸人"
+  },
+  "4": {
+    "src": "cards-v31/4.webp",
+    "name": "Cleric/祭司",
+    "group": "人類"
+  },
+  "5": {
+    "src": "cards-v31/5.webp",
+    "name": "Shieldbreaker/破盾者",
+    "group": "矮人"
+  },
+  "6": {
+    "src": "cards-v31/6.webp",
+    "name": "Cannon/砲手",
+    "group": "矮人"
+  },
+  "7": {
+    "src": "cards-v31/7.webp",
+    "name": "Warhawk/戰鷹",
+    "group": "精靈"
+  },
+  "8": {
+    "src": "cards-v31/8.webp",
+    "name": "Ward/聖盾",
+    "group": "spells0"
+  },
+  "9": {
+    "src": "cards-v31/9.webp",
+    "name": "Fireball/火球",
+    "group": "spells0"
+  },
+  "10": {
+    "src": "cards-v31/10.webp",
+    "name": "Snare/藤縛",
+    "group": "spells0"
+  },
+  "11": {
+    "src": "cards-v31/11.webp",
+    "name": "Tempest/雷暴",
+    "group": "spells0"
+  },
+  "16": {
+    "src": "cards-v31/16.webp",
+    "name": "Oathbow/誓約弓手",
+    "group": "人類"
+  },
+  "19": {
+    "src": "cards-v31/19.webp",
+    "name": "Oath Cannoneer/誓約砲手",
+    "group": "人類"
+  },
+  "21": {
+    "src": "cards-v31/21.webp",
+    "name": "Royal Engineer/王城工兵",
+    "group": "人類"
+  },
+  "23": {
+    "src": "cards-v31/23.webp",
+    "name": "Gryphon Lancer/獅鷲槍騎",
+    "group": "人類"
+  },
+  "24": {
+    "src": "cards-v31/24.webp",
+    "name": "Temple Marshal/聖殿統領",
+    "group": "人類"
+  },
+  "25": {
+    "src": "cards-v31/25.webp",
+    "name": "Grove Warden/翠林衛士",
+    "group": "精靈"
+  },
+  "27": {
+    "src": "cards-v31/27.webp",
+    "name": "Elven Courier/精靈信使",
+    "group": "精靈"
+  },
+  "28": {
+    "src": "cards-v31/28.webp",
+    "name": "Moonbranch Seer/月枝先知",
+    "group": "精靈"
+  },
+  "29": {
+    "src": "cards-v31/29.webp",
+    "name": "Thorn Axe Dancer/荊棘斧舞者",
+    "group": "精靈"
+  },
+  "32": {
+    "src": "cards-v31/32.webp",
+    "name": "Soulpiercer/穿魂弩手",
+    "group": "精靈"
+  },
+  "34": {
+    "src": "cards-v31/34.webp",
+    "name": "Ancient Tree Spirit/古樹聖靈",
+    "group": "精靈"
+  },
+  "35": {
+    "src": "cards-v31/35.webp",
+    "name": "Tusk Brawler/獠牙鬥士",
+    "group": "獸人"
+  },
+  "36": {
+    "src": "cards-v31/36.webp",
+    "name": "Tusk Huntspear/獠牙獵槍手",
+    "group": "獸人"
+  },
+  "37": {
+    "src": "cards-v31/37.webp",
+    "name": "Wildland Bow/荒野獸弓",
+    "group": "獸人"
+  },
+  "38": {
+    "src": "cards-v31/38.webp",
+    "name": "Blooddrum Shaman/血鼓薩滿",
+    "group": "獸人"
+  },
+  "39": {
+    "src": "cards-v31/39.webp",
+    "name": "Tusk Berserker/獠牙狂斧",
+    "group": "獸人"
+  },
+  "41": {
+    "src": "cards-v31/41.webp",
+    "name": "Rift Bat/裂翼蝠魔",
+    "group": "獸人"
+  },
+  "44": {
+    "src": "cards-v31/44.webp",
+    "name": "Earthsplit Rhino Rider/裂地犀騎",
+    "group": "獸人"
+  },
+  "46": {
+    "src": "cards-v31/46.webp",
+    "name": "Bone Gravekeeper/白骨守墓者",
+    "group": "亡靈"
+  },
+  "47": {
+    "src": "cards-v31/47.webp",
+    "name": "Gravelock Halberd/墓鎖長戟",
+    "group": "亡靈"
+  },
+  "48": {
+    "src": "cards-v31/48.webp",
+    "name": "Soulstring Wraith/魂弦遊鬼",
+    "group": "亡靈"
+  },
+  "50": {
+    "src": "cards-v31/50.webp",
+    "name": "Soul Lantern/冥燈引魂者",
+    "group": "亡靈"
+  },
+  "51": {
+    "src": "cards-v31/51.webp",
+    "name": "Ash Axeman/灰燼斧手",
+    "group": "亡靈"
+  },
+  "52": {
+    "src": "cards-v31/52.webp",
+    "name": "Bone Soul Cannon/枯骨魂砲",
+    "group": "亡靈"
+  },
+  "54": {
+    "src": "cards-v31/54.webp",
+    "name": "Flesh Stitcher/縫屍匠",
+    "group": "亡靈"
+  },
+  "57": {
+    "src": "cards-v31/57.webp",
+    "name": "Gravecrown Lich/冥冠巫王",
+    "group": "亡靈"
+  },
+  "58": {
+    "src": "cards-v31/58.webp",
+    "name": "Iron Bulwark/黑鐵重衛",
+    "group": "矮人"
+  },
+  "59": {
+    "src": "cards-v31/59.webp",
+    "name": "Mine Spearwarden/礦脈槍衛",
+    "group": "矮人"
+  },
+  "62": {
+    "src": "cards-v31/62.webp",
+    "name": "Earth Rune Seer/地脈符師",
+    "group": "矮人"
+  },
+  "64": {
+    "src": "cards-v31/64.webp",
+    "name": "Rune Smith/符文工匠",
+    "group": "矮人"
+  },
+  "65": {
+    "src": "cards-v31/65.webp",
+    "name": "Copper-Eye Ballista/銅眼機弩",
+    "group": "矮人"
+  },
+  "67": {
+    "src": "cards-v31/67.webp",
+    "name": "Mountainheart Colossus/山心巨像",
+    "group": "矮人"
+  },
+  "68": {
+    "src": "cards-v31/68.webp",
+    "name": "Moltscale Guard/熔鱗守衛",
+    "group": "巨龍"
+  },
+  "69": {
+    "src": "cards-v31/69.webp",
+    "name": "Dragonfang Lancer/龍牙刺衛",
+    "group": "巨龍"
+  },
+  "70": {
+    "src": "cards-v31/70.webp",
+    "name": "Ember Salamander/炎鳴火蜥",
+    "group": "巨龍"
+  },
+  "72": {
+    "src": "cards-v31/72.webp",
+    "name": "Dragonblood Priest/龍脈祭使",
+    "group": "巨龍"
+  },
+  "74": {
+    "src": "cards-v31/74.webp",
+    "name": "Magma Behemoth/熔岩巨獸",
+    "group": "巨龍"
+  },
+  "75": {
+    "src": "cards-v31/75.webp",
+    "name": "Emberwing/龍焰飛翼",
+    "group": "巨龍"
+  },
+  "78": {
+    "src": "cards-v31/78.webp",
+    "name": "Flamecrown Charger/焰冠奔龍",
+    "group": "巨龍"
+  },
+  "79": {
+    "src": "cards-v31/79.webp",
+    "name": "Molten Crown Dragon/熔冠古龍",
+    "group": "巨龍"
+  },
+  "80": {
+    "src": "cards-v31/80.webp",
+    "name": "Fallen Hound/墮影獵犬",
+    "group": "惡魔"
+  },
+  "82": {
+    "src": "cards-v31/82.webp",
+    "name": "Searing Hexbow/蝕脈咒射手",
+    "group": "惡魔"
+  },
+  "84": {
+    "src": "cards-v31/84.webp",
+    "name": "Dusk Oracle/暮影先知",
+    "group": "惡魔"
+  },
+  "85": {
+    "src": "cards-v31/85.webp",
+    "name": "Soulrending Judge/裂魂審刑者",
+    "group": "惡魔"
+  },
+  "86": {
+    "src": "cards-v31/86.webp",
+    "name": "Abyss Eye/深淵眼魔",
+    "group": "惡魔"
+  },
+  "87": {
+    "src": "cards-v31/87.webp",
+    "name": "Nightmare Wing/夜魘翼獸",
+    "group": "惡魔"
+  },
+  "88": {
+    "src": "cards-v31/88.webp",
+    "name": "Bloodpact Smith/血契鑄魔",
+    "group": "惡魔"
+  },
+  "91": {
+    "src": "cards-v31/91.webp",
+    "name": "Abyssal Pact King/深淵契王",
+    "group": "惡魔"
+  },
+  "92": {
+    "src": "cards-v31/92.webp",
+    "name": "Dawn Gate Oathkeeper/晨門守誓者",
+    "group": "天使"
+  },
+  "93": {
+    "src": "cards-v31/93.webp",
+    "name": "Holy Spear Warden/聖槍裁護者",
+    "group": "天使"
+  },
+  "94": {
+    "src": "cards-v31/94.webp",
+    "name": "Starfeather Archer/星羽射手",
+    "group": "天使"
+  },
+  "96": {
+    "src": "cards-v31/96.webp",
+    "name": "Dawn Pilgrim/晨曦巡禮者",
+    "group": "天使"
+  },
+  "97": {
+    "src": "cards-v31/97.webp",
+    "name": "Judgment Blade/裁決重刃",
+    "group": "天使"
+  },
+  "99": {
+    "src": "cards-v31/99.webp",
+    "name": "Lightfeather Swan/光羽天鵝",
+    "group": "天使"
+  },
+  "102": {
+    "src": "cards-v31/102.webp",
+    "name": "Sunwheel Rider/日輪騎使",
+    "group": "天使"
+  },
+  "103": {
+    "src": "cards-v31/103.webp",
+    "name": "Whitewing Angel/白翼天使",
+    "group": "天使"
+  },
+  "104": {
+    "src": "cards-v31/104.webp",
+    "name": "Repel/震退",
+    "group": "spells0"
+  },
+  "105": {
+    "src": "cards-v31/105.webp",
+    "name": "Meteor/隕火",
+    "group": "spells0"
+  },
+  "106": {
+    "src": "cards-v31/106.webp",
+    "name": "Codex/秘典",
+    "group": "spells0"
+  },
+  "107": {
+    "src": "cards-v31/107.webp",
+    "name": "Mend/治療",
+    "group": "spells0"
+  },
+  "108": {
+    "src": "cards-v31/108.webp",
+    "name": "Rally/集結",
+    "group": "spells8"
+  },
+  "109": {
+    "src": "cards-v31/109.webp",
+    "name": "Frost/霜凍",
+    "group": "spells8"
+  },
+  "110": {
+    "src": "cards-v31/110.webp",
+    "name": "Spark/火花",
+    "group": "spells8"
+  },
+  "111": {
+    "src": "cards-v31/111.webp",
+    "name": "Aegis/神盾",
+    "group": "spells8"
+  },
+  "112": {
+    "src": "cards-v31/112.webp",
+    "name": "Sunder/碎盾",
+    "group": "spells8"
+  },
+  "113": {
+    "src": "cards-v31/113.webp",
+    "name": "Sprint/疾行",
+    "group": "spells8"
+  },
+  "114": {
+    "src": "cards-v31/114.webp",
+    "name": "Volley/箭雨",
+    "group": "spells8"
+  },
+  "115": {
+    "src": "cards-v31/115.webp",
+    "name": "Focus/專注",
+    "group": "spells8"
+  },
+  "116": {
+    "src": "cards-v31/116.webp",
+    "name": "Bless/祝福",
+    "group": "spells16"
+  },
+  "117": {
+    "src": "cards-v31/117.webp",
+    "name": "Flood/洪流",
+    "group": "spells16"
+  },
+  "118": {
+    "src": "cards-v31/118.webp",
+    "name": "Silence/沉默",
+    "group": "spells16"
+  },
+  "119": {
+    "src": "cards-v31/119.webp",
+    "name": "Tonic/靈藥",
+    "group": "spells16"
+  },
+  "120": {
+    "src": "cards-v31/120.webp",
+    "name": "Vortex/漩渦",
+    "group": "spells16"
+  },
+  "121": {
+    "src": "cards-v31/121.webp",
+    "name": "Doom/末日",
+    "group": "spells16"
+  },
+  "122": {
+    "src": "cards-v31/122.webp",
+    "name": "Chill/冰箭",
+    "group": "spells16"
+  },
+  "123": {
+    "src": "cards-v31/123.webp",
+    "name": "Beacon/烽火",
+    "group": "spells16"
+  },
+  "124": {
+    "src": "cards-v31/124.webp",
+    "name": "Formation Shift/戰陣轉移",
+    "group": "spells24"
+  },
+  "125": {
+    "src": "cards-v31/125.webp",
+    "name": "Soul Cleanse/淨魂",
+    "group": "spells24"
+  },
+  "126": {
+    "src": "cards-v31/126.webp",
+    "name": "Phantom Decoy/幻影替身",
+    "group": "spells24"
+  },
+  "127": {
+    "src": "cards-v31/127.webp",
+    "name": "Tactical Orders/軍令調度",
+    "group": "spells24"
+  }
+}
