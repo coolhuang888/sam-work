@@ -23,7 +23,7 @@ function openPrologue(replay=false){
  const clip=new Audio('prologue.mp3?v=cinematic62'),pictures=['night','scenes/chapter-10','arch','home'].map(k=>{const pic=new Image();pic.src=k+'.webp';return pic})
  // Optional extras: use the original roster's transparent sprite atlases.
  // Never hold the opening timeline for these background cameos.
- const raceCameos=Object.fromEntries([48,50,79].map(id=>{const pic=new Image();pic.src='battle-sprites/'+id+'.webp';return [id,pic]}))
+ const raceCameos=Object.fromEntries([48,50,75,79].map(id=>{const pic=new Image();pic.src='battle-sprites/'+id+'.webp';return [id,pic]}))
  clip.playbackRate=PACE;clip.preservesPitch=true
  const sat=x=>Math.min(1,Math.max(x,0)),smooth=x=>{let z=sat(x);return z*z*(3-2*z)}
  let frame,done=false,s=0,last=0,paused=false,ready=false,w,h,attempting=false,wasAllowed=false
@@ -72,23 +72,48 @@ function openPrologue(replay=false){
   if(img.naturalWidth)ctx.drawImage(img,0,0,650,366)
  }
  // Compose at the same world scale and parallax as the painted backdrop.
- function raceSilhouette(id,pose,x,y,size,alpha){
+ function raceSilhouette(id,pose,x,y,size,alpha,angle=0,glow=''){
   const img=raceCameos[id]
   if(!img?.naturalWidth||img.naturalWidth<(pose+1)*224||alpha<=0)return
-  ctx.save();ctx.globalAlpha*=alpha
-  ctx.drawImage(img,pose*224,0,224,224,x-size/2,y-size/2,size,size)
+  ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(angle)
+  if(glow){ctx.shadowColor=glow;ctx.shadowBlur=light?5:9}
+  ctx.drawImage(img,pose*224,0,224,224,-size/2,-size/2,size,size)
+  ctx.restore()
+ }
+ // Independent translucent trails in world space make the ascent visible,
+ // without altering the existing castle, camera, narration or timeline.
+ function spiritWake(x,y,size,fade,seed){
+  if(fade<=0)return
+  ctx.save();ctx.globalCompositeOperation='screen'
+  for(let j=0;j<(light?5:9);j++){
+   const t=(j*.16+s*.46+seed)%1,alpha=fade*(1-t)*.20,dx=-size*(.10+t*.52),dy=size*(.17+t*.20)+Math.sin(t*7+s*2+seed)*8
+   lamp(x+dx,y+dy,size*(.09+t*.11),alpha,'100,225,219')
+  }
   ctx.restore()
  }
  function valleySpirits(){
-  const t=sat((s-.35)/3.4),fade=smooth((s-.35)/.65)*smooth((3.85-s)/.7)
-  // Two distinct undead silhouettes emerge from the mist; a slow drift, not a combat animation.
-  raceSilhouette(48,1,410+92*t,260-15*t+4*Math.sin(s*1.8),86,.72*fade)
-  raceSilhouette(50,0,358+66*t,268-10*t+3*Math.sin(s*1.5+.8),69,.62*fade)
+  const t=sat((s-.28)/3.57),fade=smooth((s-.28)/.5)*smooth((4.05-s)/.62)
+  // Rise out of the lower valley toward the distant castle, visibly separated
+  // from the ground. Different depths and frequencies give a layered flight.
+  const x1=334+205*t,y1=238-110*t+9*Math.sin(s*3.1),size1=142+10*t
+  const x2=195+199*t,y2=265-82*t+7*Math.sin(s*2.65+.7),size2=112+8*t
+  spiritWake(x2,y2,size2,.74*fade,.37)
+  raceSilhouette(50,1,x2,y2,size2,.88*fade,-.10,'rgba(98,209,198,.58)')
+  spiritWake(x1,y1,size1,fade,.1)
+  raceSilhouette(48,1,x1,y1,size1,.98*fade,-.12+.035*Math.sin(s*2.8),'rgba(121,232,224,.66)')
  }
  function distantDragon(){
-  const t=sat((s-3.55)/3.15),fade=smooth((s-3.55)/.55)*smooth((6.7-s)/.8)
-  // The flight pose is a real atlas frame; glide through the far, ash-filled sky.
-  raceSilhouette(79,1,152+170*t,67+7*Math.sin(t*Math.PI),87,.88*fade)
+  const t=sat((s-3.42)/3.46),fade=smooth((s-3.42)/.5)*smooth((7.02-s)/.68)
+  // A high far dragon and a much closer dragon with actual wing-pose
+  // cycling; both cross a broad stretch of sky and bank as they climb.
+  const farX=350+328*t,farY=62-18*t+6*Math.sin(t*Math.PI*2)
+  raceSilhouette(79,1,farX,farY,100,.88*fade,-.10)
+  const cycle=[0,1,2,3,2,1],phase=(s-3.42)*3.8
+  const pose=cycle[Math.floor(Math.max(0,phase))%cycle.length]
+  const x=-45+720*t,y=157-61*t+12*Math.sin(phase*Math.PI/3),size=168+25*Math.sin(t*Math.PI)
+  // The atlas contains distinct wings-up and wings-down frames; banking is
+  // layered on the moving body rather than stretching the sprite.
+  raceSilhouette(75,pose,x,y,size,fade,-.09+.065*Math.sin(phase*Math.PI/3),'rgba(255,169,82,.32)')
  }
  function beacon(){
   let heat=smooth((s-1.16)/.5),pulse=1+.06*Math.sin(16*s)+.035*Math.cos(28*s)

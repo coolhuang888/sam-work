@@ -170,7 +170,28 @@ function closeBox(){$('box')?.remove();if(typeof scheduleAutoBattle==='function'
 function modal(s){closeBox();app.insertAdjacentHTML('beforeend','<div class="shade" id="box"><div class="panel">'+s+'</div></div>')}
 function toggle(k){p[k]=!p[k];save();play();if(k==='on'&&p.on)uiCue('button');if(muted||document.hidden||!p.voice||!p.on)dialogue.stop();home()}
 // Hold the previous complete scene until the destination artwork is decoded.
-const sceneImages=new Map()
+const sceneImages=new Map(),sceneHD=new Map()
+const SCENE_NAV_TIMEOUT=1200
+// HD is optional: preload the ordinary asset independently; never block navigation on the HD script.
+function warmSceneHD(url){
+ const key=typeof hdSource108==='function'&&hdSource108(url)
+ if(!key||sceneHD.has(key))return
+ const job=asset108(key).then(ok=>{
+  const src=ok&&hd108[key];if(!src)return false
+  const image=new Image();image.decoding='async';image.fetchPriority='low';image.src=src
+  return typeof image.decode==='function'?image.decode().then(()=>true,()=>false):new Promise(resolve=>{if(image.complete)resolve(image.naturalWidth>0);else{image.onload=()=>resolve(true);image.onerror=()=>resolve(false)}})
+ }).then(ok=>{
+  if(!ok){sceneHD.delete(key);return false}
+  const src=hd108[key],chapter=key.startsWith('land')?+key.split('-')[1]:0
+  if(chapter){
+   routesBackground[chapter-1]=src
+   app.querySelector('.atlas.chapter-'+(chapter-1))?.style.setProperty('--chapter-art','url('+src+')')
+   if(chapter>1)app.querySelector('#arena.scene-'+chapter)?.style.setProperty('--battle-art','url('+src+')')
+  }
+  return true
+ },()=>{sceneHD.delete(key);return false})
+ sceneHD.set(key,job)
+}
 let sceneNavigation=0,sceneNotice=null
 function loadSceneImage(url,priority='low'){
  if(!url||typeof Image==='undefined')return null
@@ -201,31 +222,34 @@ function loadSceneImage(url,priority='low'){
    else complete(image.naturalWidth>0)
   }
   image.onerror=()=>complete(false)
-  const key=typeof hdSource108==='function' && hdSource108(url)
-  if(key)asset108(key).then(ok=>{
-   if(finished)return
-   const src=ok&&hd108[key]
-   if(src&&key.startsWith('land'))routesBackground[+key.split('-')[1]-1]=src
-   image.src=src||url
-  })
-  else image.src=url
+  image.src=url
  })
  sceneImages.set(url,record)
+ // Decode the normal image first; the optional HD source can arrive in the background.
+ record.promise.then(()=>warmSceneHD(url))
  return record
 }
 function transitionScene(url,render){
  const token=++sceneNavigation
  sceneNotice?.remove();sceneNotice=null
- const record=loadSceneImage(url,'high')
+ let record
+ try{record=loadSceneImage(url,'high')}catch{return render()}
  if(!record||record.ready)return render()
- const first=app.firstElementChild,last=app.lastElementChild
+ // Anchor the interactive screen, not a decorative node (the home ranger is inserted asynchronously).
+ const screen=app.querySelector('#main,.atlas,.prebattle,#arena,.study,.summon,.deckScreen,.forgeScreen')||app.firstElementChild
+ const priorBox=app.querySelector('#box')
  const notice=document.createElement('div')
  notice.className='sceneNotice';notice.setAttribute('role','status')
  notice.textContent=t('Loading scene…','場景載入中…')
  app.appendChild(notice);sceneNotice=notice
- return record.promise.then(()=>{
-  // A later navigation or another screen must never be overwritten by this load.
-  const active=token===sceneNavigation&&app.firstElementChild===first&&app.lastElementChild===notice&&notice.previousElementSibling===last
+ let timer
+ // Do not let a missing/slow image prevent access to the destination view.
+ const deadline=new Promise(resolve=>{timer=setTimeout(resolve,SCENE_NAV_TIMEOUT)})
+ return Promise.race([record.promise,deadline]).catch(()=>{}).then(()=>{
+  clearTimeout(timer)
+  // Cosmetic DOM changes on the current screen do not cancel navigation.
+  // Replaced screens and superseding navigation still cannot be overwritten.
+  const active=token===sceneNavigation&&screen?.parentNode===app&&app.querySelector('#box')===priorBox&&notice.parentNode===app
   notice.remove()
   if(sceneNotice===notice)sceneNotice=null
   if(active)return render()
@@ -302,14 +326,10 @@ function start(i,test=false){
  return transitionScene(typeof battleSceneArt==='function'?battleSceneArt(i):typeof sceneArt==='function'?sceneArt(i):null,()=>startBattle(i,test))
 }
 function startBattle(i,test=false){
- if(window.foes108&&!window.foes108[chap(i)]){
-  const nav=sceneNavigation,first=app.firstElementChild
-  asset108('foe108-'+chap(i)).then(ok=>{
-   if(nav===sceneNavigation&&first===app.firstElementChild)begin108(i,test)
-  })
-  return
- }
- begin108(i,test)
+ // Chapter portraits are optional. The built-in legacy portrait fallback is always usable.
+ // Begin immediately, regardless of the state of the background asset request.
+ if(window.foes108&&!window.foes108[chap(i)])asset108('foe108-'+chap(i))
+ return begin108(i,test)
 }
 function begin108(i,test=false){if(!test&&!attemptsLeft(i)){g=null;return renderIntro(test,i)}let physical=physicalPile();for(let j=physical.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[physical[j],physical[k]]=[physical[k],physical[j]]}
 for(let [j,id] of (i===0?[0,1,2,3,9,3]:[0,1,2]).entries()){if(j>=physical.length)break;let k=physical.findIndex((card,k)=>k>=j&&card.i===id);if(k>=0)[physical[j],physical[k]]=[physical[k],physical[j]]}

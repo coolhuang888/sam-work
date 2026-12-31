@@ -101,7 +101,7 @@
   let x=w*.5,y=h*.46
   if(rite&&focus){const a=center(focus);x=a.x;y=a.y}
   if(!lite&&rite){
-   const elapsed=(now-stamp)/1000
+   const elapsed=Math.max(0,(now-stamp)/1000)
    glow(x,y,h*.46,color,.13+.05*Math.sin(t*4))
    ctx.save();ctx.translate(x,y);ctx.rotate(t*.11)
    for(let j=0;j<24;j++){
