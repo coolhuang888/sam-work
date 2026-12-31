@@ -750,13 +750,16 @@ function enemyRankCap(stage){
  return Math.min(5,enemyRankCaps[c]+((c===2||c===4||c===6||c===8)&&s>=7?1:0))
 }
 function enemyPressure(stage,round){
- const c=chap(stage),boss=isBoss(stage),late=stage%10>=5
- // Spend real mana and draw from a finite 30-card deck; no skipped even
- // rounds. Early waves have room for mistakes, later ones threaten two lanes.
- const mana=Math.min(round,c===0?(boss?7:5):c<4?7:c<7?8:9)
- const plays=round<=2||c<2?1:1+(round%(boss?4:c>=6&&late?4:c>=6||late?5:6)===0?1:0)
+ const c=chap(stage),boss=isBoss(stage)
+ // Tutorial and chapter two are gentle. From chapter three the AI learns to
+ // chain more cards; from chapter seven it spends the same mana cap as the
+ // player and plays until no useful legal affordable card remains.
+ // The deck is still finite and draws normally; there is no free mana or draw.
+ const mana=Math.min(round,c===0?(boss?7:5):c<3?7:c<4?8:c<6?9:10)
+ const plays=c<2?1:c<6?Math.min(mana,c):mana
+ const spellLimit=c<4?1:c<6?2:plays
  const draw=round<=1?0:1
- return {mana,plays,draw}
+ return {mana,plays,spellLimit,draw}
 }
 function activeEnemyCard(i,race=tribes[i]){
  if(v31CardSet.has(i)&&troop(i))return i;
@@ -876,20 +879,20 @@ function enemyPlayTurn(){
  if(!g.enemyHand)initEnemyDeck(g.i)
  const c=chap(g.i),pressure=enemyPressure(g.i,g.round)
  drawEnemyCards(pressure.draw)
- let budget=Math.min(max(),pressure.mana),spellPlayed=false
- const plays=pressure.plays
+ let budget=Math.min(max(),pressure.mana),spellsPlayed=0
+ const plays=Math.min(pressure.plays,budget)
  for(let j=0;j<plays;j++){
   let candidates=[]
   g.enemyHand.forEach((card,index)=>{
-   const cost=dotEnabled()?v31Afford(card.i,1):stats[card.i][0];if(cost>budget||spell(card.i)&&spellPlayed) return
+   const cost=dotEnabled()?v31Afford(card.i,1):stats[card.i][0];if(cost<=0||cost>budget||spell(card.i)&&spellsPlayed>=pressure.spellLimit) return
    const list=troop(card.i)?enemyUnitMoves(card):enemySpellMoves(card)
    for(const move of list)candidates.push({...move,card,index,cost})
   })
   candidates.sort((a,b)=>b.score-a.score||a.index-b.index||a.k-b.k)
   const choice=candidates[0];if(!choice)break
-  g.enemyHand.splice(choice.index,1);budget-=dotEnabled()?v31Spend(choice.card.i,1):choice.cost
-  if(spell(choice.card.i)){spellPlayed=true;if(typeof skillFX==='function')skillFX(choice.k,N(choice.card.i),'✦',choice.card.q);if(typeof castSpellGrowth==='function')void castSpellGrowth(choice.card.i,choice.k,1,choice.first??null).catch(()=>{})}
-  choice.act();g.enemyPlayed.push({i:choice.card.i,q:choice.card.q,k:choice.k,round:g.round})
+  g.enemyHand.splice(choice.index,1);const spent=dotEnabled()?v31Spend(choice.card.i,1):choice.cost;budget-=spent
+  if(spell(choice.card.i)){spellsPlayed++;if(typeof skillFX==='function')skillFX(choice.k,N(choice.card.i),'✦',choice.card.q);if(typeof castSpellGrowth==='function')void castSpellGrowth(choice.card.i,choice.k,1,choice.first??null).catch(()=>{})}
+  choice.act();g.enemyPlayed.push({i:choice.card.i,q:choice.card.q,k:choice.k,round:g.round,cost:spent})
  }
  g.enemyMana=budget
 }
