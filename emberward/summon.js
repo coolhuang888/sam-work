@@ -143,7 +143,7 @@ function revealArt(i){
 }
 function reveal({i,q},j,interactive=false){
  const behavior=interactive?' role="button" tabindex="0" aria-label="'+N(i)+' · '+tr(ranks[q])+' · '+t('View card details','查看卡牌詳情')+'" onclick="manage('+i+','+q+',true)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}"':''
- return '<article class="prizeCard q'+q+(interactive?' inspectablePrize':'')+'" style="--slot:'+j+'"'+behavior+'><div class="prizeArt">'+revealArt(i)+'</div><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+'</small></article>'
+ return '<article class="prizeCard q'+q+(interactive?' inspectablePrize':'')+'" style="--slot:'+j+'"'+behavior+'><div class="prizeArt">'+revealArt(i)+(troop(i)?'<span class="prizeLineage">'+lineageCrest(i)+'</span>':'')+'</div><strong>'+N(i)+'</strong><small>'+tr(ranks[q])+'</small></article>'
 }
 // The conjurer is a separate alpha sprite; only the character and arcane effects animate.
 function summonRitual(){

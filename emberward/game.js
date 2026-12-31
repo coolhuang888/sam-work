@@ -307,9 +307,12 @@ function cardHint(i,u=null,cardRank=null){
  const status=!u&&g?cardPlayState(i,q):'',blocked=status==='unaffordable'||status==='noTarget'
  const metric=(css,label,value,title='')=>'<div class="readoutMetric '+css+'"'+(title?' title="'+title+'"':'')+'>'+readoutIcon(css)+'<div class="readoutText"><small>'+label+'</small><strong>'+value+'</strong></div></div>'
  const damageType=dotCard(i)?(dotCards[i].type==='magic'?t('Magic','魔法'):t('Physical','物理')):''
- const identity=troop(i)?'<div class="readoutMetric readoutRace troopReadoutIdentity" title="'+N(i)+'"><span class="readoutIdentityIcon">'+readoutIcon('readoutRace')+'</span><div class="readoutText"><small>'+(u?.phantom?t('Phantom','幻影'):u?.summon?t('Skeleton','骸骨'):t('Race','種族'))+(damageType?' · '+damageType:'')+'</small><strong><span>'+tr(races[tribes[i]])+'</span><span class="readoutRank q'+q+'">'+tr(ranks[q])+'</span></strong></div></div>':metric('readoutRace',t('Type','卡種'),t('Spell','法術')+' · '+tr(ranks[q]))
- const effect=troop(i)?skill:'<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
- if(!troop(i))return '<div class="tacticalReadout spellReadout">'+identity+effect+'</div>'
+ if(!troop(i)){
+  const warning=blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':''
+  return '<div class="tacticalReadout spellReadout"><div class="readoutMetric readoutRace spellReadoutIdentity">'+readoutIcon('readoutRace')+'<div class="readoutText"><small>'+t('Spell','法術')+'</small><strong class="readoutRank q'+q+'">'+tr(ranks[q])+'</strong></div></div><div class="readoutEffect spellReadoutEffect">'+readoutIcon('readoutEffect')+'<div class="spellEffectCopy'+(skill.length>100?' longCopy':'')+'"><small>'+t('Effect','效果')+'</small>'+warning+' <strong>'+skill+'</strong></div></div></div>'
+ }
+ const identity='<div class="readoutMetric readoutRace troopReadoutIdentity" title="'+N(i)+'"><span class="readoutIdentityIcon">'+readoutIcon('readoutRace')+'</span><div class="readoutText"><small>'+(u?.phantom?t('Phantom','幻影'):u?.summon?t('Skeleton','骸骨'):t('Race','種族'))+(damageType?' · '+damageType:'')+'</small><strong><span>'+tr(races[tribes[i]])+'</span><span class="readoutRank q'+q+'">'+tr(ranks[q])+'</span></strong></div></div>'
+ const effect=skill
  return '<div class="tacticalReadout">'+identity+
   metric('readoutAttack',t('Attack','攻擊'),u?effectiveAttack(u):atk(i,q))+
   metric('readoutHealth',t('Health','生命'),u?u.h:life(i,q))+

@@ -901,3 +901,36 @@ html:lang(zh) #app :is(.readoutMetric strong,.commanderSkillLabel strong,.quickC
 #app .bondReferenceOwner small{display:block;color:var(--gem,#c4b99a);font-size:.8em}
 @container(max-height:460px){#app .codexHeaderNav{gap:.2em}#app .codexHeaderNav button{font-size:.79em;padding:.32em .5em}#app .raceBondReference{font-size:clamp(10px,min(1.7cqw,2.85cqh),14px)}#app .bondReferenceGrid{gap:.4em}}
 @container(max-width:650px){#app .bondReferenceGrid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Spell inspection: use the entire plaque and keep effect text within its height.
+   The fixed battlefield/hand geometry is intentionally unchanged. */
+#arena .tacticalReadout.spellReadout{width:min(94cqw,1750px);grid-template-columns:minmax(0,1.15fr) minmax(0,5.35fr)}
+#arena .spellReadoutIdentity{justify-content:flex-start;gap:.42cqw}
+#arena .spellReadoutIdentity .readoutText{flex:1;min-width:0;gap:.08em}
+#arena .spellReadoutIdentity small,#arena .spellReadoutIdentity strong{max-width:none;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0;line-height:1.05}
+#arena .spellReadoutIdentity strong{color:var(--gem,#f6d896);font-size:clamp(11px,min(1.3cqw,2.4cqh),22px)}
+#arena .spellReadoutEffect{gap:.45cqw;padding-inline:.65cqw .25cqw;min-width:0}
+#arena .spellEffectCopy{min-width:0;flex:1;text-align:left;overflow-wrap:anywhere;white-space:normal;color:#fff0c7;font:550 clamp(10px,min(1.18cqw,2.15cqh),20px)/1.18 var(--text);letter-spacing:0}
+#arena .spellEffectCopy.longCopy{font-size:clamp(9px,min(1.03cqw,1.9cqh),18px)}
+#arena .spellEffectCopy small{display:inline;font:650 .86em/1.05 var(--text);color:#e2c0ff;margin-right:.4em;white-space:nowrap;letter-spacing:0}
+#arena .spellEffectCopy strong{display:inline;font:inherit;white-space:normal;overflow-wrap:anywhere;color:#fff0c7}
+#arena .spellEffectCopy .readoutBlocked{display:inline;font-size:.76em;margin-right:.35em;white-space:nowrap}
+@container(max-height:460px){
+ #arena .tacticalReadout.spellReadout{width:96cqw;grid-template-columns:minmax(0,1.08fr) minmax(0,4.6fr);padding-inline:1.4cqw}
+ #arena .spellReadoutIdentity{padding-inline:.22cqw;gap:2px}
+ #arena .spellReadoutIdentity .readoutText{gap:1px}
+ #arena .spellReadoutIdentity strong{font-size:clamp(9px,min(1.45cqw,2.3cqh),12px)}
+ #arena .spellReadoutIdentity small{font-size:clamp(8px,1.8cqh,10px)}
+ #arena .spellReadoutEffect{gap:3px;padding-inline:.45cqw .2cqw}
+ #arena .spellEffectCopy{font-size:clamp(8px,min(1.48cqw,2.43cqh),11px);line-height:1.12}
+ #arena .spellEffectCopy.longCopy{font-size:clamp(7.5px,min(1.36cqw,2.18cqh),10px)}
+}
+
+
+/* Keep the existing eight heraldic shields on unit art in both detail and summon views. */
+#app .cardPortrait .portraitLineage,#app .prizeArt .prizeLineage{position:absolute;display:block;aspect-ratio:8/9;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 2px #000b);line-height:0}
+#app .cardPortrait .portraitLineage{top:.55em;right:.55em;width:clamp(25px,13%,60px)}
+#app .prizeArt{position:relative}
+#app .prizeArt .prizeLineage{top:.18em;right:.18em;width:clamp(15px,18%,44px)}
+#app .portraitLineage .lineage,#app .prizeLineage .lineage{display:block;position:static;margin:0;width:100%;height:100%;max-width:none;max-height:none}
