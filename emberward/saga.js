@@ -63,14 +63,20 @@ const bossRules=[
 ]
 const lore=split('Even rounds: front enemy gains 2 shield/偶數輪敵前排加 2 盾|Every third round: rotating lane takes 3 damage/每三回合輪流砲擊一路 3 傷|Below 15 HP: flank reinforcements once/低於 15 血兩翼增援一次|24 HP: 2 shield · 12 HP: lane fire next round/24 血加 2 盾，12 血下輪啟動火焰|Even rounds: adjacent player allies take 2/偶數輪相鄰我方士兵受 2 傷|Every third round: 999 damage to enemy unit, heal 3/每三輪對敵兵造成 999 傷，頭目回血 3|Odd: boss hit −2 · even: selected-card damage to enemy units −2/奇數輪頭目減傷 2，偶數輪敵兵抵抗選牌傷害 2|Every third round: ice crystal freezes ally/每三輪冰晶凍結友軍，擊破冰晶解凍|Immune while a marked healer lives. Defeat both in one round./醫士存活時免疫，同輪擊殺兩名解除|Immune until all 3 lanes hit the boss once/三路各命中頭目一次解除免疫')
 const areas=split('Gate/隘口|Raid/奇襲|Fork/岔道|Rescue/救援|Keep/堡壘|Pass/山道|Seal/封印|Siege/守城|Vanguard/前鋒')
-const bossHP=[20,26,28,36,40,42,44,46,48,50],chap=i=>Math.floor(i/10),isBoss=i=>i%10===9,defend=i=>i%10===7||i===22
+const bossHP=[22,29,34,40,46,52,58,60,64,72],chap=i=>Math.floor(i/10),isBoss=i=>i%10===9,defend=i=>i%10===7||i===22
 for(let i=10;i<100;i++){
  let c=chap(i),s=i%10
  stages[i]=s===9?bosses[c]:[0,1].map(l=>campaign[c].split('/')[l]+(l?'':' ')+areas[s].split('/')[l]).join('/')
  foes[i]=[12,13,14,15,12,15,13,14,14,15][c]
 }
 Object.assign(stages,{10:'Ironworks/黑鐵匠坊',12:'Briarwood/荊棘林',15:'Bonefield/骸骨陣',20:'Mist Tomb/迷霧陵園',22:'Caravan/難民車隊',25:'Stonefall/碎岩坡',30:'Frost Peak/霜冠峰',32:'Starbridge/星隕橋',35:'Silent City/沉寂王都'})
-function enemyHP(i){return isBoss(i)?bossHP[chap(i)]:[8,10,14,12,13,16,13,14,15][i]||({10:20,12:22,15:22,20:24,22:24,25:26,30:28,32:28,35:30})[i]||20+2*(chap(i)+1)+(i%10===4?4:0)}
+// Campaign difficulty is independent of the player's collection and test mode.
+const chapterFieldHP=[8,16,20,24,28,32,36,40,44,48]
+function enemyHP(i){
+ if(isBoss(i))return bossHP[chap(i)]
+ if(i<9)return [8,10,12,12,13,15,15,16,17][i]
+ return chapterFieldHP[chap(i)]+Math.floor((i%10)*.8)+(i%10===4?1:0)
+}
 const total=()=>p.stars.reduce((a,b)=>a+b,0),armyLevel=()=>Math.min(50,1+Math.floor(Math.max(Number(p.xp)||0,p.stars.filter(n=>n>0).length*50)/100)),heroHP=()=>24+[3,6,9].filter(v=>armyLevel()>=v).length
 const available=h=>testActive()||(h>=10?total()>=(h-9)*90:p.stars.length>=[0,10,20,30,50,60,70,80,90,100][h])
 const owned=i=>grade(i)>=0
@@ -734,8 +740,24 @@ function forgeSkillPreview(i,q){if(!troop(i))return '';const next=q<5?skillData(
 }
 
 // Finite chapter-specific enemy decks: quality and tactical composition, not extra hero HP.
+// The early chapter introduces basic cards gradually. Bosses field more
+// top-quality cards than ordinary stages, with an actual full six-skill roster
+// by chapter ten. No hidden attack/HP multiplier is applied to enemy cards.
 const enemyRankCaps=[0,1,1,2,2,3,3,4,4,5]
 const enemyFactions=[2,0,3,0,5,6,4,1,7,5]
+function enemyRankCap(stage){
+ const c=chap(stage),s=stage%10
+ return Math.min(5,enemyRankCaps[c]+((c===2||c===4||c===6||c===8)&&s>=7?1:0))
+}
+function enemyPressure(stage,round){
+ const c=chap(stage),boss=isBoss(stage),late=stage%10>=5
+ // Spend real mana and draw from a finite 30-card deck; no skipped even
+ // rounds. Early waves have room for mistakes, later ones threaten two lanes.
+ const mana=Math.min(round,c===0?(boss?7:5):c<4?7:c<7?8:9)
+ const plays=round<=2||c<2?1:1+(round%(boss?4:c>=6&&late?4:c>=6||late?5:6)===0?1:0)
+ const draw=round<=1?0:1
+ return {mana,plays,draw}
+}
 function activeEnemyCard(i,race=tribes[i]){
  if(v31CardSet.has(i)&&troop(i))return i;
  const candidates=v31RosterUnits.filter(id=>tribes[id]===race);
@@ -743,19 +765,30 @@ function activeEnemyCard(i,race=tribes[i]){
  return (candidates.length?candidates:v31RosterUnits).slice().sort((a,b)=>Number(roleType(cardRole(b))===roleType(role))-Number(roleType(cardRole(a))===roleType(role))||Math.abs(stats[a][0]-base[0])-Math.abs(stats[b][0]-base[0])||a-b)[0];
 }
 function enemyDeckPlan(stage){
- const c=Math.min(9,chap(stage)),cap=enemyRankCaps[c],race=enemyFactions[c],alt=enemyFactions[(c+2)%10]
- const roles=[0,0,2,1,3,0,2,4,1,3,5,0,2,4,8,1,7,9,5,6,10,11,0,2]
+ const c=chap(stage),boss=isBoss(stage),cap=enemyRankCap(stage),race=enemyFactions[c],alt=enemyFactions[(c+2)%10]
+ const roles=[0,1,2,3,0,2,4,1,3,5,0,2,4,8,1,7,9,5,6,10,11,0,2,3]
  const cards=roles.map((r,j)=>{
-  let i=stage===10&&j===0?0:code(j%5===4||j>3&&(j+stage)%7===0?alt:race,r)
-  let q=Math.max(0,cap-(j%6===0?0:1)-(c>=3&&j%3!==0?1:0))
+  let i=stage===10&&j===0?0:code(j>=4&&(j%6===5||(!boss&&(j+stage)%7===0))?alt:race,r)
+  // Roughly half of Boss units have the peak rank. Final Boss is predominantly
+  // Mythic with Legendary support, rather than mostly Epic.
+  const penalty=boss?(c===9?(j%2===0?0:1):[4,6,7,8].includes(c)?(j%3===0?0:1):j%3===2?1:0):(c>=4&&j%5===4?2:j%(stage%10>=5?2:3)===0?0:1)
+  let q=Math.max(0,cap-penalty)
   if(stage===10&&j===0)q=0
   if(stage===20&&[5,8,11,13,14,17].includes(j))i=4
   return {i:activeEnemyCard(i),q}
  })
- const spells=c<3?[110,107,109,8,9,stage%2?124:127]:c<6?[110,107,125,111,112,stage%2?126:105]:[110,112,125,114,stage%2?126:124,stage%3?121:127]
- // Opening hand: affordable units, followed by varied reinforcement and utility.
- const tail=cards.splice(4)
- spells.forEach((i,j)=>tail.splice(Math.min(tail.length,3+j*4),0,{i,q:Math.max(0,cap-(j%3===0?0:1)-(c>=3&&j%3!==0?1:0))}))
+ // Always supply a cheap opening, but keep the army's race and identity.
+ const cheap=v31RosterUnits.filter(i=>tribes[i]===race&&stats[i][0]<=2).sort((a,b)=>stats[a][0]-stats[b][0]||a-b)
+ if(cheap.length&&stage!==10)cards[0]={i:cheap[0],q:cards[0].q}
+ if(cheap.length&&stats[cards[1].i][0]>2)cards[1]={i:cheap.at(-1),q:cards[1].q}
+ const chapterSpells=[
+  [110,107,8,9,109,127],[110,107,109,8,9,127],[110,107,109,8,9,125],
+  [110,112,107,111,9,125],[110,112,105,107,109,11],[110,112,125,108,107,121],
+  [110,112,125,111,107,114],[110,112,109,125,11,114],[110,112,125,116,109,114],[110,112,125,11,114,121]
+ ]
+ const spells=chapterSpells[c].slice(),tail=cards.splice(4)
+ if(!boss&&stage%2===1)spells[5]=stage%3?124:127
+ spells.forEach((i,j)=>tail.splice(Math.min(tail.length,2+j*4),0,{i,q:Math.max(0,cap-(boss?([4,6,7,8].includes(c)?j%3===0?0:1:j%3===2?1:0):j%2===0?0:1))}))
  return cards.concat(tail)
 }
 function initEnemyDeck(stage){
@@ -820,6 +853,14 @@ function enemyUnitMoves(card){
   const frontline=friends.some(v=>v.k<k),role=cardRole(i)
   let score=2+q*.5+a*.4+h*.24-cost*.36+Math.min(3,pressure*.35)-friends.length*.65
   if(!friends.length)score+=1.1
+  if(c>=3){
+   // Defend a lane with imminent hero damage; prefer a frontline to a fragile
+   // ranged/support unit, and use open lanes rather than piling up behind allies.
+   const imminent=foes.filter(v=>v.k%9+effectiveMove(v)+effectiveRange(v)>=8)
+   if(imminent.length&&!frontline)score+=Math.min(4,imminent.reduce((n,v)=>n+effectiveAttack(v),0)*.35)+h*.15
+   if(!foes.length&&friends.length===0)score+=1.0
+   if(friends.length>=2)score-=2
+  }
   if(dotEnabled()&&dotCard(i)){const n=g.units.filter(v=>v.e===1&&v31Race(v,tribes[i])).length;if(n===2)score+=1.3;else if(n===1)score+=.45}
   if(closest<=3&&!frontline)score+=h*.22-r*.35
   if(frontline&&r>1)score+=1.6
@@ -833,11 +874,10 @@ function enemyUnitMoves(card){
 }
 function enemyPlayTurn(){
  if(!g.enemyHand)initEnemyDeck(g.i)
- const c=chap(g.i)
- if(g.round>1)drawEnemyCards(c>=6&&g.round%3===0?2:1)
- let budget=Math.min(max(),c<3?6:c<6?8:10),spellPlayed=false
- if(g.i===99&&g.round%2===0){g.enemyMana=budget;return}
- const plays=c<3||g.round<=2||g.round%4!==0||g.i===99?1:2
+ const c=chap(g.i),pressure=enemyPressure(g.i,g.round)
+ drawEnemyCards(pressure.draw)
+ let budget=Math.min(max(),pressure.mana),spellPlayed=false
+ const plays=pressure.plays
  for(let j=0;j<plays;j++){
   let candidates=[]
   g.enemyHand.forEach((card,index)=>{

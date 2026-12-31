@@ -267,7 +267,7 @@ function intro(test,i=9){
 }
 function renderIntro(test,i){
  if(typeof cleanupBattleFX==='function')cleanupBattleFX();
- const c=chap(i),boss=isBoss(i),q=enemyRankCaps[c],art=briefingArt(i)
+ const c=chap(i),boss=isBoss(i),q=enemyRankCap(i),art=briefingArt(i)
  dialogue.stop();dialogue.track(false)
  const heading=t('Chapter ','章節 ')+(c+1)+' · '+tr(campaign[c])
  const stage=t('Stage ','關卡 ')+String(i+1).padStart(2,'0')
@@ -578,7 +578,7 @@ function strengthen(){modal(defeatPanel())}
 
 
 async function end(){if((g.auto&&!g.autoBusy)||lock||g.discard)return;lock=true;select=-1;g.swapFirst=null;for(let e of [0,1]){let label=e?t('Enemy turn','敵方回合'):t('Advancing','我方推進');if(e){if(g.i===15&&g.round%2)for(let k of [8,17,26])if(!g.units.some(v=>v.e&&lane(v.k)===lane(k)))reinforce(0,k)
-if(g.i>=10){enemyPlayTurn()}else{let budget=Math.min(max(),g.i<3?2:7),count=g.round%(g.i<3?2:4)===0?0:g.i>=4&&g.round%3===0?2:1
+if(g.i>=3){enemyPlayTurn()}else{let budget=Math.min(max(),g.i<3?2:7),count=g.round%(g.i<3?2:4)===0?0:g.i>=4&&g.round%3===0?2:1
 if(!g.i&&g.round!==1&&g.round<8)count=0;for(let j=0;j<count;j++){let choices=range(27).filter(k=>row(k)&&k%9===8&&!at(k));if(!choices.length)break;let target=choices.sort((a,b)=>g.units.filter(u=>!u.e&&lane(u.k)===lane(b)).length-g.units.filter(u=>!u.e&&lane(u.k)===lane(a)).length)[0];let targetId=({0:12,2:3,5:2,10:g.round%2?0:smith,12:g.round%2?1:2,20:4,22:g.round%2?3:lancer,32:g.round%2?6:4,35:g.round%2?smith:2})[g.i]
 if(g.i===2||g.i%10===1)target=choices.at(-1)
  if(g.i>=40&&targetId==null)targetId=waveUnit(g.i,g.round,j)
