@@ -611,14 +611,23 @@ function rankRoundEnd(){
 // Rank tree UI shares the exact skill data and unlock checks used by battle.
 function skillCount(i,q){return troop(i)?Math.max(0,Math.min(6,q+1)):0}
 function skillPips(i,q){return troop(i)?'<em class="skillPips" aria-label="'+skillCount(i,q)+' '+t('skills','技能')+'">'+skillCount(i,q)+'<i>✧</i></em>':''}
+// One readable dossier, all six effects visible without opening individual tabs.
+function skillLock(){return '<svg class="skillLock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>'}
 function skillTreeContent(i,q,k){
- const keys=skillKeys(i),selected=Math.max(0,Math.min(5,k??Math.max(0,q))),data=skillData(i,keys[selected]),open=selected<=q
- const labels=keys.map((id,j)=>{const d=skillData(i,id),unlocked=j<=q,status=unlocked?t('Unlocked','已解鎖'):t('Locked','未解鎖'),mark=unlocked?'<path d="m5 12 4 4 10-10"/>':'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>';return '<button type="button" class="skillNode q'+j+(unlocked?' unlocked':' sealed')+(j===selected?' current':'')+'" aria-label="'+tr(ranks[j])+' · '+tr(d[0])+' · '+status+'" aria-pressed="'+(j===selected)+'" onclick="selectSkillNode(this,'+i+','+q+','+j+')"><span><small>'+tr(ranks[j])+'</small><strong>'+tr(d[0])+'</strong></span><svg class="skillStateMark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+mark+'</svg></button>'}).join('')
- return '<div class="skillTreeHead"><strong>'+(dotCard(i)?t('New skill preview','新技能測試'):t('Skill progression','技能成長'))+'</strong><b>'+skillCount(i,q)+' / 6 '+t('unlocked','已解鎖')+'</b></div><div class="skillNodes">'+labels+'</div><div class="skillExplanation q'+selected+'"><div><i>'+data[3]+'</i><strong>'+tr(data[0])+'</strong><small>'+tr(data[2])+'</small></div><p>'+tr(data[1])+'</p><small class="skillStatus">'+(open?t('Active at this rank','此品質已生效'):t('Unlocks at ','提升至 ')+tr(ranks[selected])+t(' rank',' 即解鎖'))+'</small></div>'
+ const keys=skillKeys(i),selected=Number.isInteger(k)?k:-1
+ const rows=keys.map((id,j)=>{
+  const d=skillData(i,id),unlocked=j<=q,status=unlocked?t('Unlocked','已解鎖'):t('Locked','未解鎖')
+  return '<li class="skillEntry q'+j+(unlocked?' unlocked':' sealed')+(j===selected?' focused':'')+'" aria-label="'+tr(ranks[j])+' · '+tr(d[0])+' · '+status+'"><span class="skillBullet" aria-hidden="true"></span><div class="skillEntryIdentity"><strong>'+tr(d[0])+'</strong><small>'+tr(ranks[j])+'</small></div><p class="skillEntryEffect">'+tr(d[1])+'</p><span class="skillEntryState" title="'+status+'">'+(unlocked?'':skillLock())+'</span></li>'
+ }).join('')
+ return '<div class="skillTreeHead"><strong>'+t('Skills','技能詳情')+'</strong><b>'+skillCount(i,q)+' / 6 '+t('unlocked','已解鎖')+'</b></div><ul class="skillDossier">'+rows+'</ul>'
 }
 function skillTree(i,q,k){return '<section class="skillTree">'+skillTreeContent(i,q,k)+'</section>'}
-function selectSkillNode(button,i,q,k){button.closest('.skillTree').innerHTML=skillTreeContent(i,q,k)}
-function viewSkillTree(i,q,k){if(!troop(i)||lock)return;modal('<section class="skillModal"><header><div class="skillModalArt">'+img(i)+'</div><div><small>'+t('Unit abilities','士兵技能')+'</small><h2>'+N(i)+'</h2></div>'+btn(t('Close','關閉'),'closeBox()','roundel')+'</header>'+skillTree(i,q,k)+'</section>')}
+function battleSkillNames(i,q){
+ const skills=skillKeys(i).slice(0,skillCount(i,q)).map((id,j)=>'<button type="button" class="battleSkillName q'+j+'" title="'+tr(ranks[j])+' · '+t('View skill details','查看技能詳情')+'" onclick="viewSkillTree('+i+','+q+','+j+')">'+tr(skillData(i,id)[0])+'</button>')
+ const rows=[skills.slice(0,3),skills.slice(3,6)].filter(r=>r.length)
+ return '<div class="readoutSkills" aria-label="'+t('Unlocked skills','已解鎖技能')+'">'+rows.map(r=>'<div class="battleSkillRow">'+r.join('')+'</div>').join('')+'</div>'
+}
+function viewSkillTree(i,q,k){if(!troop(i)||lock)return;modal('<section class="skillModal q'+q+'"><header><div class="skillModalArt">'+img(i)+'</div><div><small>'+t('Unit abilities','士兵技能')+'</small><h2>'+N(i)+'</h2></div>'+btn(t('Close','關閉'),'closeBox()','roundel')+'</header>'+skillTree(i,q,k)+'</section>')}
 function forgeSkillPreview(i,q){if(!troop(i))return '';const next=q<5?skillData(i,skillKeys(i)[q+1]):null
  return '<div class="forgeSkillPreview"><div><small>'+skillCount(i,q)+' / 6 '+t('skills active','項技能已解鎖')+'</small><strong>'+(next?t('Next: ','下一階：')+tr(next[0]):t('All skills unlocked','所有技能已解鎖'))+'</strong>'+(next?'<p>'+tr(next[1])+'</p>':'')+'</div>'+btn(t('Skill tree','技能一覽'),'viewSkillTree('+i+','+q+','+Math.max(0,Math.min(5,q+1))+')','roundel')+'</div>'
 }

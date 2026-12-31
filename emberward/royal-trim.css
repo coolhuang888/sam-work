@@ -601,3 +601,49 @@
  #app #box .victoryActions button{min-height:2em;font-size:clamp(10px,2.8cqh,15px)}
  #app #box .victoryActions button:last-child.gold:not(:disabled){min-height:2.3em}
 }
+
+/* V134 — skill codex. One unified parchment/enamel list, no individual cards. */
+#app .skillTree{--rule:#c7a86b50;gap:.45cqh;text-align:left;min-width:0}
+#app .skillTreeHead{padding:.25em .12em .48em;color:#f0d797;border-bottom:1px solid #bc985e82;font:700 clamp(13px,2.1cqh,23px)/1.2 var(--display)}
+#app .skillTreeHead b{font:600 clamp(10px,1.65cqh,17px)/1.15 var(--text);color:#d3bc8a}
+#app .skillDossier{list-style:none;margin:0;padding:0;display:grid;gap:0;min-width:0}
+#app .skillEntry,.battleSkillName{--skill-color:#d1d7dc}
+#app :is(.skillEntry,.battleSkillName).q1{--skill-color:#69e6a1}
+#app :is(.skillEntry,.battleSkillName).q2{--skill-color:#70c7ff}
+#app :is(.skillEntry,.battleSkillName).q3{--skill-color:#d4a0ff}
+#app :is(.skillEntry,.battleSkillName).q4{--skill-color:#ff787c}
+#app :is(.skillEntry,.battleSkillName).q5{--skill-color:#ffda73}
+#app .skillEntry{position:relative;display:grid;grid-template-columns:.8em minmax(0,1.15fr) minmax(0,2.7fr) 1.3em;align-items:center;gap:.65em;padding:.57em .24em;min-width:0;border-bottom:1px solid var(--rule);font:500 clamp(11px,1.95cqh,20px)/1.27 var(--text);background:transparent}
+#app .skillEntry:last-child{border-bottom:0}
+#app .skillEntry.focused{background:linear-gradient(90deg,#b9965325,transparent);box-shadow:inset 2px 0 #c6a66b}
+#app .skillBullet{width:.53em;height:.53em;transform:rotate(45deg);background:var(--skill-color);border:1px solid var(--skill-color);justify-self:center;box-shadow:0 0 .2em #0008}
+#app .skillEntry.sealed .skillBullet{background:transparent}
+#app .skillEntryIdentity{display:flex;flex-direction:column;gap:.12em;min-width:0}
+#app .skillEntryIdentity strong{color:var(--skill-color);font:700 1em/1.2 var(--display);overflow-wrap:anywhere}
+#app .skillEntryIdentity small{font:500 .75em/1.1 var(--text);color:#b6b39e}
+#app .skillEntryEffect{margin:0;padding:0;color:#ece3ca;font:500 .96em/1.35 var(--text);overflow-wrap:anywhere;text-align:left}
+#app .skillEntry.sealed .skillEntryEffect{color:#b8b9ac}
+#app .skillEntryState{display:grid;place-items:center;color:#bcae8a;min-width:0}
+#app .skillLock{display:block;max-width:100%;width:1.15em;height:1.15em}
+#app #box .panel:has(.skillModal){width:min(89cqw,1080px);max-height:91cqh;padding:clamp(10px,2cqh,24px);overflow:auto;background:radial-gradient(ellipse at 20% 0%,#2e493a,#10251f 56%,#0a1916);border:1px solid #c5a56b;box-shadow:inset 0 0 0 3px #0c2019,inset 0 0 0 4px #917548,0 10px 38px #0009;scrollbar-width:thin;scrollbar-color:#ad915c #10251f}
+#app .skillModal{gap:.4cqh}
+#app .skillModal header{padding:0 .15em .5cqh;gap:.9cqw;border-bottom:1px solid #ab8c565e}
+#app .skillModal header h2{font:700 clamp(17px,3.2cqh,34px)/1.1 var(--display);color:#ffe3a5}
+#app .skillModal header small{color:#c6b68d;font:600 clamp(10px,1.7cqh,17px)/1.1 var(--text)}
+#app .skillModalArt{border-radius:3px;border:1px solid #dec486;box-shadow:0 0 0 2px #5c4a2c;width:7.5cqh;height:7.5cqh}
+#app .skillModal header button{margin-left:auto;flex:none}
+#app #box .cardinfo .skillEntry{grid-template-columns:.7em minmax(0,1fr) minmax(0,2.15fr) 1.05em;gap:.45em;padding:.4em .12em;font-size:clamp(10px,1.7cqh,17px)}
+/* Names only. Two compact rows, independent of the individual card frames. */
+#app .readoutSkills{display:flex;flex-direction:column;justify-content:center;gap:.15cqh;min-width:0;min-height:0;padding:0 .5cqw;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x}
+#app .readoutSkills::-webkit-scrollbar{display:none}
+#app .battleSkillRow{display:flex;align-items:center;gap:clamp(5px,.7cqw,14px);min-width:max-content;min-height:0}
+#app .tacticalReadout .battleSkillName{appearance:none;display:inline-block;flex:0 0 auto;width:auto;min-width:0;min-height:0;padding:0!important;margin:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--skill-color)!important;font:700 clamp(9px,min(1.13cqw,2.4cqh),19px)/1.13 var(--text);letter-spacing:0;white-space:nowrap;text-shadow:0 1px 2px #00130c;cursor:pointer}
+#app .tacticalReadout .battleSkillName::before,#app .tacticalReadout .battleSkillName::after{display:none!important}
+#app .tacticalReadout .battleSkillName:focus-visible{outline:1px solid var(--skill-color);outline-offset:1px}
+#app .tacticalReadout .battleSkillName:hover{color:#fff2bb!important}
+@container(max-height:460px){
+ #app .skillEntry{font-size:clamp(11px,2.65cqh,14px);padding:.39em .2em;gap:.5em;grid-template-columns:.75em minmax(0,1.12fr) minmax(0,2.8fr) 1.15em}
+ #app .tacticalReadout .battleSkillName{font-size:clamp(9px,min(1.24cqw,2.55cqh),12px)}
+ #app .battleSkillRow{gap:clamp(4px,.65cqw,9px)}
+ #app .skillModal header button{padding:.35em .75em!important}
+}

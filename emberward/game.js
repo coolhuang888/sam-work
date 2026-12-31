@@ -279,11 +279,11 @@ function readoutIcon(kind){
  return '<span class="readoutSeal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+art[kind]+'</svg></span>'
 }
 function cardHint(i,u=null,cardRank=null){
- const q=u?unitRank(u):cardRank??Math.max(0,grade(i)),skill=troop(i)?btn(t('Skills','技能')+' '+skillCount(i,q)+'/6 · '+tr(baseAbility(i)[0]),'viewSkillTree('+i+','+q+')','battleSkillButton'):spellDescription(i,q)
+ const q=u?unitRank(u):cardRank??Math.max(0,grade(i)),skill=troop(i)?battleSkillNames(i,q):spellDescription(i,q)
  const status=!u&&g?cardPlayState(i):'',blocked=status==='unaffordable'||status==='noTarget'
  const metric=(css,label,value,title='')=>'<div class="readoutMetric '+css+'"'+(title?' title="'+title+'"':'')+'>'+readoutIcon(css)+'<div class="readoutText"><small>'+label+'</small><strong>'+value+'</strong></div></div>'
  const identity=metric('readoutRace',u?N(i):troop(i)?t('Race','種族'):t('Type','卡種'),troop(i)?tr(races[tribes[i]])+' · '+tr(ranks[q])+(dotCard(i)?' · '+(dotCards[i].type==='magic'?t('Magic','魔法'):t('Physical','物理')):''):t('Spell','法術')+' · '+tr(ranks[q]))
- const effect='<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
+ const effect=troop(i)?skill:'<div class="readoutEffect">'+readoutIcon('readoutEffect')+'<div class="readoutText"><div class="readoutEffectHead"><small>'+t('Effect','效果')+'</small>'+(blocked?'<span class="readoutBlocked">'+(status==='unaffordable'?t('Not enough mana','法力不足'):t('No legal target','無合法目標'))+'</span>':'')+'</div><strong>'+skill+'</strong></div></div>'
  if(!troop(i))return '<div class="tacticalReadout spellReadout">'+identity+effect+'</div>'
  return '<div class="tacticalReadout">'+identity+
   metric('readoutAttack',t('Attack','攻擊'),u?effectiveAttack(u):atk(i,q))+
