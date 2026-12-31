@@ -311,7 +311,11 @@ function useMagic(i,k,u,q=0,e=0){
   case 4:u.counter=a;break
   case 5:if(!dotUse(u,'T20',1,false))u.root=Math.max(+u.root||0,b);hit(a);break
   case 6:u.root=u.frozen=false;clearBurn(u);heal(u,a);u.s+=b;break
-  case 7:hurt(u,999);line.forEach(v=>hurt(v,a));break
+  case 7:{
+   // Sacrifice is a cost, not damage: bypass shields and every lethal-damage rescue.
+   if(u&&!u.e&&g.units.includes(u)){u.h=0;u.s=0;fallen(u,true);line.forEach(v=>hurt(v,a))}
+   break
+  }
   case 8:u.m+=a;u.a+=b;break
   case 9:line.filter(x=>x.k>=k).sort((a,b)=>a.k-b.k).slice(0,b).forEach(x=>hurt(x,a));break
   case 10:{const prev=g.lastUnit;
@@ -346,10 +350,11 @@ function enter(u){
  if(e)return;inc('count');if(i===6)g.report.cannon=true
  if(g.units.filter(v=>!v.e&&v.r>1).length>=3)g.report.ranged=true
 }
-function fallen(u){
- if(!dotUnit(u)&&(!u.e||u.aiCard)&&tribes[u.i]===3&&!u.reborn&&!u.dotRescued){u.reborn=true;u.h=1;showAbility(u,'base');return}
- if(dotEnabled()&&dotSurvive(u))return;
- if(!dotUnit(u)&&!u.dotRescued&&rankSurvive(u))return
+function fallen(u,sacrificed=false){
+ if(!g.units.includes(u))return;
+ if(!sacrificed&&!dotUnit(u)&&(!u.e||u.aiCard)&&tribes[u.i]===3&&!u.reborn&&!u.dotRescued){u.reborn=true;u.h=1;showAbility(u,'base');return}
+ if(!sacrificed&&dotEnabled()&&dotSurvive(u))return;
+ if(!sacrificed&&!dotUnit(u)&&!u.dotRescued&&rankSurvive(u))return
  g.units.splice(g.units.indexOf(u),1)
  if(u.e){if(inc('kills')>=2)g.report.double=true;if(u.i===4)inc('medics')
  if(u.ice)g.units.forEach(v=>v.iced=false)
@@ -1073,16 +1078,19 @@ function dotAfterAction(u){
 function dotIncoming(u,n,ctx){
  const normal=ctx.kind==='normal',source=ctx.source,type=ctx.type||'magic';
  if(n<=0)return 0;
+ // A magic hit uses at most one personal armour reduction. Prioritize the
+ // regenerating Runeward over equally strong, consumable one-hit protection.
+ const runeward=type==='magic'&&dotUse(u,'T25');
+ if(runeward)n=Math.max(0,n-1);
  if(normal&&dotLive(source)){
-  if(u.dotBrace){n=Math.max(0,n-1);u.dotBrace=false}
+  if(!runeward&&u.dotBrace){n=Math.max(0,n-1);u.dotBrace=false}
   if(dotReady(u,'E02',1,false)&&type==='physical'&&Math.abs(source.k-u.k)>=2&&dotStep(u,-dotDir(u))){dotUse(u,'E02',1,false);n=Math.max(0,n-2)}
   const guard=dotAllies(u).find(a=>a.k===u.k+dotDir(u)&&dotReady(a,'H02'));
   if(n&&type==='physical'&&guard&&dotUse(guard,'H02')){n--;dotExtra(source,guard,1)}
   const ward=dotAllies(u).find(a=>dotAdjacent(a,u)&&dotReady(a,'G09',2));
   if(n&&type==='physical'&&ward&&dotUse(ward,'G09',2))n=Math.max(0,n-2);
  }
- if(n&&u.dotArmor?.until>=g.round&&(u.dotArmor.physical?type==='physical':normal)){n=Math.max(0,n-1);delete u.dotArmor}
- if(n&&type==='magic'&&dotUse(u,'T25'))n=Math.max(0,n-1);
+ if(!runeward&&n&&u.dotArmor?.until>=g.round&&(u.dotArmor.physical?type==='physical':normal)){n=Math.max(0,n-1);delete u.dotArmor}
  return n;
 }
 function dotOnHurt(u,oldHP,ctx){
@@ -1097,7 +1105,7 @@ function dotCounter(u,ctx){
 }
 function dotSurvive(u){
  if(u.dotRescued||u.lastUsed||u.reborn)return false;
- if(dotUse(u,'U01',1,false)){u.h=Math.max(1,Math.ceil(u.full/3));u.dotRescued=true;u.root=u.frozen=u.iced=0;clearBurn(u);delete u.dotBuff;delete u.dotMark;delete u.dotArmor;u.dotBleed=u.dotFire=u.dotSlow=0;return true}
+ if(dotUse(u,'U01',1,false)){u.h=Math.max(1,Math.ceil(u.full/3));u.dotRescued=true;u.root=u.frozen=u.iced=0;clearBurn(u);delete u.dotBuff;delete u.dotMark;delete u.dotArmor;delete u.spellWeakens;delete u.dotHealBlock;delete u.dotBrace;u.dotBleed=u.dotFire=u.dotSlow=u.spellMoveNext=u.spellRangeNext=0;return true}
  if(dotUse(u,'H05',1,false)){u.h=1;u.dotRescued=true;return true}
  g.dotRescues??=[false,false];
  const rescuer=dotAllies(u).find(a=>dotReady(a,'A06',1,false));
