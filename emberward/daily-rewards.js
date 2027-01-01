@@ -109,9 +109,10 @@ function commitRoyalClaim(kind,step){
 const rewardSymbol=(kind)=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+(kind==='login'?'<path d="M5 10h22v18H5zM3 6h26v6H3zM16 6v22M16 6C6 7 7-4 16 6c9-10 10 1 0 0Z"/><path d="M8 16h5m6 0h5"/>':'<path d="M7 3h18M7 29h18M9 3v6l7 7-7 7v6m14-26v6l-7 7 7 7v6M11 25l5-5 5 5z"/><path d="M13 8h6"/>')+'</svg>'
 function royalHomeMarkup(){
  const a=loginStatus(),b=playStatus()
- return '<nav class="royalHomeRewards" aria-label="'+t('Daily rewards','每日獎勵')+'">'+[['login',t('28-day gifts','28天簽到'),a.claimed?t('Claimed today','今日已領取'):t('Day ','第 ')+a.next+t(' / 28',' / 28 天'),a.ready],['play',t('Playtime gifts','在線獎勵'),Math.floor(b.seconds/60)+' / 60 '+t('min','分鐘'),b.ready]].map(([kind,label,sub,ready])=>'<button type="button" data-royal-kind="'+kind+'" class="royalHomeButton'+(ready?' ready':'')+'" onclick="showRoyalRewards(\''+kind+'\')">'+rewardSymbol(kind)+'<span><strong>'+label+'</strong><small>'+sub+'</small></span><i aria-hidden="true"></i></button>').join('')+'</nav>'
+ return '<nav class="royalHomeRewards" aria-label="'+t('Daily rewards','每日獎勵')+'">'+[['login',t('28-day gifts','28天簽到'),a.claimed?t('Claimed today','今日已領取'):t('Day ','第 ')+a.next+t(' / 28',' / 28 天'),a.ready],['play',t('Playtime gifts','在線獎勵'),Math.floor(b.seconds/60)+' / 60 '+t('min','分鐘'),b.ready]].map(([kind,label,sub,ready])=>'<button type="button" data-royal-kind="'+kind+'" class="royalHomeButton'+(ready?' ready':'')+'" onclick="showRoyalRewards(\''+kind+'\')">'+rewardSymbol(kind)+'<span><strong>'+label+'</strong><small>'+sub+'</small></span><i aria-hidden="true"></i></button>').join('')+(typeof skyHomeButton==='function'?skyHomeButton():'')+'</nav>'
 }
 function refreshRoyalHome(){
+ if(typeof refreshSkyHome==='function')refreshSkyHome()
  const nav=app.querySelector?.('.royalHomeRewards');if(!nav)return
  const a=loginStatus(),b=playStatus()
  for(const [kind,ready,sub] of [['login',a.ready,a.claimed?t('Claimed today','今日已領取'):t('Day ','第 ')+a.next+t(' / 28',' / 28 天')],['play',b.ready,Math.floor(b.seconds/60)+' / 60 '+t('min','分鐘')]]){

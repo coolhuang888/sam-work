@@ -1,0 +1,59 @@
+/* Skyfall: the game's warm brass, deep green, existing painted landscape and card art. */
+#app>.royalHomeRewards:has(.skyHomeButton){width:49cqw;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65cqw}
+#app>.royalHomeRewards:has(.skyHomeButton) .royalHomeButton{gap:.45cqw;padding:.75cqh .7cqw}
+#app>.royalHomeRewards:has(.skyHomeButton) .royalHomeButton strong{font-size:clamp(10px,min(1.45cqw,2.85cqh),20px);letter-spacing:0}
+#app>.royalHomeRewards:has(.skyHomeButton) .royalHomeButton small{font-size:clamp(8px,min(1.08cqw,2.12cqh),14px);letter-spacing:0}
+#app>.royalHomeRewards .skyHomeButton{background:linear-gradient(120deg,#382b1c,#10271e)!important}
+.skySeal{width:min(4cqw,7cqh);aspect-ratio:1;display:grid!important;place-items:center;flex:none;border:1px solid #d8b872;transform:rotate(45deg);color:#ffe4a0;background:radial-gradient(#9f702f,#152f24 70%);box-shadow:0 0 7px #f4c26e66;font-size:1.4em;line-height:1}
+.skyHomeButton .skySeal{border-radius:3px}
+.skyIntro,.skyCatch,.skyResult{--gold:#eac47a;font-family:var(--display),Georgia,serif;color:#f9eac4;line-height:1.3;font-size:clamp(11px,min(1.55cqw,2.85cqh),23px)}
+:is(.skyIntro,.skyCatch,.skyResult) .q0{--gem:#c9ced1}:is(.skyIntro,.skyCatch,.skyResult) .q1{--gem:#69eaa4}:is(.skyIntro,.skyCatch,.skyResult) .q2{--gem:#65c4ff}:is(.skyIntro,.skyCatch,.skyResult) .q3{--gem:#cf92f9}:is(.skyIntro,.skyCatch,.skyResult) .q4{--gem:#ff6265}:is(.skyIntro,.skyCatch,.skyResult) .q5{--gem:#ffcb47}
+#app #box .panel:has(.skyIntro,.skyResult){max-width:92cqw;width:min(88cqw,1200px);max-height:92cqh;padding:2cqh 1.5cqw;border:1px solid #e2c280;border-radius:5px;background:linear-gradient(110deg,#172b22f7,#0b1914f8),url(camp.webp) center/cover;box-shadow:inset 0 0 0 3px #281e12,inset 0 0 0 4px #997342,0 12px 30px #0009;text-align:left}
+.skyIntro header,.skyResult header,.skyHud{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bb9255;padding:.5cqh .5cqw 1.4cqh;gap:1cqw}
+.skyIntro h2,.skyResult h2,.skyHud h2{font-size:1.8em;line-height:1.05;color:#ffe2a2;margin:.12em 0}
+.skyIntro small,.skyCatch small,.skyResult small{font-size:.78em;letter-spacing:.06em;color:#d1bb8d}
+.skyIntroBody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.6cqw;margin-top:1.3cqh}
+.skyIntroArt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:55cqh;border:1px solid #8b754e;border-radius:3px;overflow:hidden;background:linear-gradient(180deg,#09182619,#10231be0 74%,#091c17),url(field.webp) center/cover}
+.skyIntroCards{position:absolute;display:flex;justify-content:center;align-items:center;gap:1cqw;top:3cqh;left:0;right:0;height:28cqh;pointer-events:none}
+.skySample{position:relative;width:min(10cqw,17cqh);height:100%;border:2px solid var(--gem);border-radius:5px;background:#142021;box-shadow:0 0 12px color-mix(in srgb,var(--gem) 60%,transparent);overflow:hidden;transform:rotate(-10deg) translateY(1.7cqh)}
+.skySample:nth-child(2){transform:translateY(-1.7cqh)}.skySample:nth-child(3){transform:rotate(10deg) translateY(1cqh)}
+#app .skySample img,#app .skyDrop img,#app .skyLootCard img{width:100%;height:100%;object-fit:cover;display:block;margin:0;border:0;border-radius:0}
+.skySample b,.skyDrop b{position:absolute;bottom:0;left:0;right:0;text-align:center;font:bold .95em Georgia,serif;color:var(--gem);background:#071611e8;padding:.18em}
+.skyIntroCopy{position:relative;padding:1.6cqh 1.15cqw;background:linear-gradient(transparent,#0a201a 20%)}
+.skyIntroCopy>strong{color:#ffdfa1;font-size:1.2em}.skyIntroCopy p{font-size:.9em;margin:.3em 0 .7em;line-height:1.4;color:#e7d9bb}
+.skyIntroBody aside{display:flex;flex-direction:column;gap:.7cqh;min-width:0}.skyIntroBody h3,.skySide h3{font-size:1.05em;color:#e8c783;margin:0 0 .3em}
+.skyLadder{display:grid;gap:.55cqh}.skyTier{display:flex;align-items:center;gap:.65cqw;min-width:0;border:1px solid #7b6b485c;border-left:2px solid var(--gem);background:linear-gradient(110deg,#25342b,#101e19);padding:.6cqh .65cqw;border-radius:2px}
+.skyTier .skyGem{color:var(--gem);font-size:1.1em}.skyTier div{display:grid;gap:.1em;flex:1;min-width:0}.skyTier strong{color:var(--gem);white-space:nowrap;font-size:.9em}.skyTier small{font-size:.7em;white-space:nowrap}.skyTier>b{font-family:Numeral,Georgia,serif;color:#f4e0a9;white-space:nowrap;font-size:1em}.skyTier.current{border:1px solid #e3b96c;background:linear-gradient(110deg,#4c3c20,#16291e);box-shadow:inset 0 0 0 1px #72562d}.skyTier.reached .skyGem{text-shadow:0 0 5px var(--gem)}
+.skyLegend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45cqh .4cqw}
+.skyLegend span{color:#ded4bb;white-space:nowrap;font-size:.78em;line-height:1.2}.skyLegend i{font-style:normal;color:var(--gem)}.skyLegend b{color:var(--gem);font-family:Numeral,Georgia,serif}
+.skyNote{line-height:1.25;letter-spacing:0!important}
+#app .skyStart{width:100%;margin:.25cqh 0;padding:.5em;color:#ffedbd;font-size:1em}
+.skyCatch{position:relative;height:100cqh;display:grid;grid-template-rows:13cqh minmax(0,1fr);background:#0d1c16;overflow:hidden;touch-action:none}
+.skyHud{padding:1cqh 2cqw;background:linear-gradient(#2d3f2d,#0b1d16);box-shadow:0 2px 0 #4d391d,0 4px 0 #dab875;z-index:2}
+.skyHud h2{font-size:1.55em;white-space:nowrap}.skyTitle{min-width:24%}
+.skyTimer,.skyScore{display:grid;grid-template-columns:auto auto;align-items:baseline;justify-content:center;gap:0 .4cqw;min-width:16cqw;text-align:center}
+.skyTimer small,.skyScore small{grid-column:1/-1;text-align:center}.skyTimer strong,.skyScore strong{font:700 1.85em/1 Numeral,Georgia,serif;color:#fff0ae;font-variant-numeric:tabular-nums}.skyScore{grid-template-columns:1fr}
+.skyTimer>div{grid-column:1/-1;height:3px;background:#0a1a13;border:1px solid #997344;border-radius:3px;overflow:hidden}.skyTimer>div i{display:block;width:100%;height:100%;background:#e5cf83}.urgent .skyTimer strong{color:#ff8178}.urgent .skyTimer>div i{background:#fa6550}
+#app .skyExit{font-size:.9em;padding:.35em .8em;white-space:nowrap}
+.skyBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(20cqw,23cqw);min-height:0;padding:1cqh 1cqw 1.3cqh;gap:1cqw}
+.skyField{position:relative;min-width:0;overflow:hidden;touch-action:none;outline:none!important;border:1px solid #d9b779;border-radius:3px;isolation:isolate;background:#183927 url(field.webp) center/cover;box-shadow:inset 0 0 0 2px #392d18}
+.skyAtmos,.skyTopGlow,.skyFloor,.skyDrops{position:absolute;inset:0;pointer-events:none}
+.skyAtmos{background:linear-gradient(180deg,#071e2c99,#1a30264d 54%,#07181099)}
+.skyTopGlow{background:radial-gradient(ellipse at 50% 0%,#ffdfa84d,transparent 42%);height:60%}
+.skyFloor{top:82%;background:linear-gradient(transparent,#061c15d9);border-top:1px solid #edcb8475}
+.skyCatchSigil{position:absolute;left:0;top:86%;width:18.4%;height:9%;transform:translateX(-50%);border:2px solid #fff1ac;border-radius:50%;box-shadow:0 0 12px #ffd461,inset 0 0 10px #eeb350;background:radial-gradient(ellipse,#fff8be70,#9e692b55 55%,#102e2277 70%);display:grid;place-items:center;z-index:2;pointer-events:none;color:#fff3b7}
+.skyCatchSigil i{position:absolute;inset:13%;border:1px solid #ffe4a9;border-radius:50%}.skyCatchSigil b{font-size:1.2em;text-shadow:0 0 5px white}.skyCatchSigil span{position:absolute;inset:-20% 15%;background:linear-gradient(90deg,transparent,#ffed9b30,transparent);clip-path:polygon(12% 100%,0 0,100% 0,88% 100%);pointer-events:none}.skyCatchSigil.charged{box-shadow:0 0 20px #fff0a4,inset 0 0 16px #fff0a4}
+.skyDrops{z-index:3;overflow:hidden}.skyDrop{position:absolute;top:0;width:min(8.4cqw,13.6cqh);height:14.5cqh;border:2px solid var(--gem);border-radius:4px;overflow:hidden;box-shadow:0 0 6px color-mix(in srgb,var(--gem) 70%,transparent),0 3px 5px #0009;background:#13241b;transform:translate3d(-50%,-100%,0);will-change:transform}
+.skyDrop:is(.q3,.q4,.q5){box-shadow:0 0 12px var(--gem),0 3px 5px #0009}.skyDrop b{font-size:.86em;line-height:1}
+.skyGuide{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:4;color:#fff1bf;font-size:.8em;white-space:nowrap;text-shadow:0 1px 2px #000;background:#102c21c9;padding:.3em .6em;border-radius:3px;pointer-events:none}
+.skyPop{position:absolute;top:69%;font:bold 1.7em Numeral,Georgia,serif;color:var(--gem);text-shadow:0 2px 4px #000,0 0 6px var(--gem);opacity:0;z-index:5;pointer-events:none}
+.skyPop.show{animation:skyPop .6s ease-out forwards}@keyframes skyPop{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-4cqh);opacity:0}}
+.skySide{display:flex;flex-direction:column;justify-content:center;gap:1.4cqh;min-height:0;padding:1cqh .75cqw;background:linear-gradient(140deg,#233a2b,#101e17);border:1px solid #9b794b;border-radius:3px}
+.skySide .skyLegend{grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqh .3cqw}.skySide .skyTier small{display:none}.skySide .skyTier>b{font-size:.88em}.skyCatchStats{font-size:.9em;color:#e1cd9b;border-top:1px solid #8d724840;padding-top:.65cqh}
+.skyResult header{display:grid;text-align:center;justify-content:center}.skyResultScore{display:flex;justify-content:center;gap:3cqw;margin:2cqh 0;text-align:center}.skyResultScore>div{display:grid;gap:.25em}.skyResultScore strong{font-size:1.75em;color:var(--gem,#ffdfa0);line-height:1.1}
+.skyLoot{display:flex;justify-content:center;gap:1cqw;margin:1cqh 0 2cqh}.skyLootCard{width:min(13cqw,21cqh);min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;height:32cqh;overflow:hidden;border:1px solid var(--gem);border-radius:4px;background:linear-gradient(#203428,#081a13);box-shadow:0 0 9px color-mix(in srgb,var(--gem) 40%,transparent)}
+.skyLootCard strong{max-width:100%;padding:.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff0c3;font-size:.85em}.skyLootCard small{color:var(--gem);padding-bottom:.3em}
+.skyResult footer{display:flex;justify-content:center;gap:1cqw}
+@container(max-height:420px){.skyIntroArt{min-height:58cqh}.skyIntroCards{height:25cqh}.skyIntroCopy p{font-size:.85em}.skyIntroBody aside{gap:.5cqh}.skyTier{padding:.45cqh .5cqw}.skyHud h2{font-size:1.4em}.skySide{gap:1cqh}.skyDrop{width:13.6cqh;height:15cqh}.skyResultScore strong{font-size:1.5em}.skyLootCard{height:29cqh}}
+@media(prefers-reduced-motion:reduce){.skyPop.show{animation-duration:.25s}}
+.skyLootCard strong{white-space:normal;overflow-wrap:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;text-align:center}

@@ -30,7 +30,7 @@ function resetTestMode(){
  migrate();initCollection();save();home()
 }
 
-function save(){try{if(typeof mergeRewardReceipts==='function')mergeRewardReceipts();localStorage.setItem(key,JSON.stringify(p))}catch{alert('Storage unavailable')}}
+function save(){try{if(typeof mergeRewardReceipts==='function')mergeRewardReceipts();if(typeof mergeSkyReceipts==='function')mergeSkyReceipts();localStorage.setItem(key,JSON.stringify(p))}catch{alert('Storage unavailable')}}
 // One daily clear is recorded only when a campaign victory is settled.
 // Use a new ledger so the superseded V123 entry counts never become clears.
 const attemptKey=key+'.dailyClears',dailyAttemptLimit=3
