@@ -1,0 +1,47 @@
+/* A compact pair of heraldic seals, separate from the main navigation plaques. */
+#app > .royalHomeRewards{position:absolute;z-index:4;right:4.1cqw;bottom:3.8cqh;width:43cqw;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw}
+#app > .royalHomeRewards .royalHomeButton{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:.65cqw;min-width:0;min-height:10cqh;padding:1cqh 1cqw;color:#ffedba;background:linear-gradient(115deg,#172b22f5,#081814f5);border:1px solid #b5884d;border-radius:3px;box-shadow:inset 0 0 0 2px #142118,inset 0 0 0 3px #715333,0 3px 7px #0009;font-family:var(--display);text-align:left;touch-action:manipulation}
+.royalHomeButton:before,.royalHomeButton:after{content:"";position:absolute;width:6px;height:6px;pointer-events:none;border-color:#f1d28d}
+.royalHomeButton:before{top:3px;left:3px;border-top:1px solid;border-left:1px solid}.royalHomeButton:after{bottom:3px;right:3px;border-bottom:1px solid;border-right:1px solid}
+.royalHomeButton svg{width:min(3.9cqw,7.2cqh);height:auto;flex:none;color:#e3bc73;filter:drop-shadow(0 1px 2px #000)}
+.royalHomeButton span{display:grid;min-width:0;gap:.4cqh}.royalHomeButton strong{font-size:clamp(11px,min(1.6cqw,3cqh),22px);line-height:1.2;white-space:nowrap}.royalHomeButton small{font:600 clamp(9px,min(1.15cqw,2.1cqh),15px)/1.2 var(--display);color:#d2c2a0}
+.royalHomeButton i{position:absolute;top:-.4cqh;right:-.3cqw;width:1.6cqh;height:1.6cqh;transform:rotate(45deg);background:#ffba3f;border:1px solid #ffefd0;box-shadow:0 0 9px #ffc050;display:none}.royalHomeButton.ready i{display:block}
+#app > .royalHomeRewards .royalHomeButton.ready{border-color:#f7cf8a;background:linear-gradient(115deg,#3b2a13f5,#10251bf5)}
+#app > .royalHomeRewards .royalHomeButton:is(:hover,:focus-visible){outline:1px solid #ffe6a6;filter:brightness(1.15)}
+#app #box .panel:has(.royalRewards){width:min(94cqw,1200px);max-width:94cqw;max-height:94cqh;height:min(90cqh,790px);padding:clamp(8px,1.7cqh,20px);overflow:hidden;border:1px solid #ecc67e;border-radius:4px;background:linear-gradient(110deg,#14291ff5,#091915f5),url(camp.webp) center/cover;box-shadow:inset 0 0 0 3px #24190e,inset 0 0 0 4px #99703d,0 0 0 2px #302619,0 12px 32px #000b;text-align:left}
+.royalRewards{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.5cqh;color:#f5e4b8;font-size:clamp(11px,min(1.6cqw,3.1cqh),19px);line-height:1.35}
+.royalRewards header{display:flex;gap:1.2cqw;align-items:center;justify-content:space-between;border-bottom:1px solid #9e7a48;padding:0 .5cqw 1.1cqh;min-width:0}
+.royalRewards header>div{min-width:0}.royalRewards header small{color:#c4a36a;font-size:.78em}.royalRewards header h2{font-size:1.5em;margin:.12em 0;color:#ffe4a1;line-height:1.1;white-space:nowrap}
+.royalRewards header nav{display:flex;gap:.35em;margin-left:auto;flex-shrink:0}
+#app .royalRewards button{font-size:.91em;min-width:0;white-space:nowrap;padding:.5em .9em;color:#f8e6b5;background:linear-gradient(#294437,#0e2119);border:1px solid #9f7c46;border-radius:3px;box-shadow:inset 0 0 0 2px #0b1814}
+#app .royalRewards button.selected,#app .royalRewards button.royalClaim:enabled{background:linear-gradient(#6e4c22,#352310);border-color:#e1b872;color:#fff1c8}
+#app .royalRewards button:disabled{filter:none;opacity:.57;color:#c1c5ad;box-shadow:none}
+#app .royalRewards button:enabled:focus-visible{outline:2px solid #ffe9ac}
+.royalLoginBody{display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,1.3fr);gap:1.6cqw;min-height:0;overflow:auto;scrollbar-width:thin;padding:.2cqh .4cqw 1cqh}
+.royalCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:.65cqh .55cqw;min-height:0}
+.royalDay{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;position:relative;padding:.4cqh .15em;border:1px solid #6d735a;border-radius:3px;background:linear-gradient(145deg,#223329,#0d1d18);color:var(--gem,#c6c6c6);line-height:1.15}
+.royalDay small{font:600 .77em/1.2 var(--display);color:#ddd2b9;white-space:nowrap}.royalDay strong{font-size:.82em;white-space:nowrap}.royalDay .rewardGem{font-size:1.5em;line-height:1.1;color:var(--gem);text-shadow:0 0 .45em var(--gem);margin:.1em 0}
+.royalDay.milestone{border-color:var(--gem);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--gem) 15%,#172a22),#101e19 75%)}
+.royalDay.claimed{opacity:.6}.royalDay.claimed .rewardGem{color:#7fecb0;text-shadow:none}.royalDay.current{opacity:1;border-color:#ffe9a1;box-shadow:inset 0 0 0 1px #ffe9a1,0 0 8px #e0a84280;background:linear-gradient(#484027,#182a20)}
+.royalDay.q5{--gem:#ffb43b;border:1px solid #ffb43b}
+.royalRewardFocus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqh;padding:.5cqh .5cqw 1cqh;border-left:1px solid #99744480;text-align:center;min-width:0}
+.royalRewardFocus>strong{font-size:1em;color:#ffd181}.royalRewardFocus>small,.royalRewardFocus p{font-size:.75em;color:#d1c3a5;margin:0}
+.royalFinalCard{position:relative;width:min(9.2cqw,18cqh);aspect-ratio:2/3;border:2px solid #ffbb58;border-radius:5px;box-shadow:0 0 13px #ed9a3980;overflow:hidden;background:#1a1b14;flex:none}
+#app .royalFinalCard img,#app .royalTimeGift img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;margin:0}
+.royalFinalCard span{position:absolute;bottom:0;left:0;right:0;background:#2c180bdc;color:#ffcf76;font-size:.77em;text-align:center;padding:.2em}
+.royalRewardFocus .royalClaim{width:100%;margin-top:.6cqh}
+.royalReceipt{display:flex;align-items:center;gap:.5em;padding:.35em .5em;border:1px solid var(--gem);background:#122518;border-radius:3px;min-width:0;animation:royalGrant .32s ease-out}
+#app .royalReceipt img{width:2.6em;height:2.6em;object-fit:cover;border-radius:3px;border:1px solid var(--gem);margin:0}
+.royalReceipt div{min-width:0;display:grid;text-align:left;gap:.05em}.royalReceipt small{font-size:.62em;color:#dfd2b5}.royalReceipt strong{font-size:.8em;line-height:1.15;overflow-wrap:anywhere}.royalReceipt b{font-size:.72em;color:var(--gem)}
+@keyframes royalGrant{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:none}}
+.royalOnline{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3cqh;padding:.35cqh 1cqw;min-height:0;overflow:auto}
+.royalClock{display:flex;align-items:center;justify-content:center;gap:1.2cqw}.royalClock>span{display:grid;place-items:center;width:8cqh;height:8cqh;border:1px solid #c5a267;border-radius:50%;background:#22382d;color:#f4d291}.royalClock svg{width:66%;height:66%}
+.royalClock div{display:grid;gap:.18em}.royalClock small{font-size:.8em;color:#d2c3a2}.royalClock strong{font:700 1.65em/1.1 Numeral,Georgia,serif;color:#ffe9b3;font-variant-numeric:tabular-nums}.royalClock em{font-size:.55em;color:#b3ad92;font-style:normal}
+.royalTimeTrack{height:1.15cqh;border:1px solid #8c734b;background:#081b16;border-radius:2px;overflow:hidden}.royalTimeTrack i{display:block;height:100%;background:linear-gradient(90deg,#ae6a2f,#ffe49c)}
+.royalMilestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1cqw;min-height:0}
+.royalTimeGift{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;gap:.55cqh;padding:1cqh .6cqw;background:linear-gradient(145deg,#1a3228,#101d18);border:1px solid var(--gem);border-radius:3px;min-width:0;min-height:0}
+.royalTimeGift>strong{color:#f7e3b7;font-size:1.05em}.royalTimeGift>b{font-size:.9em;color:var(--gem)}
+#app .royalTimeGift img{width:auto;max-width:100%;height:100%;min-height:0;aspect-ratio:2/3;border:1px solid var(--gem);border-radius:3px}
+.royalTimeGift button{width:100%}.royalTimeFoot{display:flex;align-items:center;justify-content:space-between;gap:1cqw;min-height:2em}.royalTimeFoot>small{color:#d4c5a2;font-size:.75em}
+@media(prefers-reduced-motion:reduce){.royalReceipt{animation:none}}
+@container(max-height:420px){.royalRewards header h2{font-size:1.35em}.royalHomeButton strong{font-size:clamp(10px,2.9cqh,15px)}.royalHomeButton small{font-size:clamp(8px,2.2cqh,12px)}.royalLoginBody{gap:1cqw}.royalDay .rewardGem{font-size:1.25em}.royalRewardFocus{gap:.45cqh}.royalFinalCard{width:min(8cqw,15cqh)}}

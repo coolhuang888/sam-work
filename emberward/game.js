@@ -30,7 +30,7 @@ function resetTestMode(){
  migrate();initCollection();save();home()
 }
 
-function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{alert('Storage unavailable')}}
+function save(){try{if(typeof mergeRewardReceipts==='function')mergeRewardReceipts();localStorage.setItem(key,JSON.stringify(p))}catch{alert('Storage unavailable')}}
 // One daily clear is recorded only when a campaign victory is settled.
 // Use a new ledger so the superseded V123 entry counts never become clears.
 const attemptKey=key+'.dailyClears',dailyAttemptLimit=3
@@ -255,7 +255,7 @@ function transitionScene(url,render){
   if(active)return render()
  })
 }
-function home(){if(typeof dotSync==='function')dotSync();if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Card Codex','卡牌圖鑑'),'homeCardCodex()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
+function home(){if(typeof dotSync==='function')dotSync();if(typeof cleanupBattleFX==='function')cleanupBattleFX();dialogue.track(false);document.documentElement.lang=p.zh?"zh-TW":"en";g=null;app.innerHTML='<div class="controls">'+testControl()+'</div><div id="main"><div class="brand"><h1>EMBERWARD</h1><div class="cap">'+'The Borderlands'+'</div></div>'+btn(t('Adventure','冒險'),'map()','gold')+btn(t('Deck Builder','牌組編輯'),'deck()')+btn(t('Card Summoning','英靈召喚'),'summonPage()')+btn(t('Card Forge','王室鍛造'),'forge()')+btn(t('Card Codex','卡牌圖鑑'),'homeCardCodex()')+btn(t('Settings','設定'),'settings()')+'</div>'+homeCommander()+(typeof royalHomeMarkup==='function'?royalHomeMarkup():'')+range(typeof emberLite==='function'&&emberLite()?0:32).map(i=>'<i class="spark" style="bottom:0;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>').join('');embellish();windRanger();if(typeof warmSceneHome==='function')warmSceneHome()}
 function screen(title,body){app.innerHTML='<section class="screen"><h2>'+title+'</h2><div class="row">'+btn(t('‹ Home','‹ 首頁'),'home()')+'　◈ '+p.gold+'　'+btn(t('Campaign','戰役'),'map()')+btn(t('Deck','牌組'),'deck()')+'</div>'+body+'</section>'}
 function launch(i){return launchConfirmed(i)}
 function launchConfirmed(i){if(!Number.isInteger(i)||i<0||i>=stages.length||(!testActive()&&i>p.stars.length))return;return intro(false,i)}

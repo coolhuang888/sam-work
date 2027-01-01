@@ -1,0 +1,83 @@
+/* Batch fusion preserves the Royal Forge's green stone, brass and rarity cues. */
+#app .fusionHeader .batchForgeOpen{display:inline-flex;align-items:center;justify-content:center;gap:.32em;padding:.4em .7em;min-height:2.1em;font-size:clamp(10px,1.4cqw,20px);white-space:nowrap;background:linear-gradient(#7a5a27,#352414);border:1px solid #f1c779;box-shadow:inset 0 0 0 2px #2d2013,0 2px 8px #0007;color:#ffeac0}
+.batchForgeOpen svg{width:1.15em;height:1.15em;flex:none}
+#box .panel:has(.batchForgeDialog){width:min(90cqw,1120px);max-width:95cqw;max-height:94cqh;padding:0;min-width:0;overflow:hidden;border:1px solid #e8c787;border-radius:.45em;color:#f9e8b9;background:radial-gradient(ellipse at 50% 0%,#3e432be8,#183027f5 32%,#0b1914fa 76%),url(stone.webp) center/cover;box-shadow:0 0 0 2px #322512,0 0 0 4px #a27d43,0 0 0 6px #100e09,0 14px 55px #000c}
+.batchForgeDialog{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:1.25cqh;max-height:91cqh;padding:1.6cqh 2.1cqw 1.75cqh;text-align:left;font-family:var(--text);font-size:clamp(11px,min(1.7cqw,3.15cqh),20px);line-height:1.25;min-width:0}
+.batchForgeDialog::before{content:"";position:absolute;inset:5px;pointer-events:none;z-index:-1;border:1px solid #c19a575e;background:linear-gradient(#d9b775,#8d6030) top left/1.4em 2px no-repeat,linear-gradient(#d9b775,#8d6030) top right/1.4em 2px no-repeat,linear-gradient(#d9b775,#8d6030) bottom left/1.4em 2px no-repeat,linear-gradient(#d9b775,#8d6030) bottom right/1.4em 2px no-repeat}
+.batchForgeHeader{display:grid;justify-items:center;text-align:center;gap:.24em;flex:none}
+.batchForgeEmblem{display:flex;align-items:center;gap:.7em;justify-content:center;color:#e6bd6a;width:62%;text-shadow:0 0 .6em #e9c471}
+.batchForgeEmblem::before,.batchForgeEmblem::after{content:"";height:1px;width:35%;background:linear-gradient(90deg,transparent,#bda075)}
+.batchForgeEmblem::after{transform:scaleX(-1)}
+#box .batchForgeHeader h2{font-family:var(--display);font-size:clamp(18px,min(3.1cqw,5.9cqh),40px);letter-spacing:.045em;margin:0;color:#ffe2a2;text-shadow:0 2px 3px #251807}
+#box .batchForgeHeader p{margin:0;color:#e2cfa6;font-size:.86em;max-width:100%;overflow-wrap:anywhere}
+.batchForgeRanks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.42em;flex:none}
+#box .batchForgeRanks .batchRank{min-width:0;display:grid;gap:.18em;justify-items:center;color:var(--gem);padding:.48em .22em;margin:0;border:1px solid color-mix(in srgb,var(--gem),transparent 40%);background:linear-gradient(0deg,#0c1b16,#1c3429);box-shadow:inset 0 0 0 2px #0b1511;text-align:center;font-size:.88em;line-height:1.15}
+#box .batchRank strong{overflow-wrap:anywhere}
+#box .batchRank small{display:block;color:#e8d5ad;letter-spacing:0;font-size:.73em}
+#box .batchRank.selected{border-color:var(--gem);background:linear-gradient(0deg,color-mix(in srgb,var(--gem) 18%,#13241b),#2a3d30);box-shadow:inset 0 0 0 2px #071710,0 0 .6em color-mix(in srgb,var(--gem),transparent 65%);outline:1px solid var(--gem);outline-offset:-1px}
+.batchRankText{color:var(--gem);font-weight:700;white-space:nowrap}
+.batchForgeSummary{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.42em .8em;background:#0c1b17;border-block:1px solid #c2a16875;flex:none}
+.batchForgeSummary>div{display:flex;align-items:center;gap:.48em}
+.batchForgeSummary b,.batchForgeTotals b{font-weight:800;color:#ffe0a0}
+.batchGuarantee{color:#e1cb92;font-size:.86em;white-space:nowrap}
+.batchGuarantee b{color:#a2f0ac;font-size:1.13em;text-shadow:0 0 .6em #52a87388}
+.batchForgeList{min-height:0;max-height:46cqh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ad8b50 #14241a;border-bottom:1px solid #ab8b4a66}
+.batchForgeColumns,.batchForgeRow{display:grid;grid-template-columns:minmax(0,1fr) 3.1em minmax(0,1fr);align-items:center;gap:.42em}
+.batchForgeColumns{position:sticky;top:0;z-index:2;background:#193125;padding:.36em .7em;border-bottom:1px solid #b49b6370;text-align:center;color:#f2d69a;font-weight:700}
+.batchForgeRow{padding:.48em .65em;border-bottom:1px solid #8d784f45;background:linear-gradient(90deg,#26392a66,transparent,#26392a66);min-width:0}
+.batchForgeRow:nth-child(odd){background:linear-gradient(90deg,#12251e99,transparent,#12251e99)}
+.batchMiniCard{display:grid;grid-template-columns:min(8.6cqh,65px) minmax(0,1fr);align-items:center;gap:.58em;min-width:0}
+.batchMiniArt{position:relative;aspect-ratio:1;border:1px solid var(--gem);box-shadow:0 0 .36em color-mix(in srgb,var(--gem) 40%,transparent),inset 0 0 0 1px #1c2720;border-radius:.18em;overflow:hidden;background:#0e1c16}
+#box .batchMiniArt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border:0;border-radius:0}
+.batchMiniArt b{font:800 .83em/1.15 var(--display);position:absolute;right:0;bottom:0;background:#0c1814ed;color:#fff0c5;border:1px solid var(--gem);border-radius:.16em 0 0 0;padding:.16em .34em;max-width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.batchMiniCopy{display:grid;gap:.2em;min-width:0;text-align:left}
+.batchMiniCopy strong{font-size:.94em;line-height:1.2;color:#f9e2b1;overflow-wrap:anywhere}
+.batchMiniCopy .batchRankText{font-size:.75em}
+.batchForgeArrow{text-align:center;color:#cba75c;font-size:1.5em;text-shadow:0 0 .5em #b98b3b70;line-height:1}
+.batchForgeLeft{color:#bfb69c;letter-spacing:0;font-size:.68em;overflow-wrap:anywhere}
+#box .batchReservedNotice{font-size:.78em;line-height:1.3;color:#e5c49b;background:#41321b66;padding:.45em .7em;margin:.4em;overflow-wrap:anywhere}
+.batchForgeEmpty{min-height:20cqh;display:grid;align-content:center;justify-items:center;gap:.45em;text-align:center;color:#e2c99c;padding:1em}
+.batchForgeEmpty i{font-style:normal;font-size:1.9em;color:#ba9456}
+.batchForgeEmpty p{font-size:.84em;margin:0}
+.batchForgeFooter{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.65em;padding-top:.35em}
+#box .batchForgeTotals{display:flex;flex-direction:column;align-items:flex-start;gap:.25em;min-width:0;margin:0;line-height:1.2;color:#e7d0a3;font-size:.83em}
+#box .batchForgeTotals small{font-size:clamp(9px,.86em,14px);color:#b4b0a0;letter-spacing:0;white-space:normal;text-transform:none}
+.batchChanged{color:#ffb47c;white-space:normal}
+.batchForgeActions{display:flex;gap:.6em;align-items:center;justify-content:flex-end;flex:none}
+#box .batchForgeActions button,#box .batchResultPager button{padding:.52em .86em;min-width:5em;min-height:5.8cqh;margin:0;font-size:.89em;white-space:nowrap}
+#box .batchForgeActions .gold{background:url(finial.svg) left center/.62em 100% no-repeat,url(finial.svg) right center/.62em 100% no-repeat,linear-gradient(#926b36,#4c3118);border-color:#ffe0a0;box-shadow:inset 0 0 0 2px #4f3114,inset 0 0 0 3px #e7bc6c99,0 0 .6em #c38a3e44}
+.batchResultGrid{display:grid;grid-template-columns:repeat(var(--batch-cols,5),minmax(0,var(--batch-card-width,min(22cqh,17cqw))));justify-content:center;gap:.56em;padding:.5em .8em .65em;max-height:58cqh;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-bottom:1px solid #ab8b4a66}
+.batchReveal{position:relative;min-width:0;animation:batchForgeReveal .38s cubic-bezier(.1,.9,.2,1) backwards;animation-delay:calc(var(--batch-order)*65ms)}
+@keyframes batchForgeReveal{from{opacity:0;transform:translateY(.7em) scale(.92);filter:brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+#box .batchReveal .prizeCard{display:flex; flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.22em;width:100%;height:auto;min-height:0;min-width:0;padding:.32em .32em .46em;margin:0;border:1px solid var(--gem);border-radius:.25em;background:linear-gradient(#223225,#0f1c15);box-shadow:0 0 .55em color-mix(in srgb,var(--gem) 50%,transparent);animation:none;transform:none;opacity:1;text-align:center}
+#box .batchReveal .prizeArt{width:100%;aspect-ratio:1;max-height:none;overflow:hidden;margin:0;position:relative}
+#box .batchReveal .prizeArt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border:0;border-radius:0}
+#box .batchReveal .prizeCard strong{color:#ffe6b6;font-size:.81em;overflow-wrap:anywhere;line-height:1.12}
+#box .batchReveal .prizeCard small{color:var(--gem);font-size:clamp(9px,.69em,13px);letter-spacing:0}
+.batchRevealIndex{position:absolute;top:.5em;left:.5em;font:700 .72em/1.1 var(--display);color:#f7deab;background:#0c1814df;border:1px solid #a58750;padding:.15em .35em;border-radius:.2em}
+.batchResultPager{display:flex;align-items:center;gap:.45em;font-size:.86em;color:#dbc598}
+@container(max-height:440px){.batchForgeDialog{gap:.8cqh;padding:1.2cqh 1.9cqw}.batchForgeHeader{gap:.12em}.batchForgeEmblem{display:none}.batchForgeList{max-height:43cqh}.batchMiniCard{grid-template-columns:min(10cqh,48px) minmax(0,1fr);gap:.4em}.batchForgeRow{padding:.28em .45em .18em}.batchForgeRank{gap:.12em}.batchForgeFooter{padding-top:.1em}.batchResultGrid{max-height:58cqh}.batchReveal .prizeArt{max-height:none}}
+@container(max-width:620px){.batchForgeColumns,.batchForgeRow{grid-template-columns:minmax(0,1fr) 1.65em minmax(0,1fr);gap:.25em}.batchForgeFooter{gap:.45em}.batchForgeActions{gap:.35em}#box .batchForgeActions button,#box .batchResultPager button{min-width:0;padding:.5em .6em}.batchResultGrid{grid-template-columns:repeat(var(--batch-cols,5),minmax(0,var(--batch-card-width,min(22cqh,17cqw))));gap:.35em}}
+@media(prefers-reduced-motion:reduce){.batchReveal{animation:none}}
+
+/* Final rarity overrides: royal-trim uses important button rules globally. */
+#app #box .batchForgeRanks button.batchRank{color:var(--gem)!important;border-color:color-mix(in srgb,var(--gem) 62%,#314539)!important;background:linear-gradient(#21382c,#10231b)!important;box-shadow:inset 0 0 0 2px #0b1b13!important}
+#app #box .batchForgeRanks button.batchRank strong{color:var(--gem)!important;text-shadow:none!important}
+#app #box .batchForgeRanks button.batchRank.selected{border-color:var(--gem)!important;background:linear-gradient(color-mix(in srgb,var(--gem) 22%,#253c2d),#10241b)!important;box-shadow:inset 0 0 0 2px #11231b,inset 0 0 0 3px color-mix(in srgb,var(--gem) 50%,transparent),0 0 .65em color-mix(in srgb,var(--gem) 55%,transparent)!important;outline:1px solid var(--gem)!important;outline-offset:-2px}
+
+/* V161: reuse the established full-stage forge cinematic, with the destination
+   rarity colouring the spell seal and the final burst. */
+#app .batchForgeRitual{background:radial-gradient(ellipse at 50% 54%,color-mix(in srgb,var(--gem) 22%,#725020) 0,transparent 64%),linear-gradient(150deg,#0b1514ec,#110c08eb),url(stone.webp) center/cover}
+.batchForgeRitual header p{font-size:clamp(11px,2.35cqh,20px);margin:0;color:#f7ddb0}
+.batchForgeRitual .forgeRuneCircle{border-color:var(--gem);outline-color:color-mix(in srgb,var(--gem) 65%,#e3b774);box-shadow:0 0 4cqh color-mix(in srgb,var(--gem) 45%,transparent),inset 0 0 2.5cqh color-mix(in srgb,var(--gem) 35%,transparent)}
+.batchForgeRitual .forgeRuneCircle i{color:var(--gem);text-shadow:0 0 1.1cqh var(--gem)}
+.batchForgeRitual .forgeHeat{background:radial-gradient(ellipse,color-mix(in srgb,var(--gem) 38%,#ffb63c66) 0,transparent 58%)}
+.batchForgeRitual .forgeCore{color:#fff3ce;text-shadow:0 0 2cqh #fff9b0,0 0 7cqh var(--gem)}
+.batchForgeRitual .forgeParticles i{background:color-mix(in srgb,var(--gem) 30%,#fff1b9);box-shadow:0 0 7px 2px var(--gem)}
+.batchForgeRitual .forgeFlash{background:radial-gradient(ellipse,#fffce2 0%,color-mix(in srgb,var(--gem) 55%,#ffe19ba0) 16%,color-mix(in srgb,var(--gem) 30%,#ffc13d55) 33%,transparent 69%)}
+#app .batchForgeRitual footer{justify-content:space-between;gap:2cqw}
+.batchForgeChargeStatus{min-width:0;display:grid;gap:.46cqh;flex:0 1 min(35cqw,360px);font-size:clamp(10px,2.25cqh,18px);color:#edd9a8;text-align:left}
+.batchForgeChargeTrack{height:.7cqh;min-height:3px;background:#071710;border:1px solid #98794d;border-radius:1em;overflow:hidden;box-shadow:0 0 .6em #0008}
+.batchForgeChargeTrack i{display:block;width:100%;height:100%;transform-origin:left;background:linear-gradient(90deg,#b68c43,var(--gem));box-shadow:0 0 .5em var(--gem);animation:batchForgeChargeBar var(--batch-duration,3300ms) linear both}
+@keyframes batchForgeChargeBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.batchForgeChargeTrack i{animation:none;transform:none}}
