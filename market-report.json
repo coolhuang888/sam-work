@@ -1,221 +1,212 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "edition": "08:50 盤前晨報",
-  "headline": "台指期夜盤跌 720 點｜台股封關日留意避險賣壓",
-  "summary": "美股主要指數連續第三日下跌，聯準會會議紀要偏鷹，AI 投資回報疑慮升高。台指期夜盤跌 1.84%，費半跌 1.49%，VIX 升至 16.82。封關日盤前情緒偏謹慎。",
-  "statusNote": "台灣時間 12/31 08:50 盤前資訊；今日為台股年度最後交易日。行情為最近已完成時段，非即時報價。",
-  "marketNote": "台指期 TX 202701：12/30 15:00–12/31 05:00 夜盤，歸屬 12/31 交易日；期交所日盤結算價 39,190，夜盤收 38,470（-720、-1.84%），較 12/30 日盤最後成交 39,205 低 735 點（-1.87%）。夜盤收盤由經濟日報轉載期交所資料，日盤由期交所核對。費半 Nasdaq 官方收盤 9,491.35；官方即時頁漲跌欄不一致，採 Yahoo 歷史 12/29 收 9,634.80 計算 -143.45、-1.49%。輝達補齊正式收盤 $136.67（Stock Analysis、中央社及 Investing.com 一致，部分 Yahoo 快照 137.13 未採）。VIX 由 Cboe 收盤 16.82、Yahoo 歷史前收 15.55 核對。2330、0050 為 12/30 台北正式日盤收盤，非今日即時。美股為 12/30 美東正式收盤。",
+  "headline": "元旦休市｜美股封關連四跌，台指期夜盤跌 509 點",
+  "summary": "美股年度最後一日三大指數收低，油價大幅攀升，AI投資報酬及利率仍是市場焦點。台灣與美國今日元旦休市，以下為最近已完成交易時段行情。",
+  "statusNote": "2027/01/01 元旦台美股休市；台股下次日盤為 01/04。12/31 夜盤已於今日 05:00 結束，歸屬 01/04 交易日。",
+  "marketNote": "TX 202701：12/31 15:00–01/01 05:00 夜盤，收 38,366，較日盤結算價 38,875 下跌 509（-1.31%），較日盤最後成交 38,870 下跌 504（-1.30%）；夜盤出自經濟日報轉載期交所行情，交易時段由期交所核對。費半 Nasdaq PHLX 例行頁面的漲跌點數有差異，採最終收盤 9,339.92、前收 9,491.35，依 Yahoo Finance／YCharts 歷史行情計算 -151.43。台股2330、0050為12/31證交所正式日盤收盤，美股為12/31美東正式收盤，均非即時。",
   "quotes": [
     {
       "symbol": "TX",
       "name": "台指期夜盤",
-      "date": "12/31 05:00 台北 · 歸屬 12/31",
-      "close": "38,470",
-      "change": "-720",
-      "pct": -1.84,
-      "source": "經濟日報轉載期交所夜盤／TAIFEX 日盤",
-      "url": "https://money.udn.com/money/story/11112/9972141?from=edn_newest_index"
+      "date": "01/01 05:00 台北 · 歸屬 01/04",
+      "close": "38,366",
+      "change": "-509",
+      "pct": -1.31,
+      "source": "經濟日報轉載期交所夜盤／TAIFEX",
+      "url": "https://money.udn.com/money/amp/story/11112/9974278"
     },
     {
       "symbol": "SOX",
       "name": "費城半導體",
-      "date": "12/30 美東 · 正式收盤",
-      "close": "9,491.35",
-      "change": "-143.45",
-      "pct": -1.49,
+      "date": "12/31 美東 · 正式收盤",
+      "close": "9,339.92",
+      "change": "-151.43",
+      "pct": -1.6,
       "source": "Nasdaq PHLX／Yahoo Finance 歷史收盤",
-      "url": "https://indexes.nasdaqomx.com/Index/Overview/SOX"
+      "url": "https://beta.indexes.nasdaq.com/Index/History/SOX"
     },
     {
       "symbol": "TSM",
       "name": "台積電 ADR",
-      "date": "12/30 16:00 美東",
-      "close": "$341.38",
-      "change": "-$1.21",
-      "pct": -0.35,
-      "source": "Stock Analysis／Yahoo Finance",
+      "date": "12/31 美東 · 正式收盤",
+      "close": "$339.09",
+      "change": "-$2.29",
+      "pct": -0.67,
+      "source": "Stock Analysis／S&P Global",
       "url": "https://stockanalysis.com/stocks/tsm/history/"
     },
     {
       "symbol": "NVDA",
       "name": "NVIDIA 輝達",
-      "date": "12/30 16:00 美東",
-      "close": "$136.67",
-      "change": "-$3.44",
-      "pct": -2.46,
-      "source": "Stock Analysis／Investing.com／中央社",
-      "url": "https://stockanalysis.com/stocks/nvda/history/?trk=article-ssr-frontend-pulse_little-text-block"
+      "date": "12/31 美東 · 正式收盤",
+      "close": "$134.85",
+      "change": "-$1.82",
+      "pct": -1.33,
+      "source": "Stock Analysis／S&P Global",
+      "url": "https://stockanalysis.com/stocks/nvda/history/?period=daily&start=2024-02-01"
     },
     {
       "symbol": "VIX",
       "name": "恐慌指數",
-      "date": "12/30 16:15 美東",
-      "close": "16.82",
-      "change": "+1.27",
-      "pct": 8.17,
-      "source": "Cboe／Yahoo Finance 歷史收盤",
-      "url": "https://www.cboe.com/data/quotes/vix/options"
+      "date": "12/31 16:15 美東",
+      "close": "17.69",
+      "change": "+0.87",
+      "pct": 5.17,
+      "source": "Cboe",
+      "url": "https://www.cboe.com/data/quotes/_vix/dashboard/"
     },
     {
       "symbol": "2330",
       "name": "台積電（台股）",
-      "date": "12/30 台北 · 日盤收盤",
-      "close": "NT$2,175",
-      "change": "+NT$35",
-      "pct": 1.64,
-      "source": "臺灣證券交易所 · 每日收盤行情",
-      "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=html&type=ALLBUT0999"
+      "date": "12/31 台北 · 日盤收盤",
+      "close": "NT$2,150",
+      "change": "-NT$25",
+      "pct": -1.15,
+      "source": "臺灣證券交易所 · 日成交",
+      "url": "https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=html&stockNo=2330"
     },
     {
       "symbol": "0050",
       "name": "元大台灣50 ETF",
-      "date": "12/30 台北 · 日盤收盤",
-      "close": "NT$91.50",
-      "change": "+NT$0.70",
-      "pct": 0.77,
+      "date": "12/31 台北 · 日盤收盤",
+      "close": "NT$90.90",
+      "change": "-NT$0.60",
+      "pct": -0.66,
       "source": "臺灣證券交易所 · ETF 日成交",
       "url": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261217&response=html&stockNo=0050"
     },
     {
       "symbol": "DJIA",
       "name": "道瓊工業",
-      "date": "12/30 美東 · 正式收盤",
-      "close": "49,962.51",
-      "change": "-493.43",
-      "pct": -0.98,
-      "source": "中央社／經濟日報",
-      "url": "https://money.udn.com/money/story/5612/9972252?from=edn_newestlist_rank"
+      "date": "12/31 美東 · 正式收盤",
+      "close": "49,520.78",
+      "change": "-441.73",
+      "pct": -0.88,
+      "source": "Reuters",
+      "url": "https://ca.marketscreener.com/news/us-stocks-stumble-to-end-2026-down-for-fourth-straight-day-ce7959d9da81fe25"
     },
     {
       "symbol": "SPX",
       "name": "S&P 500",
-      "date": "12/30 美東 · 正式收盤",
-      "close": "7,331.44",
-      "change": "-61.96",
-      "pct": -0.84,
-      "source": "中央社／經濟日報",
-      "url": "https://money.udn.com/money/story/5612/9972252?from=edn_newestlist_rank"
+      "date": "12/31 美東 · 正式收盤",
+      "close": "7,265.61",
+      "change": "-65.83",
+      "pct": -0.9,
+      "source": "Reuters",
+      "url": "https://ca.marketscreener.com/news/us-stocks-stumble-to-end-2026-down-for-fourth-straight-day-ce7959d9da81fe25"
     },
     {
       "symbol": "IXIC",
       "name": "Nasdaq",
-      "date": "12/30 美東 · 正式收盤",
-      "close": "24,729.82",
-      "change": "-206.51",
-      "pct": -0.83,
-      "source": "中央社／經濟日報",
-      "url": "https://money.udn.com/money/story/5612/9972252?from=edn_newestlist_rank"
+      "date": "12/31 美東 · 正式收盤",
+      "close": "24,493.17",
+      "change": "-236.65",
+      "pct": -0.96,
+      "source": "Reuters",
+      "url": "https://ca.marketscreener.com/news/us-stocks-stumble-to-end-2026-down-for-fourth-straight-day-ce7959d9da81fe25"
     }
   ],
   "vix": {
-    "value": 16.82,
-    "previous": "15.55",
-    "label": "避險情緒升高，尚未高度恐慌",
-    "analysis": "VIX 較前收增加 1.27 點（8.17%），市場預期近期波動增加；仍低於 20，不能單憑 VIX 推斷台股方向。",
-    "url": "https://www.cboe.com/data/quotes/vix/options"
+    "value": 17.69,
+    "previous": "16.82",
+    "label": "避險情緒升溫，尚未高度恐慌",
+    "analysis": "VIX 增加 0.87 點（5.17%），顯示市場預期波動加大；仍低於20，不代表股市必然下跌。",
+    "url": "https://www.cboe.com/tradable-products/vix/vix-historical-data"
   },
-  "outlook": "12/30 台股收 39,075.91 點（+301.47、+0.78%），台積電及 0050 均收高。隔夜美股晶片族群下跌與升息疑慮可能使封關日早盤承壓；期交所資料外資台指期淨空單 104,552 口，亦反映有較多避險需求，並非必跌訊號。資安股相對強勢，留意個別產業表現與量能。",
-  "outlookSource": "https://www.taifex.com.tw/cht/3/futContractsDate",
+  "outlook": "今日元旦休市，不預測開盤。12/31 台股加權指數收 38,835.27（-240.64、-0.62%），全年增加9,871.67點。下次交易日留意假期中能源價格、利率預期及科技股變化；夜盤下跌只是觀察指標，並非確定走勢。",
+  "outlookSource": "https://www.twse.com.tw/en/indices/taiex/mi-5min-hist.html",
   "factors": [
     {
       "tone": "down",
-      "label": "夜盤下跌",
-      "detail": "台指期夜盤收 38,470，較日盤最後成交低 735 點。"
+      "label": "夜盤走低",
+      "detail": "台指期夜盤較日盤結算價跌509點。"
     },
     {
       "tone": "down",
-      "label": "晶片股回檔",
-      "detail": "費半 -1.49%，輝達 -2.46%，台積電 ADR -0.35%。"
-    },
-    {
-      "tone": "up",
-      "label": "昨日台股連二紅",
-      "detail": "台積電 +1.64%、0050 +0.77%，加權指數 +0.78%。"
+      "label": "美股科技承壓",
+      "detail": "費半 -1.60%，輝達 -1.33%，ADR -0.67%。"
     },
     {
       "tone": "down",
-      "label": "外資期貨淨空單",
-      "detail": "12/30 期交所公布外資台指期淨空單 104,552 口；不代表單一機構操作或必跌。"
+      "label": "能源價格上行",
+      "detail": "布蘭特原油期貨收90.33美元，漲7.1%；通膨風險值得觀察。"
     },
     {
       "tone": "flat",
-      "label": "封關與連假",
-      "detail": "元旦前交投可能較淡，應留意量能與短線波動。"
+      "label": "元旦休市",
+      "detail": "台美股今天皆無日盤交易；下次開市前仍可能有新消息。"
     }
   ],
   "levels": [
     {
-      "value": "39,205",
-      "label": "12/30 台指期日盤最後成交"
+      "value": "38,875",
+      "label": "12/31 台指期日盤結算價"
     },
     {
-      "value": "39,190",
-      "label": "12/30 台指期日盤結算價"
+      "value": "38,870",
+      "label": "12/31 台指期日盤最後成交"
     },
     {
-      "value": "39,000",
-      "label": "台指期整數心理關卡"
-    },
-    {
-      "value": "38,470",
-      "label": "12/31 台指期夜盤收盤"
+      "value": "38,366",
+      "label": "01/01 台指期夜盤最後成交"
     },
     {
       "value": "38,000",
-      "label": "台指期整數心理關卡"
+      "label": "台指期整數觀察關卡"
     }
   ],
   "news": [
     {
-      "category": "央行政策",
-      "title": "聯準會紀要顯示更多升息可能",
-      "summary": "12 月 8–9 日會議紀要顯示，多數決策者認為明年可能需要進一步提高利率，主因通膨仍高。",
-      "impact": "高利率預期可能壓抑科技股估值。",
+      "category": "美股／年度回顧",
+      "title": "美股封關走低，主要指數全年仍上漲",
+      "summary": "標普500全年漲6.14%、那斯達克漲5.38%、道瓊漲3.03%；年底四個交易日連續走弱。",
+      "impact": "新年觀察AI資本支出回報與利率變化。",
       "source": "Reuters",
-      "url": "https://www.marketscreener.com/news/fed-december-meeting-minutes-show-strong-lean-to-more-rate-hikes-heightened-inflation-concern-ce7959d8d08cf422"
+      "url": "https://www.reuters.com/business/sp-500-advances-2026-despite-losses-final-four-months-2026-12-31/"
     },
     {
-      "category": "美股／AI",
-      "title": "AI 投資回報疑慮升溫，美股連三日走弱",
-      "summary": "AI 市場競爭與龐大基礎設施投入的回收前景成為焦點，年底交易量偏低。",
-      "impact": "半導體與高估值成長股可能較易受市場情緒影響。",
+      "category": "能源／地緣政治",
+      "title": "原油價格上漲，供應風險升高",
+      "summary": "地緣政治局勢推升能源供應疑慮，布蘭特原油期貨收每桶90.33美元、西德州80.87美元。",
+      "impact": "能源進口成本及通膨預期可能受到影響。",
       "source": "Reuters",
-      "url": "https://www.reuters.com/legal/government/wall-st-futures-subdued-ai-jitters-persist-fed-minutes-tap-2026-12-30/"
-    },
-    {
-      "category": "科技／資安",
-      "title": "資安類股在大盤下跌時走強",
-      "summary": "近期接連出現資安事件，CrowdStrike 與 Palo Alto Networks 12/30 分別上揚約 3.4% 與 3%。",
-      "impact": "市場對安全防護需求的關注升高，但不代表所有資安公司皆受益。",
-      "source": "MarketWatch／Reuters",
-      "url": "https://www.marketwatch.com/story/cybersecurity-stocks-look-poised-to-soar-again-in-2027-as-recent-ai-linked-breaches-could-be-the-tip-of-the-iceberg-77e1454c"
+      "url": "https://www.reuters.com/business/energy/oil-prices-rise-more-than-2-after-fresh-houthi-strikes-riyadh-2026-12-31/"
     },
     {
       "category": "總體經濟",
-      "title": "美國芝加哥商業景氣指數降至 53.9",
-      "summary": "MNI 公布 12 月指數較 11 月的 57.4 下滑 3.5 點，仍高於 50 的擴張分界。",
-      "impact": "區域景氣動能降溫，仍需其他全國經濟數據印證。",
-      "source": "MNI",
-      "url": "https://www.mnimarkets.com/articles/chicago-business-barometertm-softened-to-539-in-december-1798641900391"
+      "title": "美國初領失業救濟金人數增至18.8萬",
+      "summary": "截至12/26一週初領人數較前週增加6,000；部分州的資安事件影響統計可靠性。",
+      "impact": "就業數字需搭配後續數據判讀，避免過度解讀單週變動。",
+      "source": "美國勞工部／Reuters",
+      "url": "https://oui.doleta.gov/press/2026/123126.pdf#page=1"
+    },
+    {
+      "category": "台灣市場",
+      "title": "台股全年上漲近萬點，封關日收低",
+      "summary": "加權指數年度最後一日收38,835.27，全年增加9,871.67點；台積電收2,150元。",
+      "impact": "年度大漲不代表新年度必然延續，觀察量能與成長股估值。",
+      "source": "中央社",
+      "url": "https://www.cna.com.tw/news/afe/202612310151.aspx"
     }
   ],
   "calendar": [
     {
-      "date": "12/31（四）",
-      "event": "2026 年台股最後交易日",
-      "url": "https://money.udn.com/money/story/5612/9972252?from=edn_newestlist_rank"
-    },
-    {
       "date": "01/01（五）",
-      "event": "元旦台股休市",
+      "event": "元旦，台美股休市",
       "url": "https://www.twse.com.tw/zh/trading/holiday.html"
     },
     {
       "date": "01/04（一）",
-      "event": "台股 2027 年首個交易日",
+      "event": "台股新年首個交易日",
       "url": "https://www.twse.com.tw/zh/trading/holiday.html"
+    },
+    {
+      "date": "01/05（二）",
+      "event": "12/31 台股成交款項交割",
+      "url": "https://news.tvbs.com.tw/money/4071579"
     }
   ],
-  "conclusion": "台股盤前偏謹慎，觀察台指期夜盤收盤 38,470 及 38,000、39,000 整數關卡，也觀察台積電是否有承接買盤。期貨點位與現貨指數不可直接等同。",
+  "conclusion": "元旦不交易，假期後重點觀察台指期夜盤38,366、能源與利率風險，以及台積電及半導體供應鏈表現。期貨點位與現貨指數不可直接等同。",
   "disclaimer": "公開市場資訊及情境分析，非投資建議或即時報價。漲跌幅依前一正式收盤（期貨夜盤以開盤參考價）計算；參考點位非保證支撐或壓力。"
 }
